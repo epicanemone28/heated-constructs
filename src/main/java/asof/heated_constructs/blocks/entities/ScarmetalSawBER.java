@@ -1,0 +1,97 @@
+package asof.heated_constructs.blocks.entities;
+
+import asof.heated_constructs.HeatLevel;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.model.data.ModelData;
+
+import javax.annotation.ParametersAreNonnullByDefault;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+
+import static asof.heated_constructs.HeatedConstructs.MODID;
+import static asof.heated_constructs.RegisterMisc.heatLevelProperty;
+
+@ParametersAreNonnullByDefault
+public class ScarmetalSawBER implements BlockEntityRenderer<ScarmetalSawBlockEntity> {
+
+
+    private final ItemRenderer itemRenderer;
+    public ScarmetalSawBER(BlockEntityRendererProvider.Context context) {
+        itemRenderer = context.getItemRenderer();
+    }
+
+    static HashMap<HeatLevel, ModelResourceLocation> sawModels = HeatLevel.getVariants(ResourceLocation.fromNamespaceAndPath(MODID,"block/saw"));
+
+    public static void collectModels(ArrayList<ModelResourceLocation> list){
+        list.addAll(sawModels.values());
+    }
+
+    @Override
+    public void render(ScarmetalSawBlockEntity entity, float v, PoseStack pose, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+        Minecraft mc = Minecraft.getInstance();
+
+        HeatLevel heatLevel = entity.getBlockState().getValue(heatLevelProperty);
+        BakedModel saw = Minecraft.getInstance().getModelManager().getModel(sawModels.get(heatLevel));
+
+
+        int speedMult = switch(heatLevel){
+            case UNHEATED -> 0;
+            case HEATED -> 2;
+            case SMOLDERING -> 4;
+            case GLOWING -> 8;
+        };
+
+        pose.pushPose();
+        pose.translate(0.0, 5f/16f, 0.0);
+        pose.translate(0.5, 0.5, 0.5);
+        pose.mulPose(Axis.XP.rotationDegrees(entity.getLevel().getDayTime() * speedMult));
+        pose.translate(-0.5, -0.5, -0.5);
+        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.CUTOUT);
+        float f = 1.0f;
+        mc.getBlockRenderer().getModelRenderer().renderModel(
+                pose.last(),vertexConsumer,null,saw,
+                f,f,f,
+                packedLight,packedOverlay, ModelData.EMPTY, RenderType.CUTOUT
+        );
+
+        pose.popPose();
+
+        pose.pushPose();
+
+        pose.translate(0.5, 0.9, 0.5);
+
+        ItemStack item = entity.items.get(entity.inputSlot);
+        itemRenderer.renderStatic(
+                item,ItemDisplayContext.GROUND,packedLight,packedOverlay,
+                pose,bufferSource,null,-1
+        );
+
+
+        pose.popPose();
+    }
+}

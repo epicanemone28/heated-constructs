@@ -1,0 +1,19 @@
+{
+	"format_version": "26.3",
+	"credit": "Made with Blockbench",
+	"parent": "minecraft:block/block",
+	"textures": {
+		"particle": "#saw",
+		"saw": "heated_constructs:block/saw"
+	},
+	"elements": [
+		{
+			"from": [8, 0, 0],
+			"to": [8, 16, 16],
+			"faces": {
+				"east": {"uv": [0, 0, 16, 16], "texture": "#saw"},
+				"west": {"uv": [0, 0, 16, 16], "texture": "#saw"}
+			}
+		}
+	]
+}

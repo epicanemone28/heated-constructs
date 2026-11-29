@@ -1,0 +1,10 @@
+{
+  "type": "heated_constructs:rending",
+  "ingredient": {
+    "item": "minecraft:pumpkin"
+  },
+  "results": [
+    {"item":{"id":"minecraft:orange_dye","count":1},"chance":0.75},
+    {"item":{"id":"minecraft:pumpkin_seeds","count":3},"chance":0.5}
+  ]
+}

@@ -3,6 +3,8 @@ package asof.heated_constructs.blocks.entities;
 import asof.heated_constructs.blocks.HeatNetwork;
 import asof.heated_constructs.blocks.interfaces.HeatNetworkMember;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.NonNullList;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 

@@ -1,0 +1,7 @@
+{
+  "parent": "heated_constructs:block/scarmetal_depot",
+  "textures":{
+    "side": "heated_constructs:block/depot_glowing",
+    "top": "heated_constructs:block/scarmetal_block_glowing"
+  }
+}

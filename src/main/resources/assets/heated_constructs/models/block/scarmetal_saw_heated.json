@@ -1,0 +1,8 @@
+{
+  "parent": "heated_constructs:block/scarmetal_saw",
+  "textures":{
+    "side": "heated_constructs:block/depot_heated",
+    "bottom": "heated_constructs:block/scarmetal_block_heated",
+    "top": "heated_constructs:block/saw_base_heated"
+  }
+}

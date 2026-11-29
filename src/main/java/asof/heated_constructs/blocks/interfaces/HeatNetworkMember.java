@@ -6,7 +6,7 @@ import javax.annotation.Nullable;
 
 public interface HeatNetworkMember {
 
-    public void leftNetwork(HeatNetwork network);
+    public void leftNetwork(@Nullable HeatNetwork network);
     public void joinedNewNetwork(HeatNetwork network);
     public HeatNetwork getCurrentNetwork();
 

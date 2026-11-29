@@ -51,23 +51,22 @@ public class CoalPoweredHeatGeneratorBlock extends Block implements HeatConducti
     }
 
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level _level, BlockState _state, BlockEntityType<T> type) {
         // You can return different tickers here, depending on whatever factors you want. A common use case would be
         // to return different tickers on the client or server, only tick one side to begin with,
         // or only return a ticker for some blockstates (e.g. when using a "my machine is working" blockstate property).
-        return createTickerHelper(type, COAL_GENERATOR_BLOCK_ENTITY.get(), CoalPoweredHeatGeneratorBlockEntity::tick);
+        return createTickerHelper(type, COAL_GENERATOR_BLOCK_ENTITY.get(), CoalPoweredHeatGeneratorBlockEntity::staticTick);
     }
 
     @Override
     protected @NotNull ItemInteractionResult useItemOn(ItemStack item, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
-        int burnTime = item.getBurnTime(null);
 
-        if(burnTime>0){
-            if(level.getBlockEntity(pos) instanceof CoalPoweredHeatGeneratorBlockEntity coalGen && coalGen.getCurrentNetwork() != null){
-                int prevFuelAmount = coalGen.fuelAmount;
-                coalGen.fuelAmount+=burnTime;
-                if(Math.signum(prevFuelAmount) != Math.signum(coalGen.fuelAmount)) coalGen.getCurrentNetwork().notifyChange(level);
-                return ItemInteractionResult.CONSUME;
+        if(level.getBlockEntity(pos) instanceof CoalPoweredHeatGeneratorBlockEntity be){
+            ItemInteractionResult result = be.click(level,pos,item,player,hitResult.getDirection());
+            if(result == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION){
+                return super.useItemOn(item,state,level,pos,player,hand,hitResult);
+            }else{
+                return result;
             }
         }
 

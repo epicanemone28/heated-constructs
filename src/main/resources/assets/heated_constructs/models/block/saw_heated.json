@@ -1,0 +1,6 @@
+{
+  "parent": "heated_constructs:block/saw",
+  "textures":{
+    "saw": "heated_constructs:block/saw_heated"
+  }
+}

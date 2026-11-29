@@ -1,10 +1,11 @@
 package asof.heated_constructs.blocks;
 
 import asof.heated_constructs.HeatLevel;
-import asof.heated_constructs.blocks.entities.HeatNetworkReferenceBlockEntity;
 import asof.heated_constructs.blocks.interfaces.HeatNetworkMember;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -13,6 +14,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.level.BlockEvent;
 
 import java.util.HashSet;
+import java.util.UUID;
 
 import static asof.heated_constructs.HeatedConstructs.MODID;
 import static asof.heated_constructs.RegisterMisc.heatLevelProperty;
@@ -20,9 +22,27 @@ import static asof.heated_constructs.RegisterMisc.heatLevelProperty;
 @EventBusSubscriber(modid = MODID)
 public class HeatNetwork {
     HashSet<BlockPos> positions;
+    UUID networkID;
 
     int totalProvided = 0;
     int totalConsumed = 0;
+
+    HeatLevel currentHeatLevel = null;
+
+    public HeatLevel calculateHeatLevel(){
+        if(totalProvided >= totalConsumed * 4 && totalProvided > 40) return HeatLevel.GLOWING;
+        if(totalProvided >= totalConsumed * 2 && totalProvided > 20) return HeatLevel.SMOLDERING;
+        if(totalProvided > 0) return HeatLevel.HEATED;
+        return HeatLevel.UNHEATED;
+    }
+
+    public HeatNetwork(UUID networkID) {
+        this.networkID = networkID;
+    }
+
+    public HeatNetwork(){
+        this(UUID.randomUUID());
+    }
 
     public void notifyChange(LevelAccessor level){
 
@@ -37,20 +57,16 @@ public class HeatNetwork {
             }
         }
 
-        HeatLevel heatLevel = HeatLevel.UNHEATED;
+        HeatLevel newHeatLevel = this.calculateHeatLevel();
 
-        if(totalProvided >= 5){
-            heatLevel = HeatLevel.GLOWING;
-        }else if(totalProvided >= 2){
-            heatLevel = HeatLevel.SMOLDERING;
-        }else if(totalProvided >= 1){
-            heatLevel = HeatLevel.HEATED;
-        }
+        if(newHeatLevel != currentHeatLevel){
+            currentHeatLevel = newHeatLevel;
 
-        for(BlockPos pos : positions){
-            BlockState state = level.getBlockState(pos);
-            state = state.setValue(heatLevelProperty,heatLevel);
-            level.setBlock(pos, state, Block.UPDATE_ALL);
+            for(BlockPos pos : positions){
+                BlockState state = level.getBlockState(pos);
+                state = state.setValue(heatLevelProperty,newHeatLevel);
+                level.setBlock(pos, state, Block.UPDATE_ALL);
+            }
         }
 
         for(BlockPos pos : positions){
@@ -76,12 +92,28 @@ public class HeatNetwork {
         return visitedBlocks;
     }
 
+    public static void writeNetworkData(HeatNetworkMember block, CompoundTag tag, HolderLookup.Provider registries){
+        HeatNetwork network = block.getCurrentNetwork();
+        if(network != null){
+            tag.putUUID("network_id",network.networkID);
+            tag.putInt("heat_consumed_network",network.totalConsumed);
+            tag.putInt("heat_provided_network",network.totalProvided);
+        }
+    }
+
+    public static void readNetworkData(HeatNetworkMember block, CompoundTag tag, HolderLookup.Provider registries){
+        if(tag.contains("network_id")){
+            // joining networks sounds reaaly hard, unfortunately.
+        }else{
+            block.leftNetwork(null);
+        }
+    }
+
     @SubscribeEvent
     private static void blockPlaced(BlockEvent.EntityPlaceEvent event){
         if(!(event.getState().getBlock() instanceof HeatConductingBlock)) return;
         LevelAccessor level = event.getLevel();
         HashSet<BlockPos> positions = recursiveScan(new HashSet<>(),event.getPos(),level);
-        HeatLevel heatLevel = HeatLevel.values()[(int) Math.floor(Math.random()*4)];
         HeatNetwork network = new HeatNetwork();
         network.updateStructure(positions,level);
     }
@@ -94,8 +126,8 @@ public class HeatNetwork {
 
         HeatNetwork unclaimedNetwork = null;
 
-        if(level.getBlockEntity(brokenPos) instanceof HeatNetworkReferenceBlockEntity heatBlock) {
-            unclaimedNetwork = heatBlock.network;
+        if(level.getBlockEntity(brokenPos) instanceof HeatNetworkMember heatBlock) {
+            unclaimedNetwork = heatBlock.getCurrentNetwork();
         }
 
         HashSet<BlockPos> positions = new HashSet<>();

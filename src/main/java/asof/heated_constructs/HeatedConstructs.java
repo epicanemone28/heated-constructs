@@ -1,5 +1,6 @@
 package asof.heated_constructs;
 
+import asof.heated_constructs.recipes.RegisterRecipeStuff;
 import com.mojang.logging.LogUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -71,6 +72,7 @@ public class HeatedConstructs {
         // Register the Deferred Register to the mod event bus so tabs get registered
         CREATIVE_MODE_TABS.register(eventBus);
         RegisterMisc.register(eventBus);
+        RegisterRecipeStuff.register(eventBus);
 
         // Register ourselves for server and other game events we are interested in.
         // Note that this is necessary if and only if we want *this* class (HeatedConstructs) to respond directly to events.

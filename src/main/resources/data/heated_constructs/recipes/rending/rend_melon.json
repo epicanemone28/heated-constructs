@@ -1,0 +1,10 @@
+{
+  "type": "heated_constructs:rending",
+  "ingredient": {
+    "item": "minecraft:melon"
+  },
+  "results": [
+    {"item":{"id":"minecraft:red_dye","count":1},"chance":0.5},
+    {"item":{"id":"minecraft:melon_seeds","count":1},"chance":1}
+  ]
+}
