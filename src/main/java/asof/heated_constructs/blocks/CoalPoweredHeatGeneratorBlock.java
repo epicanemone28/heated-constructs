@@ -1,0 +1,76 @@
+package asof.heated_constructs.blocks;
+
+import asof.heated_constructs.blocks.entities.CoalPoweredHeatGeneratorBlockEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.phys.BlockHitResult;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import javax.annotation.ParametersAreNonnullByDefault;
+
+import static asof.heated_constructs.RegisterMisc.COAL_GENERATOR_BLOCK_ENTITY;
+import static asof.heated_constructs.RegisterMisc.heatLevelProperty;
+
+@ParametersAreNonnullByDefault
+public class CoalPoweredHeatGeneratorBlock extends Block implements HeatConductingBlock, EntityBlock {
+
+
+    public CoalPoweredHeatGeneratorBlock(Properties properties) {
+        super(properties);
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(heatLevelProperty);
+    }
+
+    @Override
+    public @Nullable BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
+        return new CoalPoweredHeatGeneratorBlockEntity(blockPos,blockState);
+    }
+
+    // We use a second method here due to generic conversions
+    // If extending `BaseEntityBlock`, this method is also available there as a protected static method
+    private static <E extends BlockEntity, A extends BlockEntity> @Nullable BlockEntityTicker<A> createTickerHelper(
+            BlockEntityType<A> type, BlockEntityType<E> checkedType, BlockEntityTicker<? super E> ticker
+    ) {
+        return checkedType == type ? (BlockEntityTicker<A>) ticker : null;
+    }
+
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        // You can return different tickers here, depending on whatever factors you want. A common use case would be
+        // to return different tickers on the client or server, only tick one side to begin with,
+        // or only return a ticker for some blockstates (e.g. when using a "my machine is working" blockstate property).
+        return createTickerHelper(type, COAL_GENERATOR_BLOCK_ENTITY.get(), CoalPoweredHeatGeneratorBlockEntity::tick);
+    }
+
+    @Override
+    protected @NotNull ItemInteractionResult useItemOn(ItemStack item, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+        int burnTime = item.getBurnTime(null);
+
+        if(burnTime>0){
+            if(level.getBlockEntity(pos) instanceof CoalPoweredHeatGeneratorBlockEntity coalGen && coalGen.getCurrentNetwork() != null){
+                int prevFuelAmount = coalGen.fuelAmount;
+                coalGen.fuelAmount+=burnTime;
+                if(Math.signum(prevFuelAmount) != Math.signum(coalGen.fuelAmount)) coalGen.getCurrentNetwork().notifyChange(level);
+                return ItemInteractionResult.CONSUME;
+            }
+        }
+
+        return super.useItemOn(item,state,level,pos,player,hand,hitResult);
+    }
+}

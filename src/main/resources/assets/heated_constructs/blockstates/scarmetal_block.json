@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "heat=unheated": {"model": "heated_constructs:block/scarmetal_block"},
+    "heat=heated": {"model": "heated_constructs:block/scarmetal_block_heated"},
+    "heat=smoldering": {"model": "heated_constructs:block/scarmetal_block_smoldering"},
+    "heat=glowing": {"model": "heated_constructs:block/scarmetal_block_glowing"}
+  }
+}

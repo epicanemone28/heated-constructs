@@ -1,0 +1,7 @@
+{
+  "parent": "heated_constructs:block/scarmetal_heat_cable",
+  "textures":{
+		"end": "heated_constructs:block/scarmetal_block_smoldering",
+		"side": "heated_constructs:block/scarmetal_heat_cable_smoldering"
+  }
+}
