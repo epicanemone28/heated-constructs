@@ -23,6 +23,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ModelEvent;
@@ -62,13 +63,21 @@ public class ScarmetalSawBER implements BlockEntityRenderer<ScarmetalSawBlockEnt
         int speedMult = switch(heatLevel){
             case UNHEATED -> 0;
             case HEATED -> 2;
-            case SMOLDERING -> 4;
-            case GLOWING -> 8;
+            case SMOLDERING -> 6;
+            case GLOWING -> 16;
         };
 
         pose.pushPose();
+
         pose.translate(0.0, 5f/16f, 0.0);
         pose.translate(0.5, 0.5, 0.5);
+        pose.mulPose(Axis.YP.rotationDegrees(switch (entity.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING)){
+            case NORTH -> 0;
+            case WEST -> 270;
+            case SOUTH -> 180;
+            case EAST -> 90;
+            default -> 45;
+        }));
         pose.mulPose(Axis.XP.rotationDegrees(entity.getLevel().getDayTime() * speedMult));
         pose.translate(-0.5, -0.5, -0.5);
         VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.CUTOUT);
@@ -86,10 +95,13 @@ public class ScarmetalSawBER implements BlockEntityRenderer<ScarmetalSawBlockEnt
         pose.translate(0.5, 0.9, 0.5);
 
         ItemStack item = entity.items.get(entity.inputSlot);
-        itemRenderer.renderStatic(
-                item,ItemDisplayContext.GROUND,packedLight,packedOverlay,
-                pose,bufferSource,null,-1
-        );
+        for (int i = 0; i < Math.ceil(Math.log(item.getCount())+1); i++) {
+            itemRenderer.renderStatic(
+                    item,ItemDisplayContext.GROUND,packedLight,packedOverlay,
+                    pose,bufferSource,null,-1
+            );
+            pose.translate(0, 0.15, 0.0);
+        }
 
 
         pose.popPose();

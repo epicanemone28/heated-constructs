@@ -1,16 +1,16 @@
 {
   "variants": {
-    "heat=unheated,axis=x": {"model": "heated_constructs:block/scarmetal_heat_cable","y":90},
-    "heat=unheated,axis=y": {"model": "heated_constructs:block/scarmetal_heat_cable","x":90},
-    "heat=unheated,axis=z": {"model": "heated_constructs:block/scarmetal_heat_cable"},
-    "heat=heated,axis=x": {"model": "heated_constructs:block/scarmetal_heat_cable_heated","y":90},
-    "heat=heated,axis=y": {"model": "heated_constructs:block/scarmetal_heat_cable_heated","x":90},
-    "heat=heated,axis=z": {"model": "heated_constructs:block/scarmetal_heat_cable_heated"},
-    "heat=smoldering,axis=x": {"model": "heated_constructs:block/scarmetal_heat_cable_smoldering","y":90},
-    "heat=smoldering,axis=y": {"model": "heated_constructs:block/scarmetal_heat_cable_smoldering","x":90},
-    "heat=smoldering,axis=z": {"model": "heated_constructs:block/scarmetal_heat_cable_smoldering"},
-    "heat=glowing,axis=x": {"model": "heated_constructs:block/scarmetal_heat_cable_glowing","y":90},
-    "heat=glowing,axis=y": {"model": "heated_constructs:block/scarmetal_heat_cable_glowing","x":90},
-    "heat=glowing,axis=z": {"model": "heated_constructs:block/scarmetal_heat_cable_glowing"}
+    "heat=unheated,axis=x": {"model": "heated_constructs:block/scarmetal_heat_cable/base","y":90},
+    "heat=unheated,axis=y": {"model": "heated_constructs:block/scarmetal_heat_cable/base","x":90},
+    "heat=unheated,axis=z": {"model": "heated_constructs:block/scarmetal_heat_cable/base"},
+    "heat=heated,axis=x": {"model": "heated_constructs:block/scarmetal_heat_cable/heated","y":90},
+    "heat=heated,axis=y": {"model": "heated_constructs:block/scarmetal_heat_cable/heated","x":90},
+    "heat=heated,axis=z": {"model": "heated_constructs:block/scarmetal_heat_cable/heated"},
+    "heat=smoldering,axis=x": {"model": "heated_constructs:block/scarmetal_heat_cable/smoldering","y":90},
+    "heat=smoldering,axis=y": {"model": "heated_constructs:block/scarmetal_heat_cable/smoldering","x":90},
+    "heat=smoldering,axis=z": {"model": "heated_constructs:block/scarmetal_heat_cable/smoldering"},
+    "heat=glowing,axis=x": {"model": "heated_constructs:block/scarmetal_heat_cable/glowing","y":90},
+    "heat=glowing,axis=y": {"model": "heated_constructs:block/scarmetal_heat_cable/glowing","x":90},
+    "heat=glowing,axis=z": {"model": "heated_constructs:block/scarmetal_heat_cable/glowing"}
   }
 }

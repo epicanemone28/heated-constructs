@@ -3,6 +3,7 @@ package asof.heated_constructs.recipes;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -12,8 +13,14 @@ import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 
+import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.List;
 
+import static asof.heated_constructs.recipes.RegisterRecipeStuff.RENDING_RECIPE_SERIALIZER;
+import static asof.heated_constructs.recipes.RegisterRecipeStuff.RENDING_RECIPE_TYPE;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
 public class RendingRecipe implements Recipe<SingleRecipeInput> {
 
     private final SizedIngredient ingredient;
@@ -34,7 +41,17 @@ public class RendingRecipe implements Recipe<SingleRecipeInput> {
 
     @Override
     public boolean matches(SingleRecipeInput singleRecipeInput, Level level) {
-        return false;
+        return this.ingredient.test(singleRecipeInput.getItem(0));
+    }
+
+    public NonNullList<ItemStack> getRandomOutputs(){
+        NonNullList<ItemStack> results = NonNullList.create();
+
+        for(ChancedOutput output : this.outputList){
+            if(Math.random() <= output.getChance()) results.add(output.getStack());
+        }
+
+        return results;
     }
 
     @Override
@@ -44,7 +61,7 @@ public class RendingRecipe implements Recipe<SingleRecipeInput> {
 
     @Override
     public boolean canCraftInDimensions(int i, int i1) {
-        return false;
+        return true;
     }
 
     @Override
@@ -54,12 +71,12 @@ public class RendingRecipe implements Recipe<SingleRecipeInput> {
 
     @Override
     public RecipeSerializer<?> getSerializer() {
-        return null;
+        return RENDING_RECIPE_SERIALIZER.get();
     }
 
     @Override
     public RecipeType<?> getType() {
-        return null;
+        return RENDING_RECIPE_TYPE.get();
     }
 
     public static class Serializer implements RecipeSerializer<RendingRecipe> {
@@ -73,14 +90,39 @@ public class RendingRecipe implements Recipe<SingleRecipeInput> {
             ).forGetter(RendingRecipe::getOutputList)
         ).apply(instance,RendingRecipe::new));
 
+        public final StreamCodec<RegistryFriendlyByteBuf, RendingRecipe> STREAM_CODEC = StreamCodec.of(RendingRecipe.Serializer::toNetwork,RendingRecipe.Serializer::fromNetwork);
+
         @Override
         public MapCodec<RendingRecipe> codec() {
-            return null;
+            return CODEC;
         }
 
         @Override
         public StreamCodec<RegistryFriendlyByteBuf, RendingRecipe> streamCodec() {
-            return null;
+            return STREAM_CODEC;
+        }
+
+        private static RendingRecipe fromNetwork(RegistryFriendlyByteBuf buffer) {
+            SizedIngredient ingredient = SizedIngredient.STREAM_CODEC.decode(buffer);
+
+            int items = buffer.readVarInt();
+            NonNullList<ChancedOutput> outputs = NonNullList.withSize(items,ChancedOutput.EMPTY);
+
+            outputs.replaceAll((ignored) -> ChancedOutput.STREAM_CODEC.decode(buffer));
+
+            return new RendingRecipe(ingredient,outputs);
+        }
+
+        private static void toNetwork(RegistryFriendlyByteBuf buffer, RendingRecipe recipe) {
+
+            SizedIngredient ingredient = recipe.getIngredient();
+            SizedIngredient.STREAM_CODEC.encode(buffer,ingredient);
+
+            NonNullList<ChancedOutput> outputs = recipe.getOutputList();
+            buffer.writeVarInt(outputs.size());
+            for(ChancedOutput output : outputs) {
+                ChancedOutput.STREAM_CODEC.encode(buffer,output);
+            }
         }
     }
 }

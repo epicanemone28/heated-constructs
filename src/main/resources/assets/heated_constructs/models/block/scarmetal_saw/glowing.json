@@ -1,5 +1,5 @@
 {
-  "parent": "heated_constructs:block/scarmetal_saw",
+  "parent": "heated_constructs:block/scarmetal_saw/base",
   "textures":{
     "side": "heated_constructs:block/depot_glowing",
     "bottom": "heated_constructs:block/scarmetal_block_glowing",

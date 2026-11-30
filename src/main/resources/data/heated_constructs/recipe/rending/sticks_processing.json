@@ -1,0 +1,9 @@
+{
+  "type": "heated_constructs:rending",
+  "ingredient": {
+    "item": "minecraft:stick"
+  },
+  "results": [
+    {"item":{"id":"minecraft:sand"},"chance":0.1}
+  ]
+}

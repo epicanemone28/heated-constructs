@@ -1,0 +1,7 @@
+{
+  "parent": "heated_constructs:block/blast_alloy_forge/open_base",
+  "textures":{
+    "sides": "heated_constructs:block/scarmetal_block_smoldering",
+    "front": "heated_constructs:block/blast_alloy_forge_open_smoldering"
+  }
+}

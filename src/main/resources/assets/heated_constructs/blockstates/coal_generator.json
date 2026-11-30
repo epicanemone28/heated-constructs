@@ -1,8 +1,8 @@
 {
   "variants": {
-    "heat=unheated": {"model": "heated_constructs:block/coal_generator"},
-    "heat=heated": {"model": "heated_constructs:block/coal_generator_heated"},
-    "heat=smoldering": {"model": "heated_constructs:block/coal_generator_smoldering"},
-    "heat=glowing": {"model": "heated_constructs:block/coal_generator_glowing"}
+    "heat=unheated": {"model": "heated_constructs:block/coal_generator/base"},
+    "heat=heated": {"model": "heated_constructs:block/coal_generator/heated"},
+    "heat=smoldering": {"model": "heated_constructs:block/coal_generator/smoldering"},
+    "heat=glowing": {"model": "heated_constructs:block/coal_generator/glowing"}
   }
 }

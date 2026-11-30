@@ -36,7 +36,7 @@ public class ChancedOutput {
             NeoForgeExtraCodecs.optionalFieldAlwaysWrite(ExtraCodecs.POSITIVE_FLOAT, "chance", 1.0f).forGetter(ChancedOutput::getChance)
         ).apply(instance,ChancedOutput::new));
 
-    public StreamCodec<RegistryFriendlyByteBuf,ChancedOutput> STREAM_CODEC = StreamCodec.composite(
+    public static StreamCodec<RegistryFriendlyByteBuf,ChancedOutput> STREAM_CODEC = StreamCodec.composite(
         ItemStack.STREAM_CODEC,
         ChancedOutput::getStack,
         ByteBufCodecs.FLOAT,

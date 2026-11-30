@@ -1,5 +1,5 @@
 {
-  "parent": "heated_constructs:block/scarmetal_heat_cable",
+  "parent": "heated_constructs:block/scarmetal_heat_cable/base",
   "textures":{
 		"end": "heated_constructs:block/scarmetal_block_glowing",
 		"side": "heated_constructs:block/scarmetal_heat_cable_glowing"

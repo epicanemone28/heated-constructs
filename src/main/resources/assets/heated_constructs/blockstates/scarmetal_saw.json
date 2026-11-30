@@ -1,8 +1,20 @@
 {
   "variants": {
-    "heat=unheated": {"model": "heated_constructs:block/scarmetal_saw"},
-    "heat=heated": {"model": "heated_constructs:block/scarmetal_saw_heated"},
-    "heat=smoldering": {"model": "heated_constructs:block/scarmetal_saw_smoldering"},
-    "heat=glowing": {"model": "heated_constructs:block/scarmetal_saw_glowing"}
+    "heat=unheated,facing=north": {"model": "heated_constructs:block/scarmetal_saw/base"},
+    "heat=unheated,facing=east": {"model": "heated_constructs:block/scarmetal_saw/base","y":90},
+    "heat=unheated,facing=south": {"model": "heated_constructs:block/scarmetal_saw/base","y":180},
+    "heat=unheated,facing=west": {"model": "heated_constructs:block/scarmetal_saw/base","y":270},
+    "heat=heated,facing=north": {"model": "heated_constructs:block/scarmetal_saw/heated"},
+    "heat=heated,facing=east": {"model": "heated_constructs:block/scarmetal_saw/heated","y":90},
+    "heat=heated,facing=south": {"model": "heated_constructs:block/scarmetal_saw/heated","y":180},
+    "heat=heated,facing=west": {"model": "heated_constructs:block/scarmetal_saw/heated","y":270},
+    "heat=smoldering,facing=north": {"model": "heated_constructs:block/scarmetal_saw/smoldering"},
+    "heat=smoldering,facing=east": {"model": "heated_constructs:block/scarmetal_saw/smoldering","y":90},
+    "heat=smoldering,facing=south": {"model": "heated_constructs:block/scarmetal_saw/smoldering","y":180},
+    "heat=smoldering,facing=west": {"model": "heated_constructs:block/scarmetal_saw/smoldering","y":270},
+    "heat=glowing,facing=north": {"model": "heated_constructs:block/scarmetal_saw/glowing"},
+    "heat=glowing,facing=east": {"model": "heated_constructs:block/scarmetal_saw/glowing","y":90},
+    "heat=glowing,facing=south": {"model": "heated_constructs:block/scarmetal_saw/glowing","y":180},
+    "heat=glowing,facing=west": {"model": "heated_constructs:block/scarmetal_saw/glowing","y":270}
   }
 }

@@ -30,6 +30,7 @@ public class RegisterMisc {
 
     public static DeferredBlock<ScarmetalSawBlock> SCARMETAL_SAW = BLOCKS.registerBlock("scarmetal_saw", ScarmetalSawBlock::new);
     public static DeferredBlock<CoalPoweredHeatGeneratorBlock> COAL_GENERATOR = BLOCKS.registerBlock("coal_generator", CoalPoweredHeatGeneratorBlock::new);
+    public static DeferredBlock<BlastAlloyForgeBlock> BLAST_ALLOY_FORGE = BLOCKS.registerBlock("blast_alloy_forge", BlastAlloyForgeBlock::new);
     public static DeferredBlock<SimpleConductiveBlock> SCARMETAL_BLOCK = BLOCKS.registerBlock("scarmetal_block",SimpleConductiveBlock::new);
     public static DeferredBlock<SimpleConductivePillarBlock> SCARMETAL_HEAT_CABLE = BLOCKS.registerBlock("scarmetal_heat_cable",SimpleConductivePillarBlock::new);
 
@@ -46,6 +47,14 @@ public class RegisterMisc {
             () -> BlockEntityType.Builder.of(
                     CoalPoweredHeatGeneratorBlockEntity::new,
                     COAL_GENERATOR.get()
+            ).build(null)
+    );
+
+    public static Supplier<BlockEntityType<BlastAlloyForgeBlockEntity>> BLAST_ALLOY_FORGE_BLOCK_ENTITY = BLOCK_ENTITIES.register(
+            "blast_alloy_forge_block_entity",
+            () -> BlockEntityType.Builder.of(
+                    BlastAlloyForgeBlockEntity::new,
+                    BLAST_ALLOY_FORGE.get()
             ).build(null)
     );
 

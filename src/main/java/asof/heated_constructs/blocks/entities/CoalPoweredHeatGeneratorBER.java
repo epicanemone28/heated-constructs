@@ -44,11 +44,14 @@ public class CoalPoweredHeatGeneratorBER implements BlockEntityRenderer<CoalPowe
 
         pose.translate(0.5, 1.1, 0.5);
 
-        ItemStack item = entity.items.get(entity.inputSlot);
-        itemRenderer.renderStatic(
-                item,ItemDisplayContext.GROUND,packedLight,packedOverlay,
-                pose,bufferSource,null,-1
-        );
+        ItemStack item = entity.items.get(CoalPoweredHeatGeneratorBlockEntity.cookingSlot);
+        for (int i = 0; i < Math.ceil(Math.log(item.getCount())+1); i++) {
+            itemRenderer.renderStatic(
+                    item,ItemDisplayContext.GROUND,packedLight,packedOverlay,
+                    pose,bufferSource,null,-1
+            );
+            pose.translate(0, 0.15, 0);
+        }
 
 
         pose.popPose();

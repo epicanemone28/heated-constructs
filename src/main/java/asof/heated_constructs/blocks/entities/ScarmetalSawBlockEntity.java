@@ -2,6 +2,9 @@ package asof.heated_constructs.blocks.entities;
 
 import asof.heated_constructs.blocks.HeatNetwork;
 import asof.heated_constructs.blocks.interfaces.HeatNetworkMember;
+import asof.heated_constructs.helpers.ItemInteractionWrapper;
+import asof.heated_constructs.recipes.RendingRecipe;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -11,24 +14,34 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+
+import java.util.Optional;
 
 import static asof.heated_constructs.RegisterMisc.SCARMETAL_SAW_BLOCK_ENTITY;
+import static asof.heated_constructs.recipes.RegisterRecipeStuff.RENDING_RECIPE_TYPE;
 
 public class ScarmetalSawBlockEntity extends BlockEntity implements HeatNetworkMember {
     HeatNetwork network = null;
-    NonNullList<ItemStack> items = NonNullList.withSize(4,ItemStack.EMPTY);
+    NonNullList<ItemStack> items = NonNullList.withSize(1,ItemStack.EMPTY);
 
-    int inputSlot = 0;
-    int[] outputSlots = new int[]{1,2,3};
+    ResourceLocation currentRecipe;
+    int processingTime = 0;
+
+    static int inputSlot = 0;
 
 
     public ScarmetalSawBlockEntity(BlockPos pos, BlockState blockState) {
@@ -65,24 +78,102 @@ public class ScarmetalSawBlockEntity extends BlockEntity implements HeatNetworkM
         return 0;
     }
 
-    public ItemInteractionResult click(Level level, BlockPos pos, ItemStack item, Player player, Direction face){
+    public ItemInteractionResult click(ItemInteractionWrapper event){
+        BlockPos pos = event.pos();
+        ItemStack item = event.item();
+
 
         ItemStack itemStack = this.items.get(inputSlot);
+        if(itemStack.isEmpty() && item.isEmpty()){
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+
+        event.player().swing(event.hand());
+
         if(!itemStack.isEmpty()){
             ItemEntity itemEntity = new ItemEntity(level,pos.getX()+0.5,pos.getY()+1,pos.getZ()+0.5,itemStack);
+            itemEntity.level();
             level.addFreshEntity(itemEntity);
         }
 
-        this.items.set(inputSlot,item.copyWithCount(1));
+        this.items.set(inputSlot,item.copyAndClear());
 
-        item.shrink(1);
+        level.blockEntityChanged(pos);
         level.sendBlockUpdated(pos, this.getBlockState(), this.getBlockState(), Block.UPDATE_ALL);
         if(this.network != null) network.notifyChange(level);
         return ItemInteractionResult.CONSUME;
     }
 
-    public void tick(){
+    private void recipeFinished(RendingRecipe recipe){
+        BlockPos pos = getBlockPos();
+        ItemStack inputItem = items.get(inputSlot);
+        inputItem.shrink(1);
+        if(inputItem.getCount() == 0) items.set(inputSlot, ItemStack.EMPTY);
 
+        NonNullList<ItemStack> outputs = recipe.getRandomOutputs();
+        Direction facing = this.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
+        double baseDirX = facing.getStepX() * 0.5;
+        double baseDirZ = facing.getStepZ() * 0.5;
+        for(ItemStack output : outputs){
+            double motionX = level.random.nextDouble()*0.125 - 0.0625 + baseDirX;
+            double motionY = level.random.nextDouble()*0.125 - 0.0625;
+            double motionZ = level.random.nextDouble()*0.125 - 0.0625  + baseDirZ;
+            ItemEntity itemEntity = new ItemEntity(level,
+                    pos.getX()+0.5+facing.getStepX(),pos.getY()+1,pos.getZ()+0.5+facing.getStepZ(),
+                    output,
+                    motionX,motionY,motionZ
+            );
+            level.addFreshEntity(itemEntity);
+        }
+
+        level.playSound(null,pos, SoundEvents.UI_STONECUTTER_TAKE_RESULT, SoundSource.BLOCKS,1,(float) (0.95+Math.random()*0.1));
+
+        this.setChanged();
+        level.sendBlockUpdated(pos, getBlockState(), getBlockState(), Block.UPDATE_ALL);
+        if(this.network != null) network.notifyChange(level);
+    }
+
+    public void tick(){
+        if(network == null) return;
+
+        RecipeManager manager = Minecraft.getInstance().level.getRecipeManager();
+
+        ItemStack inputItem = items.get(inputSlot);
+        SingleRecipeInput input = new SingleRecipeInput(inputItem);
+
+        if(currentRecipe != null){
+            manager.byKey(currentRecipe).ifPresent((recipeHolder)->{
+                if(recipeHolder.value() instanceof RendingRecipe recipe){
+                    if(recipe.matches(input,level)){
+                        BlockPos pos = getBlockPos();
+                        processingTime++;
+                        if(processingTime >= 100){
+                            processingTime = 0;
+                            recipeFinished(recipe);
+                        }
+                    }else{
+                        processingTime = 0;
+                    }
+                }
+            });
+
+        }
+
+        if(!inputItem.isEmpty()){
+            if(processingTime == 0 || (currentRecipe == null && processingTime > 0)){
+
+                Optional<RecipeHolder<RendingRecipe>> optionalRecipe =
+                        manager.getRecipeFor(RENDING_RECIPE_TYPE.get(), input, level);
+
+                if(optionalRecipe.isEmpty()) {
+                    currentRecipe = null;
+                    processingTime = 0;
+                }else{
+                    currentRecipe = optionalRecipe.get().id();
+                    processingTime = Math.max(1,processingTime);
+                }
+            }
+        }
     }
 
     public static void staticTick(Level level, BlockPos pos, BlockState state, ScarmetalSawBlockEntity be) {
@@ -91,9 +182,19 @@ public class ScarmetalSawBlockEntity extends BlockEntity implements HeatNetworkM
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        RecipeManager manager = Minecraft.getInstance().level.getRecipeManager();
+
         super.loadAdditional(tag, registries);
+
+        this.items.clear();
         ContainerHelper.loadAllItems(tag, this.items, registries);
         HeatNetwork.readNetworkData(this,tag,registries);
+
+        if(tag.contains("current_recipe")){
+            this.currentRecipe = ResourceLocation.parse(tag.getString("current_recipe"));
+            if(manager.byKey(this.currentRecipe).isEmpty()) this.currentRecipe = null;
+        }
+        this.processingTime = tag.getInt("processing_time");
     }
 
     @Override
@@ -101,6 +202,11 @@ public class ScarmetalSawBlockEntity extends BlockEntity implements HeatNetworkM
         super.saveAdditional(tag, registries);
         ContainerHelper.saveAllItems(tag, this.items, registries);
         HeatNetwork.writeNetworkData(this,tag,registries);
+
+        if(this.currentRecipe != null){
+            tag.putString("current_recipe",this.currentRecipe.toString());
+        }
+        tag.putInt("processing_time",this.processingTime);
     }
 
     // Create an update tag here, like above.
@@ -128,6 +234,7 @@ public class ScarmetalSawBlockEntity extends BlockEntity implements HeatNetworkM
     // The super/default implementation forwards to #loadAdditional.
     @Override
     public void onDataPacket(Connection connection, ClientboundBlockEntityDataPacket packet, HolderLookup.Provider registries) {
+        this.items.replaceAll((v)->ItemStack.EMPTY);
         super.onDataPacket(connection, packet, registries);
         // Do whatever you need to do here.
     }

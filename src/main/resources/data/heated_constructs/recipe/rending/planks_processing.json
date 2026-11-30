@@ -1,0 +1,11 @@
+{
+  "type": "heated_constructs:rending",
+  "ingredient": {
+    "tag": "minecraft:planks"
+  },
+  "results": [
+    {"item":{"id":"minecraft:stick"}},
+    {"item":{"id":"minecraft:stick"},"chance":0.5},
+    {"item":{"id":"minecraft:stick"},"chance":0.25}
+  ]
+}

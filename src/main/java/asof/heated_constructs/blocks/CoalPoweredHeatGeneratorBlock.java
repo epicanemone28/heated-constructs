@@ -1,6 +1,7 @@
 package asof.heated_constructs.blocks;
 
 import asof.heated_constructs.blocks.entities.CoalPoweredHeatGeneratorBlockEntity;
+import asof.heated_constructs.helpers.ItemInteractionWrapper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
@@ -60,9 +61,10 @@ public class CoalPoweredHeatGeneratorBlock extends Block implements HeatConducti
 
     @Override
     protected @NotNull ItemInteractionResult useItemOn(ItemStack item, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+        ItemInteractionWrapper wrapper = new ItemInteractionWrapper(item, state, level, pos, player, hand, hitResult);
 
         if(level.getBlockEntity(pos) instanceof CoalPoweredHeatGeneratorBlockEntity be){
-            ItemInteractionResult result = be.click(level,pos,item,player,hitResult.getDirection());
+            ItemInteractionResult result = be.click(wrapper);
             if(result == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION){
                 return super.useItemOn(item,state,level,pos,player,hand,hitResult);
             }else{
