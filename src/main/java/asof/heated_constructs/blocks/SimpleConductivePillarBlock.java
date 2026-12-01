@@ -1,25 +1,23 @@
 package asof.heated_constructs.blocks;
 
-import asof.heated_constructs.blocks.entities.HeatNetworkReferenceBlockEntity;
+import asof.heated_constructs.blocks.interfaces.HeatConductingBlock;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import static asof.heated_constructs.RegisterMisc.heatLevelProperty;
 
 @ParametersAreNonnullByDefault
-public class SimpleConductivePillarBlock extends RotatedPillarBlock implements HeatConductingBlock, EntityBlock {
+public class SimpleConductivePillarBlock extends RotatedPillarBlock implements HeatConductingBlock {
     public SimpleConductivePillarBlock(Properties properties) {
         super(properties);
     }
@@ -40,7 +38,7 @@ public class SimpleConductivePillarBlock extends RotatedPillarBlock implements H
     }
 
     @Override
-    public @Nullable BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new HeatNetworkReferenceBlockEntity(blockPos,blockState);
+    public boolean faceConductive(BlockState state, Direction direction) {
+        return state.getValue(AXIS).test(direction);
     }
 }

@@ -1,8 +1,10 @@
 package asof.heated_constructs.blocks;
 
 import asof.heated_constructs.blocks.entities.ScarmetalSawBlockEntity;
+import asof.heated_constructs.blocks.interfaces.HeatConductingBlock;
 import asof.heated_constructs.helpers.ItemInteractionWrapper;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -28,7 +30,6 @@ import org.jetbrains.annotations.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import static asof.heated_constructs.RegisterMisc.*;
-import static net.minecraft.world.level.block.BarrelBlock.FACING;
 
 @ParametersAreNonnullByDefault
 public class ScarmetalSawBlock extends Block implements HeatConductingBlock, EntityBlock {
@@ -56,6 +57,11 @@ public class ScarmetalSawBlock extends Block implements HeatConductingBlock, Ent
     @Override
     protected @NotNull VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return box(0,0,0,16,13,16);
+    }
+
+    @Override
+    public boolean faceConductive(BlockState state, Direction direction) {
+        return direction != Direction.UP;
     }
 
     @Override

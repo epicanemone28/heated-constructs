@@ -19,11 +19,16 @@ import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ModelEvent;
@@ -59,6 +64,21 @@ public class ScarmetalSawBER implements BlockEntityRenderer<ScarmetalSawBlockEnt
         HeatLevel heatLevel = entity.getBlockState().getValue(heatLevelProperty);
         BakedModel saw = Minecraft.getInstance().getModelManager().getModel(sawModels.get(heatLevel));
 
+        Level level = entity.getLevel();
+        BlockPos pos = entity.getBlockPos();
+        Vec3 flingDir = entity.getFlingDirection();
+        ItemStack item = entity.items.get(0);
+
+        if(!item.isEmpty()){
+            ItemParticleOption particleOption = new ItemParticleOption(ParticleTypes.ITEM,item);
+
+            level.addParticle(particleOption,
+                    pos.getX()+0.5,pos.getY()+1,pos.getZ()+0.5,
+                    0 + flingDir.x*0.3 + level.random.nextDouble()*0.1-0.05,
+                    level.random.nextDouble()*0.3+0.1,
+                    0 + flingDir.z*0.3 + level.random.nextDouble()*0.1-0.05
+            );
+        }
 
         int speedMult = switch(heatLevel){
             case UNHEATED -> 0;
@@ -72,10 +92,10 @@ public class ScarmetalSawBER implements BlockEntityRenderer<ScarmetalSawBlockEnt
         pose.translate(0.0, 5f/16f, 0.0);
         pose.translate(0.5, 0.5, 0.5);
         pose.mulPose(Axis.YP.rotationDegrees(switch (entity.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING)){
-            case NORTH -> 0;
-            case WEST -> 270;
+            case NORTH ->0;
+            case WEST -> 90;
             case SOUTH -> 180;
-            case EAST -> 90;
+            case EAST -> 270;
             default -> 45;
         }));
         pose.mulPose(Axis.XP.rotationDegrees(entity.getLevel().getDayTime() * speedMult));
@@ -94,7 +114,6 @@ public class ScarmetalSawBER implements BlockEntityRenderer<ScarmetalSawBlockEnt
 
         pose.translate(0.5, 0.9, 0.5);
 
-        ItemStack item = entity.items.get(entity.inputSlot);
         for (int i = 0; i < Math.ceil(Math.log(item.getCount())+1); i++) {
             itemRenderer.renderStatic(
                     item,ItemDisplayContext.GROUND,packedLight,packedOverlay,

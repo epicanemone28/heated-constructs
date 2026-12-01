@@ -1,6 +1,7 @@
 package asof.heated_constructs.blocks;
 
 import asof.heated_constructs.blocks.entities.BlastAlloyForgeBlockEntity;
+import asof.heated_constructs.blocks.interfaces.HeatConductingBlock;
 import asof.heated_constructs.helpers.ItemInteractionWrapper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;

@@ -4,6 +4,7 @@ import asof.heated_constructs.blocks.HeatNetwork;
 
 import javax.annotation.Nullable;
 
+
 public interface HeatNetworkMember {
 
     public void leftNetwork(@Nullable HeatNetwork network);

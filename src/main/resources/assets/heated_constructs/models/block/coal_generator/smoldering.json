@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/cube_bottom_top",
-  "textures":{
-    "side": "heated_constructs:block/coal_generator_smoldering",
-    "bottom": "heated_constructs:block/coal_generator_top",
-    "top": "heated_constructs:block/coal_generator_top"
-  }
-}

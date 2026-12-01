@@ -34,14 +34,6 @@ public class RegisterMisc {
     public static DeferredBlock<SimpleConductiveBlock> SCARMETAL_BLOCK = BLOCKS.registerBlock("scarmetal_block",SimpleConductiveBlock::new);
     public static DeferredBlock<SimpleConductivePillarBlock> SCARMETAL_HEAT_CABLE = BLOCKS.registerBlock("scarmetal_heat_cable",SimpleConductivePillarBlock::new);
 
-    public static Supplier<BlockEntityType<HeatNetworkReferenceBlockEntity>> HEAT_NETWORK_REFERENCE = BLOCK_ENTITIES.register(
-            "heat_network_reference",
-            () -> BlockEntityType.Builder.of(
-                    HeatNetworkReferenceBlockEntity::new,
-                    SCARMETAL_BLOCK.get(), SCARMETAL_HEAT_CABLE.get()
-            ).build(null)
-    );
-
     public static Supplier<BlockEntityType<CoalPoweredHeatGeneratorBlockEntity>> COAL_GENERATOR_BLOCK_ENTITY = BLOCK_ENTITIES.register(
             "coal_generator_block_entity",
             () -> BlockEntityType.Builder.of(

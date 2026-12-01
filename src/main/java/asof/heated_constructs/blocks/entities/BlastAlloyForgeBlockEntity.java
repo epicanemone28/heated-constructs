@@ -124,7 +124,7 @@ public class BlastAlloyForgeBlockEntity extends BlockEntity implements HeatNetwo
         super.loadAdditional(tag, registries);
         this.items.clear();
         ContainerHelper.loadAllItems(tag, this.items, registries);
-        HeatNetwork.readNetworkData(this, tag, registries);
+        HeatNetwork.readNetworkData(level,worldPosition, tag);
 
         if(tag.contains("current_recipe")){
             this.currentRecipe = ResourceLocation.parse(tag.getString("current_recipe"));
@@ -138,7 +138,7 @@ public class BlastAlloyForgeBlockEntity extends BlockEntity implements HeatNetwo
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         ContainerHelper.saveAllItems(tag, this.items, registries);
-        HeatNetwork.writeNetworkData(this, tag, registries);
+        HeatNetwork.writeNetworkData(this, tag);
 
         if(this.currentRecipe != null){
             tag.putString("current_recipe",this.currentRecipe.toString());

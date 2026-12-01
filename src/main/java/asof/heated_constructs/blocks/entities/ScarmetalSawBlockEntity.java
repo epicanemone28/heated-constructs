@@ -5,18 +5,23 @@ import asof.heated_constructs.blocks.interfaces.HeatNetworkMember;
 import asof.heated_constructs.helpers.ItemInteractionWrapper;
 import asof.heated_constructs.recipes.RendingRecipe;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -28,13 +33,18 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.Vec3;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.Optional;
 
 import static asof.heated_constructs.RegisterMisc.SCARMETAL_SAW_BLOCK_ENTITY;
+import static asof.heated_constructs.RegisterMisc.heatLevelProperty;
 import static asof.heated_constructs.recipes.RegisterRecipeStuff.RENDING_RECIPE_TYPE;
 
 public class ScarmetalSawBlockEntity extends BlockEntity implements HeatNetworkMember {
+    private static final Logger log = LoggerFactory.getLogger(ScarmetalSawBlockEntity.class);
     HeatNetwork network = null;
     NonNullList<ItemStack> items = NonNullList.withSize(1,ItemStack.EMPTY);
 
@@ -104,6 +114,10 @@ public class ScarmetalSawBlockEntity extends BlockEntity implements HeatNetworkM
         return ItemInteractionResult.CONSUME;
     }
 
+    private static double getRandomInRange(RandomSource random,double range){
+        return random.nextDouble()*2*range-range;
+    }
+
     private void recipeFinished(RendingRecipe recipe){
         BlockPos pos = getBlockPos();
         ItemStack inputItem = items.get(inputSlot);
@@ -111,15 +125,13 @@ public class ScarmetalSawBlockEntity extends BlockEntity implements HeatNetworkM
         if(inputItem.getCount() == 0) items.set(inputSlot, ItemStack.EMPTY);
 
         NonNullList<ItemStack> outputs = recipe.getRandomOutputs();
-        Direction facing = this.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
-        double baseDirX = facing.getStepX() * 0.5;
-        double baseDirZ = facing.getStepZ() * 0.5;
+        Vec3 flingDir = this.getFlingDirection();
         for(ItemStack output : outputs){
-            double motionX = level.random.nextDouble()*0.125 - 0.0625 + baseDirX;
-            double motionY = level.random.nextDouble()*0.125 - 0.0625;
-            double motionZ = level.random.nextDouble()*0.125 - 0.0625  + baseDirZ;
+            double motionX = getRandomInRange(level.random,0.125) + flingDir.x * 0.5;
+            double motionY = getRandomInRange(level.random,0.125) + 0.2;
+            double motionZ = getRandomInRange(level.random,0.125) + flingDir.z * 0.5;
             ItemEntity itemEntity = new ItemEntity(level,
-                    pos.getX()+0.5+facing.getStepX(),pos.getY()+1,pos.getZ()+0.5+facing.getStepZ(),
+                    pos.getX()+0.5+flingDir.x,pos.getY()+1,pos.getZ()+0.5+flingDir.z,
                     output,
                     motionX,motionY,motionZ
             );
@@ -133,20 +145,36 @@ public class ScarmetalSawBlockEntity extends BlockEntity implements HeatNetworkM
         if(this.network != null) network.notifyChange(level);
     }
 
+    public Vec3 getFlingDirection(){
+        Direction dir = this.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
+        return new Vec3(dir.getStepX(),0,dir.getStepZ());
+    }
+
     public void tick(){
+
         if(network == null) return;
 
         RecipeManager manager = Minecraft.getInstance().level.getRecipeManager();
 
         ItemStack inputItem = items.get(inputSlot);
         SingleRecipeInput input = new SingleRecipeInput(inputItem);
+        BlockPos pos = getBlockPos();
+
+        if(!inputItem.isEmpty()){
+        }
 
         if(currentRecipe != null){
             manager.byKey(currentRecipe).ifPresent((recipeHolder)->{
                 if(recipeHolder.value() instanceof RendingRecipe recipe){
                     if(recipe.matches(input,level)){
-                        BlockPos pos = getBlockPos();
-                        processingTime++;
+
+                        processingTime+=switch (getBlockState().getValue(heatLevelProperty)){
+                            case UNHEATED -> 0;
+                            case HEATED -> 1;
+                            case SMOLDERING -> 2;
+                            case GLOWING -> 20;
+                        };
+
                         if(processingTime >= 100){
                             processingTime = 0;
                             recipeFinished(recipe);
@@ -188,7 +216,7 @@ public class ScarmetalSawBlockEntity extends BlockEntity implements HeatNetworkM
 
         this.items.clear();
         ContainerHelper.loadAllItems(tag, this.items, registries);
-        HeatNetwork.readNetworkData(this,tag,registries);
+        HeatNetwork.readNetworkData(level,worldPosition,tag);
 
         if(tag.contains("current_recipe")){
             this.currentRecipe = ResourceLocation.parse(tag.getString("current_recipe"));
@@ -201,7 +229,7 @@ public class ScarmetalSawBlockEntity extends BlockEntity implements HeatNetworkM
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         ContainerHelper.saveAllItems(tag, this.items, registries);
-        HeatNetwork.writeNetworkData(this,tag,registries);
+        HeatNetwork.writeNetworkData(this,tag);
 
         if(this.currentRecipe != null){
             tag.putString("current_recipe",this.currentRecipe.toString());
@@ -222,20 +250,8 @@ public class ScarmetalSawBlockEntity extends BlockEntity implements HeatNetworkM
         super.handleUpdateTag(tag, lookupProvider);
     }
 
-    // Return our packet here. This method returning a non-null result tells the game to use this packet for syncing.
     @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() {
-        // The packet uses the CompoundTag returned by #getUpdateTag. An alternative overload of #create exists
-        // that allows you to specify a custom update tag, including the ability to omit data the client might not need.
         return ClientboundBlockEntityDataPacket.create(this);
-    }
-
-    // Optionally: Run some custom logic when the packet is received.
-    // The super/default implementation forwards to #loadAdditional.
-    @Override
-    public void onDataPacket(Connection connection, ClientboundBlockEntityDataPacket packet, HolderLookup.Provider registries) {
-        this.items.replaceAll((v)->ItemStack.EMPTY);
-        super.onDataPacket(connection, packet, registries);
-        // Do whatever you need to do here.
     }
 }
