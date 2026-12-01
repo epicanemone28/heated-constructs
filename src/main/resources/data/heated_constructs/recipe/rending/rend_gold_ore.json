@@ -1,0 +1,10 @@
+{
+  "type": "heated_constructs:rending",
+  "ingredient": {
+    "item": "minecraft:raw_gold"
+  },
+  "results": [
+    {"item":{"id":"minecraft:gold_nugget","count":9}},
+    {"item":{"id":"minecraft:gold_nugget","count":6},"chance":0.5}
+  ]
+}

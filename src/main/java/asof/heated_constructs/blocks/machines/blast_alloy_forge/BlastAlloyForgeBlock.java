@@ -1,10 +1,8 @@
-package asof.heated_constructs.blocks;
+package asof.heated_constructs.blocks.machines.blast_alloy_forge;
 
-import asof.heated_constructs.blocks.entities.ScarmetalSawBlockEntity;
-import asof.heated_constructs.blocks.interfaces.HeatConductingBlock;
+import asof.heated_constructs.heat_network.HeatConductingBlock;
 import asof.heated_constructs.helpers.ItemInteractionWrapper;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -20,7 +18,6 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -29,14 +26,13 @@ import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import static asof.heated_constructs.RegisterMisc.*;
+import static asof.heated_constructs.RegisterIndustryBlocks.BLAST_ALLOY_FORGE_BLOCK_ENTITY;
+import static asof.heated_constructs.RegisterIndustryBlocks.heatLevelProperty;
 
 @ParametersAreNonnullByDefault
-public class ScarmetalSawBlock extends Block implements HeatConductingBlock, EntityBlock {
+public class BlastAlloyForgeBlock extends Block implements HeatConductingBlock, EntityBlock {
 
-    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
-
-    public ScarmetalSawBlock(Properties properties) {
+    public BlastAlloyForgeBlock(Properties properties) {
         super(properties);
     }
 
@@ -44,29 +40,26 @@ public class ScarmetalSawBlock extends Block implements HeatConductingBlock, Ent
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
         builder.add(heatLevelProperty);
-        builder.add(FACING);
+        builder.add(BlockStateProperties.HORIZONTAL_FACING);
+        builder.add(BlockStateProperties.OPEN);
     }
 
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockState state = this.defaultBlockState();
-        state = state.setValue(FACING,context.getHorizontalDirection());
+        state = state.setValue(BlockStateProperties.HORIZONTAL_FACING,context.getHorizontalDirection().getOpposite());
+        state = state.setValue(BlockStateProperties.OPEN,false);
         return state;
     }
 
     @Override
     protected @NotNull VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return box(0,0,0,16,13,16);
-    }
-
-    @Override
-    public boolean faceConductive(BlockState state, Direction direction) {
-        return direction != Direction.UP;
+        return box(0,0,0,16,16,16);
     }
 
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new ScarmetalSawBlockEntity(blockPos,blockState);
+        return new BlastAlloyForgeBlockEntity(blockPos,blockState);
     }
 
     // We use a second method here due to generic conversions
@@ -82,14 +75,14 @@ public class ScarmetalSawBlock extends Block implements HeatConductingBlock, Ent
         // You can return different tickers here, depending on whatever factors you want. A common use case would be
         // to return different tickers on the client or server, only tick one side to begin with,
         // or only return a ticker for some blockstates (e.g. when using a "my machine is working" blockstate property).
-        return createTickerHelper(type, SCARMETAL_SAW_BLOCK_ENTITY.get(), ScarmetalSawBlockEntity::staticTick);
+        return createTickerHelper(type, BLAST_ALLOY_FORGE_BLOCK_ENTITY.get(), BlastAlloyForgeBlockEntity::staticTick);
     }
 
     @Override
     protected @NotNull ItemInteractionResult useItemOn(ItemStack item, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
         ItemInteractionWrapper wrapper = new ItemInteractionWrapper(item, state, level, pos, player, hand, hitResult);
 
-        if(level.getBlockEntity(pos) instanceof ScarmetalSawBlockEntity be) {
+        if(level.getBlockEntity(pos) instanceof BlastAlloyForgeBlockEntity be) {
             ItemInteractionResult result = be.click(wrapper);
             if(result == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION){
                 return super.useItemOn(item,state,level,pos,player,hand,hitResult);

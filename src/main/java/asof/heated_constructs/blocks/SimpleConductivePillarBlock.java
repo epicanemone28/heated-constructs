@@ -1,6 +1,6 @@
 package asof.heated_constructs.blocks;
 
-import asof.heated_constructs.blocks.interfaces.HeatConductingBlock;
+import asof.heated_constructs.heat_network.HeatConductingBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
@@ -14,7 +14,7 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import static asof.heated_constructs.RegisterMisc.heatLevelProperty;
+import static asof.heated_constructs.RegisterIndustryBlocks.heatLevelProperty;
 
 @ParametersAreNonnullByDefault
 public class SimpleConductivePillarBlock extends RotatedPillarBlock implements HeatConductingBlock {

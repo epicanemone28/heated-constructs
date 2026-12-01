@@ -4,7 +4,8 @@
   "parent": "minecraft:block/block",
 	"textures": {
 		"particle": "#sides",
-		"front": "heated_constructs:block/blast_alloy_forge_closed",
+		"top": "heated_constructs:block/vent/base",
+		"front": "heated_constructs:block/blast_alloy_forge/closed_base",
 		"sides": "heated_constructs:block/scarmetal_block"
 	},
 	"elements": [
@@ -17,7 +18,7 @@
 				"east": {"uv": [0, 0, 16, 16], "texture": "#sides"},
 				"south": {"uv": [0, 0, 16, 16], "texture": "#sides"},
 				"west": {"uv": [0, 0, 16, 16], "texture": "#sides"},
-				"up": {"uv": [0, 0, 16, 16], "texture": "#sides"},
+				"up": {"uv": [0, 0, 16, 16], "texture": "#top"},
 				"down": {"uv": [0, 0, 16, 16], "texture": "#sides"}
 			}
 		}

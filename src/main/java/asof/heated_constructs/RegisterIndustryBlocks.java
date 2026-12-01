@@ -1,7 +1,15 @@
 package asof.heated_constructs;
 
-import asof.heated_constructs.blocks.*;
-import asof.heated_constructs.blocks.entities.*;
+import asof.heated_constructs.blocks.SimpleConductiveBlock;
+import asof.heated_constructs.blocks.SimpleConductivePillarBlock;
+import asof.heated_constructs.blocks.machines.blast_alloy_forge.BlastAlloyForgeBlock;
+import asof.heated_constructs.blocks.machines.blast_alloy_forge.BlastAlloyForgeBlockEntity;
+import asof.heated_constructs.blocks.machines.coal_generator.CoalPoweredHeatGeneratorBER;
+import asof.heated_constructs.blocks.machines.coal_generator.CoalPoweredHeatGeneratorBlock;
+import asof.heated_constructs.blocks.machines.coal_generator.CoalPoweredHeatGeneratorBlockEntity;
+import asof.heated_constructs.blocks.machines.scarmetal_saw.ScarmetalSawBER;
+import asof.heated_constructs.blocks.machines.scarmetal_saw.ScarmetalSawBlock;
+import asof.heated_constructs.blocks.machines.scarmetal_saw.ScarmetalSawBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -19,7 +27,7 @@ import java.util.function.Supplier;
 import static asof.heated_constructs.HeatedConstructs.MODID;
 
 @EventBusSubscriber(modid = MODID)
-public class RegisterMisc {
+public class RegisterIndustryBlocks {
 
     public static EnumProperty<HeatLevel> heatLevelProperty = EnumProperty.create("heat",HeatLevel.class);
 

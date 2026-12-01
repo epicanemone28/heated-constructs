@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "heated_constructs:scarmetal_bloom"
+  },
+  "result": {
+    "id": "heated_constructs:scarmetal_block"
+  }
+}

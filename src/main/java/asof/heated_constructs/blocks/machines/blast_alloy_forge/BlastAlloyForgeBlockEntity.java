@@ -1,36 +1,32 @@
-package asof.heated_constructs.blocks.entities;
+package asof.heated_constructs.blocks.machines.blast_alloy_forge;
 
-import asof.heated_constructs.blocks.HeatNetwork;
-import asof.heated_constructs.blocks.interfaces.HeatNetworkMember;
+import asof.heated_constructs.heat_network.HeatNetwork;
+import asof.heated_constructs.heat_network.HeatNetworkMember;
+import asof.heated_constructs.heat_network.ServerHeatNetwork;
 import asof.heated_constructs.helpers.ItemInteractionWrapper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.*;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
-import java.util.Optional;
+import static asof.heated_constructs.RegisterIndustryBlocks.BLAST_ALLOY_FORGE_BLOCK_ENTITY;
 
-import static asof.heated_constructs.RegisterMisc.BLAST_ALLOY_FORGE_BLOCK_ENTITY;
-
-public class BlastAlloyForgeBlockEntity extends BlockEntity implements HeatNetworkMember {
+public class BlastAlloyForgeBlockEntity extends AbstractHeatMachineBlockEntity implements HeatNetworkMember {
     HeatNetwork network = null;
     public int cookingTime = 0;
     private ResourceLocation currentRecipe;
@@ -57,7 +53,7 @@ public class BlastAlloyForgeBlockEntity extends BlockEntity implements HeatNetwo
     }
 
     @Override
-    public void networkStatusChanged() {
+    public void onNetworkChanged() {
 
     }
 
@@ -124,7 +120,7 @@ public class BlastAlloyForgeBlockEntity extends BlockEntity implements HeatNetwo
         super.loadAdditional(tag, registries);
         this.items.clear();
         ContainerHelper.loadAllItems(tag, this.items, registries);
-        HeatNetwork.readNetworkData(level,worldPosition, tag);
+        ServerHeatNetwork.readNetworkData(this,level,worldPosition, tag);
 
         if(tag.contains("current_recipe")){
             this.currentRecipe = ResourceLocation.parse(tag.getString("current_recipe"));
@@ -138,7 +134,7 @@ public class BlastAlloyForgeBlockEntity extends BlockEntity implements HeatNetwo
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         ContainerHelper.saveAllItems(tag, this.items, registries);
-        HeatNetwork.writeNetworkData(this, tag);
+        ServerHeatNetwork.writeNetworkData(this, tag);
 
         if(this.currentRecipe != null){
             tag.putString("current_recipe",this.currentRecipe.toString());

@@ -1,7 +1,8 @@
 {
   "parent": "heated_constructs:block/blast_alloy_forge/open_base",
   "textures":{
+		"top": "heated_constructs:block/vent/heated",
     "sides": "heated_constructs:block/scarmetal_block_heated",
-    "front": "heated_constructs:block/blast_alloy_forge_open_heated"
+    "front": "heated_constructs:block/blast_alloy_forge/open_heated"
   }
 }

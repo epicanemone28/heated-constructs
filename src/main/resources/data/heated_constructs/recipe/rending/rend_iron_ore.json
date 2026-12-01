@@ -1,0 +1,10 @@
+{
+  "type": "heated_constructs:rending",
+  "ingredient": {
+    "item": "minecraft:raw_iron"
+  },
+  "results": [
+    {"item":{"id":"minecraft:iron_nugget","count":9}},
+    {"item":{"id":"minecraft:iron_nugget","count":3},"chance":0.5}
+  ]
+}

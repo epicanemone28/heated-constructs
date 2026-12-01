@@ -17,7 +17,7 @@ public class RecipeProcessor<T extends Recipe<I>, I extends RecipeInput> {
     int currentProgress = 0;
     int totalProgress = 0;
 
-    int speed = 1;
+    public int speed = 1;
 
     RecipeType<T> recipeType;
     Consumer<T> recipeFinishedCallback;
@@ -105,6 +105,7 @@ public class RecipeProcessor<T extends Recipe<I>, I extends RecipeInput> {
             recipeData.putString("currentRecipe",this.currentRecipe.toString());
             recipeData.putInt("currentProgress",this.currentProgress);
             recipeData.putInt("totalProgress",this.totalProgress);
+            recipeData.putInt("speed",this.speed);
         }
 
         return recipeData;
@@ -115,6 +116,20 @@ public class RecipeProcessor<T extends Recipe<I>, I extends RecipeInput> {
             this.currentRecipe = ResourceLocation.parse(tag.getString("currentRecipe"));
             this.currentProgress = tag.getInt("currentProgress");
             this.totalProgress = tag.getInt("totalProgress");
+            this.speed = tag.getInt("speed");
+        }else{
+            this.currentRecipe = null;
+            this.currentProgress = 0;
+            this.totalProgress = 0;
+            this.speed = 1;
         }
+    }
+
+    public double getProgress(){
+        return (double) this.currentProgress / this.totalProgress;
+    }
+
+    public boolean isProcessing(){
+        return this.currentRecipe != null;
     }
 }

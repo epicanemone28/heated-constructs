@@ -1,4 +1,4 @@
-package asof.heated_constructs.blocks.interfaces;
+package asof.heated_constructs.heat_network;
 
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;

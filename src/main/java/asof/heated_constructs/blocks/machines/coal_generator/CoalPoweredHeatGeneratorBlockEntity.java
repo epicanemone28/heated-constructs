@@ -1,8 +1,8 @@
-package asof.heated_constructs.blocks.entities;
+package asof.heated_constructs.blocks.machines.coal_generator;
 
-import asof.heated_constructs.blocks.HeatNetwork;
 import asof.heated_constructs.blocks.components.RecipeProcessor;
-import asof.heated_constructs.blocks.interfaces.HeatNetworkMember;
+import asof.heated_constructs.blocks.machines.blast_alloy_forge.AbstractHeatMachineBlockEntity;
+import asof.heated_constructs.heat_network.ServerHeatNetwork;
 import asof.heated_constructs.helpers.ItemInteractionWrapper;
 import asof.heated_constructs.helpers.ItemUtils;
 import net.minecraft.client.Minecraft;
@@ -15,30 +15,25 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.food.FoodData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import javax.annotation.ParametersAreNonnullByDefault;
-import java.util.Optional;
 
-import static asof.heated_constructs.RegisterMisc.COAL_GENERATOR_BLOCK_ENTITY;
+import static asof.heated_constructs.RegisterIndustryBlocks.COAL_GENERATOR_BLOCK_ENTITY;
 
 @ParametersAreNonnullByDefault
-public class CoalPoweredHeatGeneratorBlockEntity extends BlockEntity implements HeatNetworkMember {
-    HeatNetwork network = null;
+public class CoalPoweredHeatGeneratorBlockEntity extends AbstractHeatMachineBlockEntity {
     public int fuelLevel = 0;
 
     public final RecipeProcessor<SmeltingRecipe,SingleRecipeInput> recipeProcessor = new RecipeProcessor<>(
@@ -52,10 +47,10 @@ public class CoalPoweredHeatGeneratorBlockEntity extends BlockEntity implements 
         return new SingleRecipeInput(items.get(cookingSlot));
     }
 
-    NonNullList<ItemStack> items = NonNullList.withSize(2,ItemStack.EMPTY);
+    public NonNullList<ItemStack> items = NonNullList.withSize(2,ItemStack.EMPTY);
 
-    static int fuelInputSlot = 0;
-    static int cookingSlot = 1;
+    public static int fuelInputSlot = 0;
+    public static int cookingSlot = 1;
 
     // will accept the larger of the two (e.g. if you're using something with a tiny burntime it will let you use more)
     public static int FUEL_CAPACITY_BURNTIME = 400; // 2 coalfuls (32 sticks)
@@ -65,31 +60,6 @@ public class CoalPoweredHeatGeneratorBlockEntity extends BlockEntity implements 
 
     public CoalPoweredHeatGeneratorBlockEntity(BlockPos pos, BlockState blockState) {
         super(COAL_GENERATOR_BLOCK_ENTITY.get(), pos, blockState);
-    }
-
-    @Override
-    public void leftNetwork(HeatNetwork network) {
-        this.network = null;
-    }
-
-    @Override
-    public void joinedNewNetwork(HeatNetwork network) {
-        this.network = network;
-    }
-
-    @Override
-    public HeatNetwork getCurrentNetwork() {
-        return this.network;
-    }
-
-    @Override
-    public void networkStatusChanged() {
-
-    }
-
-    @Override
-    public int getDrain() {
-        return 0;
     }
 
     @Override
@@ -116,7 +86,7 @@ public class CoalPoweredHeatGeneratorBlockEntity extends BlockEntity implements 
                 ItemStack grillItem = this.items.get(cookingSlot);
                 if(canUseItemForRecipe){
                     if(ItemUtils.TryInsertingItem(items,cookingSlot,item,GRILL_CAPACITY)){
-                        level.sendBlockUpdated(pos, this.getBlockState(), this.getBlockState(), Block.UPDATE_ALL);
+                        this.updateStuff();
                         return ItemInteractionResult.CONSUME;
                     }
                     return ItemInteractionResult.CONSUME;
@@ -124,7 +94,7 @@ public class CoalPoweredHeatGeneratorBlockEntity extends BlockEntity implements 
 
                 if(!grillItem.isEmpty()){
                     Block.popResourceFromFace(level,pos, Direction.UP,grillItem.copyAndClear());
-                    level.sendBlockUpdated(pos, this.getBlockState(), this.getBlockState(), Block.UPDATE_ALL);
+                    this.updateStuff();
                     return ItemInteractionResult.CONSUME;
                 }
 
@@ -142,10 +112,10 @@ public class CoalPoweredHeatGeneratorBlockEntity extends BlockEntity implements 
                         tryRefueling();
                         if(Math.signum(prevFuelAmount) != Math.signum(fuelLevel)){
                             level.playSound(null,pos, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS,1,(float) (0.95+Math.random()*0.1));
-                            if(network != null) network.notifyChange(level);
+                            this.networkCircumstancesChanged();
                         }
 
-                        level.sendBlockUpdated(pos, getBlockState(), getBlockState(), Block.UPDATE_ALL);
+                        this.updateStuff();
                     }
 
                     return ItemInteractionResult.CONSUME;
@@ -176,8 +146,7 @@ public class CoalPoweredHeatGeneratorBlockEntity extends BlockEntity implements 
         level.addFreshEntity(itemEntity);
 
 
-        this.setChanged();
-        level.sendBlockUpdated(pos, getBlockState(), getBlockState(), Block.UPDATE_ALL);
+        this.updateStuff();
         if(this.network != null) this.network.notifyChange(level);
     }
 
@@ -197,7 +166,7 @@ public class CoalPoweredHeatGeneratorBlockEntity extends BlockEntity implements 
                 fuelLevel += burnTime;
                 fuelItem.shrink(1);
             }else{
-                if(network != null) network.notifyChange(level);
+                this.networkCircumstancesChanged();
             }
         }
     }
@@ -219,7 +188,7 @@ public class CoalPoweredHeatGeneratorBlockEntity extends BlockEntity implements 
             );
         }
 
-        RecipeManager manager = Minecraft.getInstance().level.getRecipeManager();
+        RecipeManager manager = level.getRecipeManager();
         ItemStack inputItem = items.get(cookingSlot);
 
         if(!inputItem.isEmpty()) recipeProcessor.tick(manager,level);
@@ -238,7 +207,7 @@ public class CoalPoweredHeatGeneratorBlockEntity extends BlockEntity implements 
         if(tag.contains("recipeProcessor")) recipeProcessor.fromTag(tag.getCompound("recipeProcessor"));
         this.fuelLevel = tag.getInt("fuelLevel");
 
-        HeatNetwork.readNetworkData(level,worldPosition, tag);
+        ServerHeatNetwork.readNetworkData(this,level,worldPosition, tag);
 
     }
 
@@ -246,7 +215,7 @@ public class CoalPoweredHeatGeneratorBlockEntity extends BlockEntity implements 
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         ContainerHelper.saveAllItems(tag, this.items, registries);
-        HeatNetwork.writeNetworkData(this, tag);
+        ServerHeatNetwork.writeNetworkData(this, tag);
 
         tag.put("recipeProcessor",recipeProcessor.toTag());
         tag.putInt("fuelLevel",this.fuelLevel);

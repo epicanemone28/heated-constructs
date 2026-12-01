@@ -1,7 +1,6 @@
-package asof.heated_constructs.blocks;
+package asof.heated_constructs.blocks.machines.coal_generator;
 
-import asof.heated_constructs.blocks.entities.CoalPoweredHeatGeneratorBlockEntity;
-import asof.heated_constructs.blocks.interfaces.HeatConductingBlock;
+import asof.heated_constructs.heat_network.HeatConductingBlock;
 import asof.heated_constructs.helpers.ItemInteractionWrapper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
@@ -11,7 +10,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
-import net.minecraft.world.level.block.FurnaceBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -24,8 +22,7 @@ import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import static asof.heated_constructs.RegisterMisc.COAL_GENERATOR_BLOCK_ENTITY;
-import static asof.heated_constructs.RegisterMisc.heatLevelProperty;
+import static asof.heated_constructs.RegisterIndustryBlocks.COAL_GENERATOR_BLOCK_ENTITY;
 
 @ParametersAreNonnullByDefault
 public class CoalPoweredHeatGeneratorBlock extends Block implements HeatConductingBlock, EntityBlock {

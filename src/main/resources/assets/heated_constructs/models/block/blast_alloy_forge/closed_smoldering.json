@@ -1,7 +1,8 @@
 {
   "parent": "heated_constructs:block/blast_alloy_forge/closed_base",
   "textures":{
+    "top": "heated_constructs:block/vent/smoldering",
     "sides": "heated_constructs:block/scarmetal_block_smoldering",
-    "front": "heated_constructs:block/blast_alloy_forge_closed_smoldering"
+    "front": "heated_constructs:block/blast_alloy_forge/closed_smoldering"
   }
 }

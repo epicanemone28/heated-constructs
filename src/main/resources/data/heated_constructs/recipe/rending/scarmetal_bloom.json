@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {"tag": "c:ingots/copper"},
+    {"tag": "c:ingots/copper"},
+    {"tag": "c:ingots/copper"},
+    {"tag": "c:ingots/copper"},
+    {"item": "heated_constructs:fuel"},
+    {"item": "heated_constructs:fuel"}
+  ],
+  "result": {
+    "id": "heated_constructs:scarmetal_bloom_ore"
+  }
+}

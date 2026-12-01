@@ -1,8 +1,6 @@
 package asof.heated_constructs.client;
 
-import asof.heated_constructs.blocks.ScarmetalSawBlock;
-import asof.heated_constructs.blocks.entities.ScarmetalSawBER;
-import asof.heated_constructs.blocks.entities.ScarmetalSawBlockEntity;
+import asof.heated_constructs.blocks.machines.scarmetal_saw.ScarmetalSawBER;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;

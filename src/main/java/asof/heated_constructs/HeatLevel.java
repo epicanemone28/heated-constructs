@@ -5,11 +5,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.StringRepresentable;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Objects;
-
-import static asof.heated_constructs.HeatedConstructs.MODID;
 
 public enum HeatLevel implements StringRepresentable {
     UNHEATED("unheated"),

@@ -56,9 +56,26 @@ public class HeatedConstructs {
     public static final DeferredItem<Item> EXAMPLE_ITEM = ITEMS.registerSimpleItem("example_item", new Item.Properties().food(new FoodProperties.Builder().alwaysEdible().nutrition(1).saturationModifier(2f).build()));
 
     // Creates a creative tab with the id "heated_constructs:example_tab" for the example item, that is placed after the combat tab
-    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXAMPLE_TAB = CREATIVE_MODE_TABS.register("example_tab", () -> CreativeModeTab.builder().title(Component.translatable("itemGroup.heated_constructs")).withTabsBefore(CreativeModeTabs.COMBAT).icon(() -> EXAMPLE_ITEM.get().getDefaultInstance()).displayItems((parameters, output) -> {
-        output.accept(EXAMPLE_ITEM.get()); // Add the example item to the tab. For your own tabs, this method is preferred over the event
-    }).build());
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXAMPLE_TAB = CREATIVE_MODE_TABS.register("example_tab",
+        () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.heated_constructs"))
+            .withTabsBefore(CreativeModeTabs.COMBAT)
+            .icon(() -> RegisterIndustryBlocks.SCARMETAL_SAW.asItem().getDefaultInstance())
+            .displayItems(HeatedConstructs::displayItemsGenerator)
+            .build()
+    );
+
+    private static void displayItemsGenerator(CreativeModeTab.ItemDisplayParameters parameters, CreativeModeTab.Output output){
+        for (DeferredHolder<Item, ? extends Item> item : RegisterIndustryBlocks.BLOCK_ITEMS.getEntries()) {
+            output.accept(item.get());
+        }
+        for (DeferredHolder<Item, ? extends Item> item : RegisterMaterials.BLOCK_ITEMS.getEntries()) {
+            output.accept(item.get());
+        }
+        for (DeferredHolder<Item, ? extends Item> item : RegisterMaterials.ITEMS.getEntries()) {
+            output.accept(item.get());
+        }
+    }
 
     // The constructor for the mod class is the first code that is run when your mod is loaded.
     // FML will recognize some parameter types like IEventBus or ModContainer and pass them in automatically.
@@ -71,8 +88,9 @@ public class HeatedConstructs {
         ITEMS.register(eventBus);
         // Register the Deferred Register to the mod event bus so tabs get registered
         CREATIVE_MODE_TABS.register(eventBus);
-        RegisterMisc.register(eventBus);
+        RegisterIndustryBlocks.register(eventBus);
         RegisterRecipeStuff.register(eventBus);
+        RegisterMaterials.register(eventBus);
 
         // Register ourselves for server and other game events we are interested in.
         // Note that this is necessary if and only if we want *this* class (HeatedConstructs) to respond directly to events.

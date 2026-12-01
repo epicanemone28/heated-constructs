@@ -1,11 +1,9 @@
-package asof.heated_constructs.blocks;
+package asof.heated_constructs.heat_network;
 
 import asof.heated_constructs.HeatLevel;
-import asof.heated_constructs.blocks.interfaces.HeatConductingBlock;
-import asof.heated_constructs.blocks.interfaces.HeatNetworkMember;
+import asof.heated_constructs.blocks.machines.blast_alloy_forge.AbstractHeatMachineBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -21,13 +19,13 @@ import java.util.HashSet;
 import java.util.UUID;
 
 import static asof.heated_constructs.HeatedConstructs.MODID;
-import static asof.heated_constructs.RegisterMisc.heatLevelProperty;
+import static asof.heated_constructs.RegisterIndustryBlocks.heatLevelProperty;
 
 @EventBusSubscriber(modid = MODID)
-public class HeatNetwork {
+public class ServerHeatNetwork implements HeatNetwork {
     HashSet<BlockPos> positions;
     UUID networkID;
-    static HashMap<UUID,HeatNetwork> allNetworks = new HashMap<>();
+    static HashMap<UUID,ServerHeatNetwork> allNetworks = new HashMap<>();
 
     int totalProvided = 0;
     int totalConsumed = 0;
@@ -41,13 +39,17 @@ public class HeatNetwork {
         return HeatLevel.UNHEATED;
     }
 
-    public HeatNetwork(UUID networkID) {
+    public ServerHeatNetwork(UUID networkID) {
         this.networkID = networkID;
         allNetworks.put(this.networkID,this);
     }
 
-    public HeatNetwork(){
+    public ServerHeatNetwork(){
         this(UUID.randomUUID());
+    }
+
+    public int getSize(){
+        return this.positions.size();
     }
 
     public void notifyChange(LevelAccessor level){
@@ -79,13 +81,9 @@ public class HeatNetwork {
 
         for(BlockPos pos : positions){
             if(level.getBlockEntity(pos) instanceof HeatNetworkMember heatBlock) {
-                heatBlock.networkStatusChanged();
+                heatBlock.onNetworkChanged();
             }
         }
-    }
-
-    boolean canRun(){
-        return totalConsumed <= totalProvided;
     }
 
     public static HashSet<BlockPos> recursiveScan(HashSet<BlockPos> visitedBlocks, BlockPos pos, LevelAccessor level, @Nullable Direction sourceDir){
@@ -106,31 +104,42 @@ public class HeatNetwork {
     }
 
     public static void writeNetworkData(HeatNetworkMember block, CompoundTag tag){
-        HeatNetwork network = block.getCurrentNetwork();
-        if(network != null){
+        HeatNetwork blockCurrentNetwork = block.getCurrentNetwork();
+        if(blockCurrentNetwork instanceof ServerHeatNetwork network){
             tag.putUUID("networkId",network.networkID);
             tag.putInt("heatNetworkConsumed",network.totalConsumed);
             tag.putInt("heatNetworkProvided",network.totalProvided);
+            tag.putInt("heatNetworkSize",network.getSize());
         }
     }
 
-    public static void readNetworkData(Level level, BlockPos pos, CompoundTag tag){
-        if(level.isClientSide) return;
+    public static void readNetworkData(AbstractHeatMachineBlockEntity entity, Level level, BlockPos pos, CompoundTag tag){
+        if(level != null && level.isClientSide){
+            if(tag.contains("networkId")){
+                entity.joinedNewNetwork(new ClientHeatNetwork(
+                        tag.getUUID("networkId"),
+                        tag.getInt("heatNetworkSize")
+                ));
+                return;
+            }
+        }
 
-        HeatNetwork network;
+        ServerHeatNetwork network;
         if(tag.contains("networkId")){
             UUID networkId = tag.getUUID("networkId");
             if(allNetworks.containsKey(networkId)){
                 network = allNetworks.get(networkId);
             }else{
-                network = new HeatNetwork(networkId);
+                network = new ServerHeatNetwork(networkId);
             }
 
         }else{
-            network = new HeatNetwork();
+            network = new ServerHeatNetwork();
         }
-        HashSet<BlockPos> positions = recursiveScan(new HashSet<>(),pos,level,null);
-        network.updateStructure(positions,level);
+        if(level != null){
+            HashSet<BlockPos> positions = recursiveScan(new HashSet<>(),pos,level,null);
+            network.updateStructure(positions,level);
+        }
     }
 
     @SubscribeEvent
@@ -138,7 +147,7 @@ public class HeatNetwork {
         if(!(event.getState().getBlock() instanceof HeatConductingBlock)) return;
         LevelAccessor level = event.getLevel();
         HashSet<BlockPos> positions = recursiveScan(new HashSet<>(),event.getPos(),level,null);
-        HeatNetwork network = new HeatNetwork();
+        ServerHeatNetwork network = new ServerHeatNetwork();
         network.updateStructure(positions,level);
     }
 
@@ -148,10 +157,10 @@ public class HeatNetwork {
         LevelAccessor level = event.getLevel();
         BlockPos brokenPos = event.getPos();
 
-        HeatNetwork unclaimedNetwork = null;
+        ServerHeatNetwork unclaimedNetwork = null;
 
         if(level.getBlockEntity(brokenPos) instanceof HeatNetworkMember heatBlock) {
-            unclaimedNetwork = heatBlock.getCurrentNetwork();
+            unclaimedNetwork = (ServerHeatNetwork) heatBlock.getCurrentNetwork();
         }
 
         HashSet<BlockPos> positions = new HashSet<>();
@@ -168,12 +177,12 @@ public class HeatNetwork {
             positions.addAll(dirBlocks);
 
             if(!dirBlocks.isEmpty()){
-                HeatNetwork assignedNetwork;
+                ServerHeatNetwork assignedNetwork;
                 if(unclaimedNetwork != null){
                     assignedNetwork = unclaimedNetwork;
                     unclaimedNetwork = null;
                 } else {
-                    assignedNetwork = new HeatNetwork();
+                    assignedNetwork = new ServerHeatNetwork();
                 }
 
                 assignedNetwork.updateStructure(dirBlocks,level);

@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "heat=unheated": {"model": "heated_constructs:block/scarmetal_bloom_ore/base"},
+    "heat=heated": {"model": "heated_constructs:block/scarmetal_bloom_ore/heated"},
+    "heat=smoldering": {"model": "heated_constructs:block/scarmetal_bloom_ore/smoldering"},
+    "heat=glowing": {"model": "heated_constructs:block/scarmetal_bloom_ore/glowing"}
+  }
+}

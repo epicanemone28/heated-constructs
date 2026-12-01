@@ -3,8 +3,6 @@ package asof.heated_constructs.helpers;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.Arrays;
-
 public class ItemUtils {
 
     public static boolean TryInsertingItem(NonNullList<ItemStack> destinationInv, int toSlot, ItemStack from, int limit){

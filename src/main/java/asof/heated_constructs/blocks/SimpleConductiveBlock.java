@@ -1,13 +1,13 @@
 package asof.heated_constructs.blocks;
 
-import asof.heated_constructs.blocks.interfaces.HeatConductingBlock;
+import asof.heated_constructs.heat_network.HeatConductingBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import static asof.heated_constructs.RegisterMisc.heatLevelProperty;
+import static asof.heated_constructs.RegisterIndustryBlocks.heatLevelProperty;
 
 @ParametersAreNonnullByDefault
 public class SimpleConductiveBlock extends Block implements HeatConductingBlock {
