@@ -10,9 +10,11 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeManager;
 
+import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.List;
 import java.util.Random;
 
+@ParametersAreNonnullByDefault
 public class BlastAlloyForgeScreen extends AbstractContainerScreen<BlastAlloyForgeMenu> {
     public BlastAlloyForgeScreen(BlastAlloyForgeMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);

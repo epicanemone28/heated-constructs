@@ -11,8 +11,8 @@ import net.neoforged.neoforge.common.util.NeoForgeExtraCodecs;
 
 public class ChancedOutput {
 
-    private ItemStack stack;
-    private float chance = 1;
+    private final ItemStack stack;
+    private final float chance;
 
     public static ChancedOutput EMPTY = new ChancedOutput(ItemStack.EMPTY,0);
 

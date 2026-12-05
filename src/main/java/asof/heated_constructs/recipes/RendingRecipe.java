@@ -56,6 +56,7 @@ public class RendingRecipe implements Recipe<SingleRecipeInput> {
         return results;
     }
 
+    @Deprecated
     @Override
     public ItemStack assemble(SingleRecipeInput singleRecipeInput, HolderLookup.Provider provider) {
         return null;
