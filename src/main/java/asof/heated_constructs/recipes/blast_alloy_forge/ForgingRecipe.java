@@ -1,0 +1,176 @@
+package asof.heated_constructs.recipes.blast_alloy_forge;
+
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.MethodsReturnNonnullByDefault;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.Level;
+
+import javax.annotation.ParametersAreNonnullByDefault;
+import java.util.*;
+
+import static asof.heated_constructs.recipes.RegisterRecipeStuff.FORGING_RECIPE_SERIALIZER;
+import static asof.heated_constructs.recipes.RegisterRecipeStuff.FORGING_RECIPE_TYPE;
+
+@ParametersAreNonnullByDefault
+@MethodsReturnNonnullByDefault
+public class ForgingRecipe implements Recipe<RatioedRecipeInput> {
+
+    private final List<WeightedIngredient> ingredientRatios;
+    private final ItemStack result;
+    private ItemStack waste = null;
+
+    public ForgingRecipe(List<WeightedIngredient> ingredientRatios, ItemStack result, Optional<ItemStack> waste){
+        this.ingredientRatios = ingredientRatios;
+        this.result = result;
+        waste.ifPresent(itemStack -> this.waste = itemStack);
+    }
+
+    @Override
+    public boolean matches(RatioedRecipeInput input, Level level) {
+        for(WeightedIngredient ing : ingredientRatios){
+            if(input.getSlotMatchCount(ing) == 0) return false;
+        }
+        return true;
+    }
+
+    public List<ItemStack> process(List<ItemStack> items){
+        double successChance = 1;
+        ItemStack waste = this.waste;
+        if(this.waste == null) waste = new ItemStack(Items.COBWEB);
+        NonNullList<ItemStack> outputs = NonNullList.withSize(items.size(),ItemStack.EMPTY);
+
+        List<ItemStack> availableStacks = new ArrayList<>(items);
+
+        HashMap<WeightedIngredient,Integer> tallies = new HashMap<>();
+        int totalItems = 0;
+
+        for(ItemStack item : availableStacks) totalItems += item.getCount();
+
+        for(WeightedIngredient ing : this.ingredientRatios){
+            int tally = 0;
+            Iterator<ItemStack> iterator = availableStacks.iterator();
+            while (iterator.hasNext()){
+                ItemStack stack = iterator.next();
+                if(ing.ingredient.test(stack)){
+                    tally += stack.getCount();
+                    iterator.remove();
+                }
+            }
+            tallies.put(ing,tally);
+        }
+
+        int resultItems = totalItems;
+
+        ItemStack result = this.result;
+
+        int baseItemsPerSlot = Math.floorDiv(resultItems,items.size());
+        int remainderItems = resultItems - baseItemsPerSlot*items.size();
+
+        for (int i = 0; i < outputs.size(); i++) {
+            int count = baseItemsPerSlot;
+            if(i < remainderItems) count++;
+
+            if(count>0) outputs.set(i,result.copyWithCount(count));
+        }
+
+        return outputs;
+    }
+
+
+    @Override
+    public ItemStack assemble(RatioedRecipeInput input, HolderLookup.Provider registries) {
+        return null;
+
+    }
+    @Override
+    public boolean canCraftInDimensions(int i, int i1) {
+        return true;
+    }
+    @Override
+    public ItemStack getResultItem(HolderLookup.Provider provider) {
+        return this.result;
+    }
+
+
+    @Override
+    public RecipeSerializer<?> getSerializer() {
+        return FORGING_RECIPE_SERIALIZER.get();
+    }
+    @Override
+    public RecipeType<?> getType() {
+        return FORGING_RECIPE_TYPE.get();
+    }
+
+
+    // getters primarily for serializer use
+    public List<WeightedIngredient> getIngredientsAsList(){
+        return ingredientRatios;
+    }
+    public ItemStack getRawResult() {
+        return result;
+    }
+    public Optional<ItemStack> getRawWasteAsOptional(){
+        return Optional.ofNullable(this.waste);
+    }
+
+    public static class Serializer implements RecipeSerializer<ForgingRecipe> {
+        public final MapCodec<ForgingRecipe> CODEC = RecordCodecBuilder.mapCodec(instance->instance.group(
+            WeightedIngredient.CODEC.listOf().fieldOf("ingredients").forGetter(ForgingRecipe::getIngredientsAsList),
+            ItemStack.CODEC.fieldOf("result").forGetter(ForgingRecipe::getRawResult),
+            ItemStack.CODEC.optionalFieldOf("waste").forGetter(ForgingRecipe::getRawWasteAsOptional)
+        ).apply(instance, ForgingRecipe::new));
+
+        public final StreamCodec<RegistryFriendlyByteBuf, ForgingRecipe> STREAM_CODEC = StreamCodec.of(ForgingRecipe.Serializer::toNetwork, ForgingRecipe.Serializer::fromNetwork);
+
+        @Override
+        public MapCodec<ForgingRecipe> codec() {
+            return CODEC;
+        }
+
+        @Override
+        public StreamCodec<RegistryFriendlyByteBuf, ForgingRecipe> streamCodec() {
+            return STREAM_CODEC;
+        }
+
+        private static ForgingRecipe fromNetwork(RegistryFriendlyByteBuf buffer) {
+
+
+            int ingredientCount = buffer.readVarInt();
+            List<WeightedIngredient> weightedIngredients =
+                    NonNullList.withSize(ingredientCount,WeightedIngredient.EMPTY);
+            weightedIngredients.replaceAll((ignored) -> WeightedIngredient.STREAM_CODEC.decode(buffer));
+
+            ItemStack result = ItemStack.STREAM_CODEC.decode(buffer);
+
+            ItemStack waste = null;
+            if(buffer.readBoolean()){
+                waste = ItemStack.STREAM_CODEC.decode(buffer);
+            }
+
+            return new ForgingRecipe(weightedIngredients,result,Optional.ofNullable(waste));
+        }
+
+        private static void toNetwork(RegistryFriendlyByteBuf buffer, ForgingRecipe recipe) {
+            List<WeightedIngredient> ingredients = recipe.getIngredientsAsList();
+            buffer.writeVarInt(ingredients.size());
+            for(WeightedIngredient ingredient : ingredients){
+                WeightedIngredient.STREAM_CODEC.encode(buffer,ingredient);
+            }
+
+            ItemStack.STREAM_CODEC.encode(buffer,recipe.result);
+
+            boolean includeWaste = recipe.waste != null;
+            buffer.writeBoolean(includeWaste);
+            if(includeWaste) ItemStack.STREAM_CODEC.encode(buffer,recipe.waste);
+        }
+    }
+}

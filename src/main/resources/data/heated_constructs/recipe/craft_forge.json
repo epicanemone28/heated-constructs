@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "bbb",
+    "bfb",
+    "bbb"
+  ],
+  "key": {
+    "f": {
+      "item": "minecraft:blast_furnace"
+    },
+    "b": {
+      "item": "heated_constructs:scarmetal_block"
+    }
+  },
+  "result": {
+    "id": "heated_constructs:blast_alloy_forge",
+    "count": 1
+  }
+}

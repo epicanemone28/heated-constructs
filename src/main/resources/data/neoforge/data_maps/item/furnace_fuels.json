@@ -1,0 +1,10 @@
+{
+    "values": {
+        "heated_constructs:fuel": {
+            "burn_time": 2000
+        },
+        "heated_constructs:fuel_block": {
+            "burn_time": 9000
+        }
+    }
+}

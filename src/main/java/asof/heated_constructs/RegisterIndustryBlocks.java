@@ -12,7 +12,9 @@ import asof.heated_constructs.blocks.machines.scarmetal_saw.ScarmetalSawBlock;
 import asof.heated_constructs.blocks.machines.scarmetal_saw.ScarmetalSawBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -35,11 +37,18 @@ public class RegisterIndustryBlocks {
     public static DeferredRegister.Items BLOCK_ITEMS = DeferredRegister.createItems(MODID);
     public static DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MODID);
 
+    static BlockBehaviour.Properties defaultMetalProperties =
+        BlockBehaviour.Properties.ofFullCopy(Blocks.CUT_COPPER)
+    ;
 
-    public static DeferredBlock<ScarmetalSawBlock> SCARMETAL_SAW = BLOCKS.registerBlock("scarmetal_saw", ScarmetalSawBlock::new);
+    public static DeferredBlock<ScarmetalSawBlock> SCARMETAL_SAW = BLOCKS.registerBlock("scarmetal_saw", ScarmetalSawBlock::new,defaultMetalProperties);
     public static DeferredBlock<CoalPoweredHeatGeneratorBlock> COAL_GENERATOR = BLOCKS.registerBlock("coal_generator", CoalPoweredHeatGeneratorBlock::new);
     public static DeferredBlock<BlastAlloyForgeBlock> BLAST_ALLOY_FORGE = BLOCKS.registerBlock("blast_alloy_forge", BlastAlloyForgeBlock::new);
+
+
     public static DeferredBlock<SimpleConductiveBlock> SCARMETAL_BLOCK = BLOCKS.registerBlock("scarmetal_block",SimpleConductiveBlock::new);
+    public static DeferredBlock<SimpleConductiveBlock> SCARMETAL_STRUCTS = BLOCKS.registerBlock("scarmetal_structs",SimpleConductiveBlock::new);
+    public static DeferredBlock<SimpleConductiveBlock> SCARMETAL_PLATING = BLOCKS.registerBlock("scarmetal_plating",SimpleConductiveBlock::new);
     public static DeferredBlock<SimpleConductivePillarBlock> SCARMETAL_HEAT_CABLE = BLOCKS.registerBlock("scarmetal_heat_cable",SimpleConductivePillarBlock::new);
 
     public static Supplier<BlockEntityType<CoalPoweredHeatGeneratorBlockEntity>> COAL_GENERATOR_BLOCK_ENTITY = BLOCK_ENTITIES.register(

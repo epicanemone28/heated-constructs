@@ -1,5 +1,14 @@
 {
-  "itemGroup.heated_constructs": "Example Mod Tab",
-  "block.heated_constructs.example_block": "Example Block",
-  "item.heated_constructs.example_item": "Example Item"
+  "heated_constructs.message.blast_alloy_forge.menu_inaccessible_hatch": "You can't look inside without opening the door! (Sneak R-Click)",
+
+  "itemGroup.heated_constructs": "Heated Constructs",
+
+  "block.heated_constructs.scarmetal_saw": "Scarmetal Saw",
+  "block.heated_constructs.blast_alloy_forge": "Blast Alloy Forge",
+  "block.heated_constructs.coal_generator": "Heater",
+
+  "block.heated_constructs.scarmetal_block": "Scarmetal Block",
+  "block.heated_constructs.scarmetal_heat_cable": "Scarmetal Heat Cable",
+  "block.heated_constructs.fuel_block": "Fuel Block",
+  "item.heated_constructs.fuel": "Fuel"
 }

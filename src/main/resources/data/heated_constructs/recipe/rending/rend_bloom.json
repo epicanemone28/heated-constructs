@@ -1,0 +1,13 @@
+{
+  "type": "heated_constructs:rending",
+  "ingredient": {
+    "item": "heated_constructs:scarmetal_bloom"
+  },
+  "results": [
+    {"item":{"id":"heated_constructs:scarmetal_block","count":3},"chance":1},
+    {"item":{"id":"heated_constructs:scarmetal_block","count":2},"chance":0.5},
+    {"item":{"id":"minecraft:raw_copper","count":1},"chance":0.25},
+    {"item":{"id":"minecraft:iron_nugget","count":2},"chance":0.5},
+    {"item":{"id":"minecraft:iron_nugget","count":1},"chance":0.25}
+  ]
+}

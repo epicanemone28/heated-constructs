@@ -1,0 +1,9 @@
+{
+  "type": "heated_constructs:rending",
+  "ingredient": {
+    "item": "heated_constructs:scarmetal_block"
+  },
+  "results": [
+    {"item":{"id":"heated_constructs:scarmetal_heat_cable","count":4}}
+  ]
+}

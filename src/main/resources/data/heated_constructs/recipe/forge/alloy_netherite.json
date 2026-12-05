@@ -1,0 +1,16 @@
+{
+  "type": "heated_constructs:forging",
+  "ingredients": [
+    {"item": "minecraft:netherite_scrap"},
+    {
+      "type": "neoforge:compound",
+      "ingredients": [
+        {"item": "minecraft:raw_gold"},
+        {"item": "minecraft:gold_ingot"}
+      ]
+    }
+  ],
+  "result_fraction": 0.3,
+  "result": {"id": "minecraft:netherite_ingot"},
+  "waste": {"id": "minecraft:gravel"}
+}

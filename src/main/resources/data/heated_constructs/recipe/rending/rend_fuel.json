@@ -1,0 +1,15 @@
+{
+  "type": "heated_constructs:rending",
+  "ingredient": {
+    "type":"neoforge:compound",
+    "children":[
+      {"item": "minecraft:coal"},
+      {"item": "minecraft:charcoal"}
+    ]
+  },
+  "results": [
+    {"item":{"id":"heated_constructs:fuel"}},
+    {"item":{"id":"heated_constructs:fuel"},"chance":0.5},
+    {"item":{"id":"minecraft:black_dye"},"chance":0.25}
+  ]
+}

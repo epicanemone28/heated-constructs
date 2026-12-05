@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " b ",
+    "bbb",
+    "tpt"
+  ],
+  "key": {
+    "t": {
+      "item": "minecraft:tuff"
+    },
+    "p": {
+      "item": "minecraft:piston"
+    },
+    "b": {
+      "item": "heated_constructs:scarmetal_block"
+    }
+  },
+  "result": {
+    "id": "heated_constructs:scarmetal_saw",
+    "count": 1
+  }
+}

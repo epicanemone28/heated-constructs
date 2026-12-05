@@ -1,0 +1,11 @@
+{
+  "type": "heated_constructs:forging",
+  "ingredients": [
+    {"item": "minecraft:sugar"},
+    {"item": "minecraft:egg"},
+    {"item": "minecraft:pumpkin"}
+  ],
+  "result_fraction": 0.5,
+  "result": {"id": "minecraft:pumpkin_pie"},
+  "waste": {"id": "minecraft:gravel"}
+}

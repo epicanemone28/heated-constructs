@@ -1,5 +1,6 @@
 package asof.heated_constructs.recipes;
 
+import asof.heated_constructs.recipes.blast_alloy_forge.ForgingRecipe;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -17,9 +18,13 @@ public class RegisterRecipeStuff {
 
     public static final Supplier<RecipeSerializer<?>> RENDING_RECIPE_SERIALIZER =
             RECIPE_SERIALIZERS.register("rending", RendingRecipe.Serializer::new);
+    public static final Supplier<RecipeSerializer<?>> FORGING_RECIPE_SERIALIZER =
+            RECIPE_SERIALIZERS.register("forging", ForgingRecipe.Serializer::new);
     @SuppressWarnings({"UnusedDeclaration"})
     public static final Supplier<RecipeType<RendingRecipe>> RENDING_RECIPE_TYPE =
             RECIPE_TYPES.register("rending", () -> registerRecipeType("rending"));
+    public static final Supplier<RecipeType<ForgingRecipe>> FORGING_RECIPE_TYPE =
+            RECIPE_TYPES.register("forging", () -> registerRecipeType("forging"));
 
     public static <T extends Recipe<?>> RecipeType<T> registerRecipeType(final String identifier) {
         return new RecipeType<>()

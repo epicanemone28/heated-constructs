@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "bb",
+    "bb"
+  ],
+  "key": {
+    "b": {
+      "item": "heated_constructs:scarmetal_block"
+    }
+  },
+  "result": {
+    "id": "heated_constructs:scarmetal_plating",
+    "count": 4
+  }
+}

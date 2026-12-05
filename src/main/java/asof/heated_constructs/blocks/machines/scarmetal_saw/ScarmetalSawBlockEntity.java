@@ -40,9 +40,12 @@ import static asof.heated_constructs.recipes.RegisterRecipeStuff.RENDING_RECIPE_
 
 @ParametersAreNonnullByDefault
 public class ScarmetalSawBlockEntity extends AbstractHeatMachineBlockEntity {
-
-    public NonNullList<ItemStack> items = NonNullList.withSize(1,ItemStack.EMPTY);
     public static int inputSlot = 0;
+
+    public ScarmetalSawBlockEntity(BlockPos pos, BlockState blockState) {
+        super(SCARMETAL_SAW_BLOCK_ENTITY.get(), pos, blockState);
+        items = NonNullList.withSize(1,ItemStack.EMPTY);
+    }
 
     public RecipeProcessor<RendingRecipe,SingleRecipeInput> recipeProcessor = new RecipeProcessor<>(
             RENDING_RECIPE_TYPE.get(),
@@ -103,12 +106,6 @@ public class ScarmetalSawBlockEntity extends AbstractHeatMachineBlockEntity {
 
         networkCircumstancesChanged();
         updateStuff();
-    }
-
-
-
-    public ScarmetalSawBlockEntity(BlockPos pos, BlockState blockState) {
-        super(SCARMETAL_SAW_BLOCK_ENTITY.get(), pos, blockState);
     }
 
     @Override

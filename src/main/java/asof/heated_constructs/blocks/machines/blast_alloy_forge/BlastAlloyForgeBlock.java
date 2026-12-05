@@ -3,8 +3,11 @@ package asof.heated_constructs.blocks.machines.blast_alloy_forge;
 import asof.heated_constructs.heat_network.HeatConductingBlock;
 import asof.heated_constructs.helpers.ItemInteractionWrapper;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -92,5 +95,15 @@ public class BlastAlloyForgeBlock extends Block implements HeatConductingBlock, 
         }
 
         return super.useItemOn(item,state,level,pos,player,hand,hitResult);
+    }
+
+    public MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos) {
+        return new SimpleMenuProvider((id,inv,player)->{
+            BlockEntity be = level.getBlockEntity(pos);
+            if(be instanceof BlastAlloyForgeBlockEntity blockEntity){
+                return blockEntity.createMenu(id,inv);
+            }
+            throw new RuntimeException("huh? didn't get any/the correct block entity");
+        }, Component.translatable("bluhbluh"));
     }
 }

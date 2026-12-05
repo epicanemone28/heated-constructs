@@ -42,12 +42,9 @@ public class CoalPoweredHeatGeneratorBlockEntity extends AbstractHeatMachineBloc
             AbstractCookingRecipe::getCookingTime,
             this::getRecipeInput
     );
-
     private SingleRecipeInput getRecipeInput() {
         return new SingleRecipeInput(items.get(cookingSlot));
     }
-
-    public NonNullList<ItemStack> items = NonNullList.withSize(2,ItemStack.EMPTY);
 
     public static int fuelInputSlot = 0;
     public static int cookingSlot = 1;
@@ -55,11 +52,11 @@ public class CoalPoweredHeatGeneratorBlockEntity extends AbstractHeatMachineBloc
     // will accept the larger of the two (e.g. if you're using something with a tiny burntime it will let you use more)
     public static int FUEL_CAPACITY_BURNTIME = 400; // 2 coalfuls (32 sticks)
     public static int FUEL_CAPACITY = 4;
-
     public static int GRILL_CAPACITY = 4;
 
     public CoalPoweredHeatGeneratorBlockEntity(BlockPos pos, BlockState blockState) {
         super(COAL_GENERATOR_BLOCK_ENTITY.get(), pos, blockState);
+        items = NonNullList.withSize(2,ItemStack.EMPTY);
     }
 
     @Override

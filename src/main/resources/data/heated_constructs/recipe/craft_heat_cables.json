@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "bbb"
+  ],
+  "key": {
+    "b": {
+      "item": "heated_constructs:scarmetal_block"
+    }
+  },
+  "result": {
+    "id": "heated_constructs:scarmetal_heat_cable",
+    "count": 6
+  }
+}

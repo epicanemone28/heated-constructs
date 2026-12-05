@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "tft",
+    "tft",
+    "tft"
+  ],
+  "key": {
+    "t": {
+      "item": "minecraft:tuff"
+    },
+    "f": {
+      "item": "heated_constructs:fuel_block"
+    }
+  },
+  "result": {
+    "id": "heated_constructs:coal_generator",
+    "count": 1
+  }
+}

@@ -68,7 +68,7 @@ public class RendingRecipe implements Recipe<SingleRecipeInput> {
 
     @Override
     public ItemStack getResultItem(HolderLookup.Provider provider) {
-        return null;
+        return this.outputList.getFirst().getStack();
     }
 
     @Override
