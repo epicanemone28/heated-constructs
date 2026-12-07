@@ -1,0 +1,23 @@
+{
+  "type": "heated_constructs:forging",
+  "ingredients": [
+    {
+      "type": "neoforge:compound",
+      "ingredients": [
+        {"item": "minecraft:raw_gold"},
+        {"item": "minecraft:gold_ingot"}
+      ]
+    },
+    {
+      "type": "neoforge:compound",
+      "ingredients": [
+        {"item": "minecraft:raw_copper"},
+        {"item": "minecraft:copper_ingot"}
+      ]
+    },
+    {"item":"minecraft:glass"}
+  ],
+  "output_mult": 0.35,
+  "result": {"id": "heated_constructs:pipeworks"},
+  "waste": {"id": "minecraft:sand"}
+}

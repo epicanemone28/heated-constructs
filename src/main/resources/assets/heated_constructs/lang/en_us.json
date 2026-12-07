@@ -1,14 +1,33 @@
 {
   "heated_constructs.message.blast_alloy_forge.menu_inaccessible_hatch": "You can't look inside without opening the door! (Sneak R-Click)",
 
+  "tag.item.heated_constructs.volcanic_blocks": "Volcanic Blocks",
+  "tag.item.heated_constructs.catalysts": "Smelting Flux Sources",
+
+  "emi.category.heated_constructs.forging": "Blast Alloy Forging",
+  "emi.category.heated_constructs.rending": "Saw Rending",
+  
   "itemGroup.heated_constructs": "Heated Constructs",
+
+  "heated_constructs.tooltip.recipe_range_fraction": "Must be between %s%% and %s%% of the mix.",
+  "heated_constructs.tooltip.recipe_min_fraction": "Must be at least %s%% of the mix.",
+  "heated_constructs.tooltip.recipe_max_fraction": "Must be at most %s%% of the mix.",
 
   "block.heated_constructs.scarmetal_saw": "Scarmetal Saw",
   "block.heated_constructs.blast_alloy_forge": "Blast Alloy Forge",
   "block.heated_constructs.coal_generator": "Heater",
 
+  "block.heated_constructs.pipeworks": "Pipeworks",
+  "block.heated_constructs.pipeworks_tube": "Pipeworks Tube",
+
   "block.heated_constructs.scarmetal_block": "Scarmetal Block",
+  "block.heated_constructs.scarmetal_structs": "Scarmetal Structs",
+  "block.heated_constructs.scarmetal_plating": "Scarmetal Plating",
   "block.heated_constructs.scarmetal_heat_cable": "Scarmetal Heat Cable",
+
   "block.heated_constructs.fuel_block": "Fuel Block",
-  "item.heated_constructs.fuel": "Fuel"
+  "item.heated_constructs.fuel": "Fuel",
+
+  "block.heated_constructs.scarmetal_bloom_ore": "Scarmetal Bloom Ore",
+  "item.heated_constructs.scarmetal_bloom": "Scarmetal Bloom"
 }

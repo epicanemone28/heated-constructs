@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "bbb"
+  ],
+  "key": {
+    "b": {
+      "item": "heated_constructs:pipeworks"
+    }
+  },
+  "result": {
+    "id": "heated_constructs:pipeworks_tube",
+    "count": 6
+  }
+}

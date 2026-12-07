@@ -14,8 +14,11 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
+import static asof.heated_constructs.HeatedConstructs.MODID;
+
 
 public class RendingEmiRecipe implements EmiRecipe {
+    static ResourceLocation texture = ResourceLocation.fromNamespaceAndPath(MODID,"textures/gui/sprites/widget/rending_output_bg.png");
 
     EmiIngredient input;
     List<EmiStack> outputs = new ArrayList<>();
@@ -55,7 +58,7 @@ public class RendingEmiRecipe implements EmiRecipe {
 
     @Override
     public int getDisplayWidth() {
-        return 100;
+        return 88;
     }
 
     @Override
@@ -65,7 +68,9 @@ public class RendingEmiRecipe implements EmiRecipe {
 
     @Override
     public void addWidgets(WidgetHolder widgets) {
-        widgets.addSlot(this.input,0,0);
+        widgets.addTexture(texture,32,0,54,36,0,0,54,36,54,36);
+
+        widgets.addSlot(this.input,2,5).large(true);
 
         int outputEntries = this.outputs.size();
 
@@ -73,7 +78,7 @@ public class RendingEmiRecipe implements EmiRecipe {
         int width = Math.max((int) Math.ceil((double) outputEntries/2),3);
         for (EmiStack output : this.outputs) {
             int row = i/width;
-            int x = 24 + i%width * 18 + row * 9;
+            int x = 32 + i%width * 18 + row * 9;
             int y = row * 18;
 
             widgets.addSlot(output,x,y).recipeContext(this);

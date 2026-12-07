@@ -5,7 +5,7 @@
     {"item": "minecraft:egg"},
     {"item": "minecraft:pumpkin"}
   ],
-  "result_fraction": 0.5,
+  "output_mult": 0.5,
   "result": {"id": "minecraft:pumpkin_pie"},
   "waste": {"id": "minecraft:gravel"}
 }

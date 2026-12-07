@@ -81,7 +81,7 @@ public class ScarmetalSawBER implements BlockEntityRenderer<ScarmetalSawBlockEnt
             case EAST -> 270;
             default -> 45;
         }));
-        pose.mulPose(Axis.XP.rotationDegrees(entity.getLevel().getDayTime() * speedMult));
+        pose.mulPose(Axis.XP.rotationDegrees(entity.getLevel().getGameTime() * speedMult));
         pose.translate(-0.5, -0.5, -0.5);
         VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.CUTOUT);
         float f = 1.0f;

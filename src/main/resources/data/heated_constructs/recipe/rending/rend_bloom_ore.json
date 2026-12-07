@@ -4,8 +4,8 @@
     "item": "heated_constructs:scarmetal_bloom_ore"
   },
   "results": [
-    {"item":{"id":"heated_constructs:scarmetal_bloom","count":3},"chance":1},
-    {"item":{"id":"heated_constructs:scarmetal_bloom","count":2},"chance":0.75},
+    {"item":{"id":"heated_constructs:scarmetal_bloom","count":2},"chance":1},
+    {"item":{"id":"heated_constructs:scarmetal_bloom","count":1},"chance":0.5},
     {"item":{"id":"minecraft:iron_nugget","count":2},"chance":0.5},
     {"item":{"id":"minecraft:basalt","count":1},"chance":1},
     {"item":{"id":"minecraft:basalt","count":2},"chance":0.5}

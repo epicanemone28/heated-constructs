@@ -1,10 +1,17 @@
 {
   "type": "heated_constructs:forging",
   "ingredients": [
-    {"item": "minecraft:copper_ingot", "min_fractin": 0.3},
-    {"item": "heated_constructs:fuel", "min_fraction": 0.3}
+    {
+      "type": "neoforge:compound",
+      "ingredients": [
+        {"item": "minecraft:raw_copper"},
+        {"item": "minecraft:copper_ingot"}
+      ]
+    },
+    {"item": "heated_constructs:fuel", "min_fraction": 0.2},
+    {"tag": "heated_constructs:catalysts", "max_fraction": 0.6}
   ],
-  "result_fraction": 1,
+  "output_mult": 1,
   "result": {"id": "heated_constructs:scarmetal_bloom_ore"},
   "waste": {"id": "minecraft:sand"}
 }

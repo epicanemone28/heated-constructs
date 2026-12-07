@@ -8,9 +8,9 @@
         {"item": "minecraft:copper_ingot"}
       ]
     },
-    {"item": "heated_constructs:fuel", "min_fraction": 0.3}
+    {"item": "heated_constructs:fuel", "min_fraction": 0.4}
   ],
-  "result_fraction": 1,
+  "output_mult": 1,
   "result": {"id": "heated_constructs:scarmetal_bloom_ore"},
   "waste": {"id": "minecraft:sand"}
 }

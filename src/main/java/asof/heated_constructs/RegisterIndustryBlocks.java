@@ -2,6 +2,7 @@ package asof.heated_constructs;
 
 import asof.heated_constructs.blocks.SimpleConductiveBlock;
 import asof.heated_constructs.blocks.SimpleConductivePillarBlock;
+import asof.heated_constructs.blocks.TubePillarBlock;
 import asof.heated_constructs.blocks.machines.blast_alloy_forge.BlastAlloyForgeBlock;
 import asof.heated_constructs.blocks.machines.blast_alloy_forge.BlastAlloyForgeBlockEntity;
 import asof.heated_constructs.blocks.machines.coal_generator.CoalPoweredHeatGeneratorBER;
@@ -13,9 +14,11 @@ import asof.heated_constructs.blocks.machines.scarmetal_saw.ScarmetalSawBlockEnt
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.StainedGlassBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -37,19 +40,28 @@ public class RegisterIndustryBlocks {
     public static DeferredRegister.Items BLOCK_ITEMS = DeferredRegister.createItems(MODID);
     public static DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MODID);
 
-    static BlockBehaviour.Properties defaultMetalProperties =
+    static BlockBehaviour.Properties scarProps =
         BlockBehaviour.Properties.ofFullCopy(Blocks.CUT_COPPER)
+            .destroyTime(2)
+            .explosionResistance(20)
+            .instrument(NoteBlockInstrument.DIDGERIDOO)
     ;
 
-    public static DeferredBlock<ScarmetalSawBlock> SCARMETAL_SAW = BLOCKS.registerBlock("scarmetal_saw", ScarmetalSawBlock::new,defaultMetalProperties);
-    public static DeferredBlock<CoalPoweredHeatGeneratorBlock> COAL_GENERATOR = BLOCKS.registerBlock("coal_generator", CoalPoweredHeatGeneratorBlock::new);
-    public static DeferredBlock<BlastAlloyForgeBlock> BLAST_ALLOY_FORGE = BLOCKS.registerBlock("blast_alloy_forge", BlastAlloyForgeBlock::new);
+    public static DeferredBlock<Block> PIPEWORKS_BLOCK = BLOCKS.registerBlock("pipeworks",Block::new,scarProps);
+    public static DeferredBlock<TubePillarBlock> PIPEWORKS_TUBE_BLOCK = BLOCKS.registerBlock("pipeworks_tube", TubePillarBlock::new, scarProps);
+
+    public static DeferredBlock<ScarmetalSawBlock> SCARMETAL_SAW =
+            BLOCKS.registerBlock("scarmetal_saw", ScarmetalSawBlock::new, scarProps);
+    public static DeferredBlock<CoalPoweredHeatGeneratorBlock> COAL_GENERATOR =
+            BLOCKS.registerBlock("coal_generator", CoalPoweredHeatGeneratorBlock::new, scarProps);
+    public static DeferredBlock<BlastAlloyForgeBlock> BLAST_ALLOY_FORGE =
+            BLOCKS.registerBlock("blast_alloy_forge", BlastAlloyForgeBlock::new, scarProps);
 
 
-    public static DeferredBlock<SimpleConductiveBlock> SCARMETAL_BLOCK = BLOCKS.registerBlock("scarmetal_block",SimpleConductiveBlock::new);
-    public static DeferredBlock<SimpleConductiveBlock> SCARMETAL_STRUCTS = BLOCKS.registerBlock("scarmetal_structs",SimpleConductiveBlock::new);
-    public static DeferredBlock<SimpleConductiveBlock> SCARMETAL_PLATING = BLOCKS.registerBlock("scarmetal_plating",SimpleConductiveBlock::new);
-    public static DeferredBlock<SimpleConductivePillarBlock> SCARMETAL_HEAT_CABLE = BLOCKS.registerBlock("scarmetal_heat_cable",SimpleConductivePillarBlock::new);
+    public static DeferredBlock<SimpleConductiveBlock> SCARMETAL_BLOCK = BLOCKS.registerBlock("scarmetal_block",SimpleConductiveBlock::new,scarProps);
+    public static DeferredBlock<SimpleConductiveBlock> SCARMETAL_STRUCTS = BLOCKS.registerBlock("scarmetal_structs",SimpleConductiveBlock::new,scarProps.noOcclusion().isViewBlocking((_1,_2,_3)->false));
+    public static DeferredBlock<SimpleConductiveBlock> SCARMETAL_PLATING = BLOCKS.registerBlock("scarmetal_plating",SimpleConductiveBlock::new,scarProps);
+    public static DeferredBlock<SimpleConductivePillarBlock> SCARMETAL_HEAT_CABLE = BLOCKS.registerBlock("scarmetal_heat_cable",SimpleConductivePillarBlock::new,scarProps);
 
     public static Supplier<BlockEntityType<CoalPoweredHeatGeneratorBlockEntity>> COAL_GENERATOR_BLOCK_ENTITY = BLOCK_ENTITIES.register(
             "coal_generator_block_entity",

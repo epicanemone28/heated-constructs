@@ -138,13 +138,16 @@ public class ScarmetalSawBlockEntity extends AbstractHeatMachineBlockEntity {
 
 
     public void tick(){
-
         if(network == null) return;
 
         RecipeManager manager = level.getRecipeManager();
         ItemStack inputItem = items.get(inputSlot);
 
-        if(!inputItem.isEmpty()) recipeProcessor.tick(manager,level);
+        if(!inputItem.isEmpty()){
+            recipeProcessor.tick(manager,level);
+            if(!level.isClientSide){
+            }
+        }
 
         if(level != null && level.isClientSide && recipeProcessor.isProcessing() && !inputItem.isEmpty()){
 

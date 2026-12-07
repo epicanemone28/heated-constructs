@@ -1,0 +1,9 @@
+{
+  "type": "heated_constructs:forging",
+  "ingredients": [
+    {"item": "minecraft:raw_copper"},
+    {"tag": "heated_constructs:catalysts", "max_fraction": 0.6}
+  ],
+  "result": {"id": "minecraft:copper_ingot"},
+  "waste": {"id": "minecraft:sand"}
+}

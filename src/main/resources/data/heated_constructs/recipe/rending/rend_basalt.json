@@ -1,0 +1,13 @@
+{
+  "type": "heated_constructs:rending",
+  "ingredient": {
+    "tag": "heated_constructs:volcanic_blocks"
+  },
+  "results": [
+    {"item":{"id":"minecraft:tuff","count":1},"chance":1},
+    {"item":{"id":"minecraft:tuff","count":1},"chance":0.5},
+    {"item":{"id":"minecraft:cobblestone","count":1},"chance":0.25},
+    {"item":{"id":"minecraft:iron_nugget","count":1},"chance":0.25},
+    {"item":{"id":"minecraft:iron_nugget","count":1},"chance":0.10}
+  ]
+}

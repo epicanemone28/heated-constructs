@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "cb",
+    "bc"
+  ],
+  "key": {
+    "b": {"tag":"heated_constructs:volcanic_blocks"},
+    "c": {"item":"minecraft:cobblestone"}
+  },
+  "result": {
+    "id": "minecraft:tuff",
+    "count": 4
+  }
+}

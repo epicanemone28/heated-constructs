@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures":{
-    "all": "heated_constructs:block/plating/base"
+    "all": "heated_constructs:block/scarmetal_plating/base"
   }
 }

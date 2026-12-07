@@ -2,11 +2,11 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {"tag": "c:ingots/copper"},
-    {"tag": "c:ingots/copper"},
-    {"tag": "c:ingots/copper"},
-    {"tag": "c:ingots/copper"},
+    {"item": "minecraft:raw_copper"},
     {"item": "heated_constructs:fuel"},
+    {"item": "minecraft:raw_copper"},
+    {"item": "heated_constructs:fuel"},
+    {"item": "minecraft:raw_copper"},
     {"item": "heated_constructs:fuel"}
   ],
   "result": {

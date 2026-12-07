@@ -1,6 +1,7 @@
 package asof.heated_constructs.recipes.emi;
 
 import asof.heated_constructs.recipes.RendingRecipe;
+import asof.heated_constructs.recipes.blast_alloy_forge.ForgingRecipe;
 import dev.emi.emi.api.EmiEntrypoint;
 import dev.emi.emi.api.EmiInitRegistry;
 import dev.emi.emi.api.EmiPlugin;
@@ -13,7 +14,9 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import java.util.List;
 
 import static asof.heated_constructs.HeatedConstructs.MODID;
+import static asof.heated_constructs.RegisterIndustryBlocks.BLAST_ALLOY_FORGE;
 import static asof.heated_constructs.RegisterIndustryBlocks.SCARMETAL_SAW;
+import static asof.heated_constructs.recipes.RegisterRecipeStuff.FORGING_RECIPE_TYPE;
 import static asof.heated_constructs.recipes.RegisterRecipeStuff.RENDING_RECIPE_TYPE;
 
 @EmiEntrypoint
@@ -26,15 +29,29 @@ public final class HeatedConstructsEmiPlugin implements EmiPlugin {
             SAW_WORKSTATION
     );
 
+    private static final EmiStack FORGE_WORKSTATION = EmiStack.of(BLAST_ALLOY_FORGE.get());
+    public static EmiRecipeCategory FORGING_CATEGORY  = new EmiRecipeCategory(
+            ResourceLocation.fromNamespaceAndPath(MODID,"forging"),
+            FORGE_WORKSTATION,
+            FORGE_WORKSTATION
+    );
+
     @Override
     public void register(EmiRegistry registry) {
 
         registry.addCategory(RENDING_CATEGORY);
         registry.addWorkstation(RENDING_CATEGORY,SAW_WORKSTATION);
+        registry.addCategory(FORGING_CATEGORY);
+        registry.addWorkstation(FORGING_CATEGORY,FORGE_WORKSTATION);
 
         List<RecipeHolder<RendingRecipe>> rendingRecipes = registry.getRecipeManager().getAllRecipesFor(RENDING_RECIPE_TYPE.get());
         for(RecipeHolder<RendingRecipe> recipe : rendingRecipes){
             registry.addRecipe(new RendingEmiRecipe(recipe.value(),recipe.id()));
+        }
+
+        List<RecipeHolder<ForgingRecipe>> forgingRecipes = registry.getRecipeManager().getAllRecipesFor(FORGING_RECIPE_TYPE.get());
+        for(RecipeHolder<ForgingRecipe> recipe : forgingRecipes){
+            registry.addRecipe(new ForgingEmiRecipe(recipe.value(),recipe.id()));
         }
     }
 

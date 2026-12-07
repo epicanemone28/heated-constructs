@@ -1,5 +1,6 @@
 package asof.heated_constructs.recipes.blast_alloy_forge;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.MethodsReturnNonnullByDefault;
@@ -13,6 +14,7 @@ import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
+import net.neoforged.neoforge.common.util.NeoForgeExtraCodecs;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.*;
@@ -28,8 +30,11 @@ public class ForgingRecipe implements Recipe<RatioedRecipeInput> {
     private final ItemStack result;
     private ItemStack waste = null;
 
-    public ForgingRecipe(List<WeightedIngredient> ingredientRatios, ItemStack result, Optional<ItemStack> waste){
+    private final double outputMult;
+
+    public ForgingRecipe(List<WeightedIngredient> ingredientRatios, Double outputMult, ItemStack result, Optional<ItemStack> waste){
         this.ingredientRatios = ingredientRatios;
+        this.outputMult = outputMult;
         this.result = result;
         waste.ifPresent(itemStack -> this.waste = itemStack);
     }
@@ -68,7 +73,7 @@ public class ForgingRecipe implements Recipe<RatioedRecipeInput> {
             tallies.put(ing,tally);
         }
 
-        int resultItems = totalItems;
+        int resultItems = (int) (totalItems * this.outputMult);
 
         ItemStack result = this.result;
 
@@ -115,6 +120,9 @@ public class ForgingRecipe implements Recipe<RatioedRecipeInput> {
     public List<WeightedIngredient> getIngredientsAsList(){
         return ingredientRatios;
     }
+    public double getOutputMult() {
+        return outputMult;
+    }
     public ItemStack getRawResult() {
         return result;
     }
@@ -125,6 +133,9 @@ public class ForgingRecipe implements Recipe<RatioedRecipeInput> {
     public static class Serializer implements RecipeSerializer<ForgingRecipe> {
         public final MapCodec<ForgingRecipe> CODEC = RecordCodecBuilder.mapCodec(instance->instance.group(
             WeightedIngredient.CODEC.listOf().fieldOf("ingredients").forGetter(ForgingRecipe::getIngredientsAsList),
+                NeoForgeExtraCodecs.optionalFieldAlwaysWrite(Codec.doubleRange(0,8),
+                        "output_mult", 1.0
+                ).forGetter(ForgingRecipe::getOutputMult),
             ItemStack.CODEC.fieldOf("result").forGetter(ForgingRecipe::getRawResult),
             ItemStack.CODEC.optionalFieldOf("waste").forGetter(ForgingRecipe::getRawWasteAsOptional)
         ).apply(instance, ForgingRecipe::new));
@@ -149,6 +160,8 @@ public class ForgingRecipe implements Recipe<RatioedRecipeInput> {
                     NonNullList.withSize(ingredientCount,WeightedIngredient.EMPTY);
             weightedIngredients.replaceAll((ignored) -> WeightedIngredient.STREAM_CODEC.decode(buffer));
 
+            Double outputMult = buffer.readDouble();
+
             ItemStack result = ItemStack.STREAM_CODEC.decode(buffer);
 
             ItemStack waste = null;
@@ -156,7 +169,7 @@ public class ForgingRecipe implements Recipe<RatioedRecipeInput> {
                 waste = ItemStack.STREAM_CODEC.decode(buffer);
             }
 
-            return new ForgingRecipe(weightedIngredients,result,Optional.ofNullable(waste));
+            return new ForgingRecipe(weightedIngredients,outputMult,result,Optional.ofNullable(waste));
         }
 
         private static void toNetwork(RegistryFriendlyByteBuf buffer, ForgingRecipe recipe) {
@@ -166,6 +179,7 @@ public class ForgingRecipe implements Recipe<RatioedRecipeInput> {
                 WeightedIngredient.STREAM_CODEC.encode(buffer,ingredient);
             }
 
+            buffer.writeDouble(recipe.outputMult);
             ItemStack.STREAM_CODEC.encode(buffer,recipe.result);
 
             boolean includeWaste = recipe.waste != null;

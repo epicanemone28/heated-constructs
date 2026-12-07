@@ -1,0 +1,11 @@
+{
+  "type": "heated_constructs:rending",
+  "ingredient": {
+    "item": "minecraft:tuff"
+  },
+  "results": [
+    {"item":{"id":"minecraft:cobblestone","count":1},"chance":1},
+    {"item":{"id":"minecraft:cobblestone","count":1},"chance":0.5},
+    {"item":{"id":"minecraft:magma_block","count":1},"chance":0.05}
+  ]
+}
