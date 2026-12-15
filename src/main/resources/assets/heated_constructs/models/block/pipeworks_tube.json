@@ -1,6 +1,7 @@
 {
 	"format_version": "26.3",
 	"credit": "Made with Blockbench",
+	"render_type": "minecraft:cutout",
 	"parent": "minecraft:block/cube_all",
 	"textures": {
 		"end": "heated_constructs:block/pipeworks",

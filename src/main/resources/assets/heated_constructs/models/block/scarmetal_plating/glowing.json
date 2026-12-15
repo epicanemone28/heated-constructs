@@ -1,6 +1,0 @@
-{
-  "parent": "heated_constructs:block/scarmetal_plating/base",
-  "textures":{
-    "all": "heated_constructs:block/scarmetal_plating/glowing"
-  }
-}

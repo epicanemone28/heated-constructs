@@ -1,13 +1,13 @@
 {
 	"format_version": "26.3",
 	"credit": "Made with Blockbench",
-	"parent": "heated_constructs:block/scarmetal_depot",
+	"parent": "minecraft:block/block",
 	"textures": {
-		"3": "heated_constructs:block/saw",
-		"particle": "heated_constructs:block/depot",
-		"side": "heated_constructs:block/depot",
-		"bottom": "heated_constructs:block/scarmetal_block",
-		"top": "heated_constructs:block/saw_base"
+		"3": "heated_constructs:block/heated/sawblade",
+		"particle": "heated_constructs:block/heated/depot_side",
+		"side": "heated_constructs:block/heated/depot_side",
+		"bottom": "heated_constructs:block/heated/scarmetal_block",
+		"top": "heated_constructs:block/heated/saw_depot_top"
 	},
 	"elements": [
 		{

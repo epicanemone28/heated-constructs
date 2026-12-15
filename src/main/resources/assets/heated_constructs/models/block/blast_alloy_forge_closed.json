@@ -1,0 +1,9 @@
+{
+	"loader": "heated_constructs:heat_reacting",
+	"parent": "heated_constructs:block/templates/facing_block",
+	"textures": {
+		"top": "heated_constructs:block/heated/scarmetal_vents",
+		"front": "heated_constructs:block/heated/blast_alloy_forge_closed",
+		"sides": "heated_constructs:block/heated/scarmetal_block"
+	}
+}

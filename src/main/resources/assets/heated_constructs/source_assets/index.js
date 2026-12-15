@@ -5,11 +5,11 @@ const path = require("path");
 
 console.log("started!");
 
-let simpleNamed = (p,n,regName) => p+"heat/"+n+"_"+regName
+let simpleNamed = (p,n,regName) => p+"v/"+n+"_"+regName
 
 async function createAssets(srcPath,destinationPath,regionDefs){
 
-    fs.mkdirSync(path.join(destinationPath,"heat"),{recursive:true})
+    fs.mkdirSync(path.join(destinationPath,"v"),{recursive:true})
 
     let files = fs.readdirSync(srcPath);
     console.log(files);
@@ -32,7 +32,7 @@ async function createAssets(srcPath,destinationPath,regionDefs){
             
             if(ru-rl > 0) fs.writeFileSync(outputDir+".mcmeta",JSON.stringify({
                 animation: {
-                    frametime: 5,
+                    frametime: 120,
                     interpolate: true
                 }
             }));
@@ -41,7 +41,7 @@ async function createAssets(srcPath,destinationPath,regionDefs){
     }
 }
 
-createAssets("./input/scarmetal/","./output/",{
+createAssets("./input/scarmetal/","../textures/block/heated/",{
     frozen: {path:simpleNamed,range:[0,0]},
     chilled: {path:simpleNamed,range:[1,1]},
     unheated: {path:(p,n)=>p+n,range:[2,2]},

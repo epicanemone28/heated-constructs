@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.StainedGlassBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.neoforged.bus.api.IEventBus;
@@ -46,6 +47,12 @@ public class RegisterIndustryBlocks {
             .explosionResistance(20)
             .instrument(NoteBlockInstrument.DIDGERIDOO)
     ;
+    static BlockBehaviour.Properties transparantScarmetal =
+        BlockBehaviour.Properties.ofFullCopy(Blocks.COPPER_GRATE)
+            .destroyTime(2)
+            .explosionResistance(20)
+            .instrument(NoteBlockInstrument.DIDGERIDOO)
+    ;
 
     public static DeferredBlock<Block> PIPEWORKS_BLOCK = BLOCKS.registerBlock("pipeworks",Block::new,scarProps);
     public static DeferredBlock<TubePillarBlock> PIPEWORKS_TUBE_BLOCK = BLOCKS.registerBlock("pipeworks_tube", TubePillarBlock::new, scarProps);
@@ -59,7 +66,7 @@ public class RegisterIndustryBlocks {
 
 
     public static DeferredBlock<SimpleConductiveBlock> SCARMETAL_BLOCK = BLOCKS.registerBlock("scarmetal_block",SimpleConductiveBlock::new,scarProps);
-    public static DeferredBlock<SimpleConductiveBlock> SCARMETAL_STRUCTS = BLOCKS.registerBlock("scarmetal_structs",SimpleConductiveBlock::new,scarProps.noOcclusion().isViewBlocking((_1,_2,_3)->false));
+    public static DeferredBlock<SimpleConductiveBlock> SCARMETAL_STRUCTS = BLOCKS.registerBlock("scarmetal_structs",SimpleConductiveBlock::new, transparantScarmetal);
     public static DeferredBlock<SimpleConductiveBlock> SCARMETAL_PLATING = BLOCKS.registerBlock("scarmetal_plating",SimpleConductiveBlock::new,scarProps);
     public static DeferredBlock<SimpleConductivePillarBlock> SCARMETAL_HEAT_CABLE = BLOCKS.registerBlock("scarmetal_heat_cable",SimpleConductivePillarBlock::new,scarProps);
 

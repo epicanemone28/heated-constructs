@@ -44,10 +44,10 @@ public class ScarmetalSawBER implements BlockEntityRenderer<ScarmetalSawBlockEnt
         blockEntityRenderDispatcher = context.getBlockEntityRenderDispatcher();
     }
 
-    static HashMap<HeatLevel, ModelResourceLocation> sawModels = HeatLevel.getVariants(ResourceLocation.fromNamespaceAndPath(MODID,"block/saw"));
-
+    static ModelResourceLocation depotModelLocation = ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(MODID,"block/scarmetal_saw"));
+    static ModelResourceLocation sawModelLocation = ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(MODID,"block/sawblade"));
     public static void collectModels(ArrayList<ModelResourceLocation> list){
-        list.addAll(sawModels.values());
+        list.add(sawModelLocation);
     }
 
     @Override
@@ -55,7 +55,7 @@ public class ScarmetalSawBER implements BlockEntityRenderer<ScarmetalSawBlockEnt
         Minecraft mc = Minecraft.getInstance();
 
         HeatLevel heatLevel = entity.getBlockState().getValue(heatLevelProperty);
-        BakedModel saw = Minecraft.getInstance().getModelManager().getModel(sawModels.get(heatLevel));
+        BakedModel saw = mc.getModelManager().getModel(sawModelLocation);
 
         Level level = entity.getLevel();
         BlockPos pos = entity.getBlockPos();
@@ -71,8 +71,21 @@ public class ScarmetalSawBER implements BlockEntityRenderer<ScarmetalSawBlockEnt
 
         pose.pushPose();
 
-        pose.translate(0.0, 5f/16f, 0.0);
+        //mc.getBlockRenderer().renderSingleBlock(entity.getBlockState(),pose,bufferSource,packedLight,packedOverlay,ModelData.EMPTY,RenderType.SOLID);
+
+        //mc.getBlockRenderer().renderSingleBlock(entity.getBlockState(),pose,bufferSource,packedLight,packedOverlay,ModelData.EMPTY,RenderType.SOLID);
+
+        float f = 1.0f;
+        pose.pushPose();
+        pose.translate(0,0,0);
+
+        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.CUTOUT);
+
+
+        pose.popPose();
+
         pose.translate(0.5, 0.5, 0.5);
+        pose.translate(0.0, 5f/16f, 0.0);
 
         pose.mulPose(Axis.YP.rotationDegrees(switch (entity.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING)){
             case NORTH ->0;
@@ -83,10 +96,9 @@ public class ScarmetalSawBER implements BlockEntityRenderer<ScarmetalSawBlockEnt
         }));
         pose.mulPose(Axis.XP.rotationDegrees(entity.getLevel().getGameTime() * speedMult));
         pose.translate(-0.5, -0.5, -0.5);
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.CUTOUT);
-        float f = 1.0f;
+
         mc.getBlockRenderer().getModelRenderer().renderModel(
-                pose.last(),vertexConsumer,null,saw,
+                pose.last(),vertexConsumer,entity.getBlockState(),saw,
                 f,f,f,
                 packedLight,packedOverlay, ModelData.EMPTY, RenderType.CUTOUT
         );
@@ -125,7 +137,7 @@ public class ScarmetalSawBER implements BlockEntityRenderer<ScarmetalSawBlockEnt
         if(entity.network != null){
             text += entity.network.getSize();
         }
-        Font font = Minecraft.getInstance().font;
+        Font font = mc.font;
 
         font.drawInBatch(
                 text,-font.width(text)/2,0,

@@ -1,8 +1,5 @@
 {
   "variants": {
-    "heat=unheated": {"model": "heated_constructs:block/scarmetal_plating/base"},
-    "heat=heated": {"model": "heated_constructs:block/scarmetal_plating/heated"},
-    "heat=smoldering": {"model": "heated_constructs:block/scarmetal_plating/smoldering"},
-    "heat=glowing": {"model": "heated_constructs:block/scarmetal_plating/glowing"}
+    "": {"model": "heated_constructs:block/scarmetal_plating"}
   }
 }

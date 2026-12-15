@@ -1,0 +1,7 @@
+{
+  "loader": "heated_constructs:heat_reacting",
+  "parent": "minecraft:block/cube_all",
+  "textures":{
+    "all": "heated_constructs:block/heated/scarmetal_block"
+  }
+}

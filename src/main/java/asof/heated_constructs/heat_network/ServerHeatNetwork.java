@@ -58,6 +58,7 @@ public class ServerHeatNetwork implements HeatNetwork {
         int prevProvided = totalProvided;
         totalConsumed = 0;
         totalProvided = 0;
+
         for(BlockPos pos : positions){
             if(level.getBlockEntity(pos) instanceof HeatNetworkMember heatBlock){
                 this.totalConsumed += heatBlock.getDrain();

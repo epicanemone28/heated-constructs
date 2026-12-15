@@ -1,0 +1,8 @@
+{
+	"loader": "heated_constructs:heat_reacting",
+  "render_type": "minecraft:cutout",
+  "parent": "minecraft:block/cube_all",
+  "textures":{
+    "all": "heated_constructs:block/heated/scarmetal_structs"
+  }
+}

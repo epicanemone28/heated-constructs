@@ -1,6 +1,7 @@
 package asof.heated_constructs.client;
 
 import asof.heated_constructs.blocks.machines.scarmetal_saw.ScarmetalSawBER;
+import asof.heated_constructs.client.models.HeatReactingGeometryLoader;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -23,5 +24,10 @@ public class ModClientEvents {
         for(ModelResourceLocation location : modelResourceLocations){
             event.register(location);
         }
+    }
+
+    @SubscribeEvent // on the mod event bus only on the physical client
+    public static void registerGeometryLoaders(ModelEvent.RegisterGeometryLoaders event) {
+        event.register(HeatReactingGeometryLoader.ID, HeatReactingGeometryLoader.INSTANCE);
     }
 }
