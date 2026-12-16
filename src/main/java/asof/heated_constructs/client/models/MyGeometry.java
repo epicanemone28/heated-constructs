@@ -1,28 +1,37 @@
 package asof.heated_constructs.client.models;
 
 import asof.heated_constructs.HeatLevel;
-import com.mojang.datafixers.util.Either;
-import net.minecraft.client.renderer.block.model.BlockElement;
 import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.client.renderer.block.model.ItemOverrides;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.*;
-import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.client.model.ElementsModel;
 import net.neoforged.neoforge.client.model.geometry.IGeometryBakingContext;
 import net.neoforged.neoforge.client.model.geometry.IUnbakedGeometry;
 
+import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
-import static asof.heated_constructs.HeatedConstructs.MODID;
-
+@ParametersAreNonnullByDefault
 public class MyGeometry implements IUnbakedGeometry<MyGeometry> {
     private final BlockModel base;
     private final Map<Material, Map<HeatLevel,Material>> materialReplacements = new HashMap<>();
+
+    private Material getHeatedMaterial(HeatLevel level, ResourceLocation rs, Material baseMaterial){
+        if(level == HeatLevel.UNHEATED) return baseMaterial;
+
+        if(!rs.getPath().contains("block/heated/")) return baseMaterial;
+
+        return new Material(
+                baseMaterial.atlasLocation(),
+                rs
+                .withPath(rs.getPath().replace("block/heated/", "block/heated/v/"))
+                .withSuffix("_" + level.getSerializedName())
+        );
+    }
 
     // Store the block model for usage below.
     public MyGeometry(BlockModel base) {
@@ -33,23 +42,11 @@ public class MyGeometry implements IUnbakedGeometry<MyGeometry> {
 
             Material oldMaterial = tex.left().get();
 
-            ResourceLocation parsed = oldMaterial.texture();
-            ResourceLocation hotTex = parsed;
+            ResourceLocation rs = oldMaterial.texture();
             Map<HeatLevel,Material> thisTexHeatMap = new HashMap<>();
+
             for(HeatLevel level : HeatLevel.values()){
-                if(level == HeatLevel.UNHEATED){
-                    thisTexHeatMap.put(level,oldMaterial);
-                    continue;
-                }
-                // probably shouldn't be using the literal text of the resource location but :/
-                if(parsed.getPath().contains("block/heated/")){
-                    hotTex = parsed
-                        .withPath(parsed.getPath().replace("block/heated/","block/heated/v/"))
-                        .withSuffix("_"+level.getSerializedName())
-                    ;
-                }
-                Material newMaterial = new Material(oldMaterial.atlasLocation(),hotTex);
-                thisTexHeatMap.put(level,newMaterial);
+                thisTexHeatMap.put(level,getHeatedMaterial(level,rs,oldMaterial));
             }
             this.materialReplacements.put(oldMaterial,thisTexHeatMap);
         });
@@ -61,9 +58,8 @@ public class MyGeometry implements IUnbakedGeometry<MyGeometry> {
 
         for(HeatLevel level : HeatLevel.values()){
             BakedModel bakedBase = new ElementsModel(base.getElements()).bake(context, baker, (mat)->{
-                Map<HeatLevel,Material> heatLevelMaterialMap = this.materialReplacements.get(mat);
-                if(heatLevelMaterialMap == null) return spriteGetter.apply(mat);
-                return spriteGetter.apply(heatLevelMaterialMap.get(level));
+                Map<HeatLevel,Material> mp = this.materialReplacements.get(mat);
+                return spriteGetter.apply((mp != null) ? mp.get(level) : mat);
             }, modelState, overrides);
 
             bakedModelMap.put(level,bakedBase);
