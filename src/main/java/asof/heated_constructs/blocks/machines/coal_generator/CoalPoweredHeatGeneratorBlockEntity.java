@@ -78,7 +78,7 @@ public class CoalPoweredHeatGeneratorBlockEntity extends AbstractHeatMachineBloc
                 RecipeManager manager = Minecraft.getInstance().level.getRecipeManager();
                 SingleRecipeInput input = new SingleRecipeInput(item);
 
-                boolean canUseItemForRecipe = !manager.getRecipeFor(RecipeType.SMELTING,input,event.level()).isEmpty();
+                boolean canUseItemForRecipe = manager.getRecipeFor(RecipeType.SMELTING,input,event.level()).isPresent();
 
                 ItemStack grillItem = this.items.get(cookingSlot);
                 if(canUseItemForRecipe){
@@ -103,6 +103,10 @@ public class CoalPoweredHeatGeneratorBlockEntity extends AbstractHeatMachineBloc
 
                 if(!event.player().isShiftKeyDown() && burnTime>0){
                     event.player().swing(event.hand());
+
+                    // if the player is in creative, don't consume fuel item when fueling.
+                    if(event.player().getAbilities().instabuild) item = item.copy();
+
                     if(ItemUtils.TryInsertingItem(items,fuelInputSlot,item,Math.max(FUEL_CAPACITY,FUEL_CAPACITY_BURNTIME/burnTime),1)){
 
                         int prevFuelAmount = fuelLevel;
@@ -144,7 +148,8 @@ public class CoalPoweredHeatGeneratorBlockEntity extends AbstractHeatMachineBloc
 
 
         this.updateStuff();
-        if(this.network != null) this.network.notifyChange(level);
+        this.networkCircumstancesChanged();
+        //if(this.network != null) this.network.notifyChange(level);
     }
 
     public void tryRefueling(){
@@ -157,6 +162,7 @@ public class CoalPoweredHeatGeneratorBlockEntity extends AbstractHeatMachineBloc
             BlockState state = getBlockState();
             if(state.getValue(BlockStateProperties.LIT) != canBurn){
                 level.setBlockAndUpdate(getBlockPos(),state.setValue(BlockStateProperties.LIT,canBurn));
+                this.networkCircumstancesChanged();
             }
 
             if(canBurn){
@@ -175,7 +181,9 @@ public class CoalPoweredHeatGeneratorBlockEntity extends AbstractHeatMachineBloc
             tryRefueling();
         }
 
-        if(fuelLevel == 0) return;
+        if(fuelLevel == 0){
+            return;
+        }
 
         if(getLevel() instanceof ServerLevel serverLevel){
             serverLevel.sendParticles(

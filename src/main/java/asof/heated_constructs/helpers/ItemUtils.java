@@ -25,8 +25,10 @@ public class ItemUtils {
             int toMove = Math.min(from.getCount(),limit);
             toMove = Math.min(toMove,transferLimit);
 
-            destinationInv.set(toSlot,from.copyWithCount(toMove));
-            from.shrink(toMove);
+            if(!simulate){
+                destinationInv.set(toSlot,from.copyWithCount(toMove));
+                from.shrink(toMove);
+            }
 
             return toMove > 0;
         }
@@ -35,8 +37,10 @@ public class ItemUtils {
             int toMove = Math.min(to.getCount() + from.getCount(), limit) - to.getCount();
             toMove = Math.min(toMove,transferLimit);
 
-            to.grow(toMove);
-            from.shrink(toMove);
+            if(!simulate){
+                to.grow(toMove);
+                from.shrink(toMove);
+            }
 
             return toMove > 0;
         }

@@ -63,6 +63,8 @@ public abstract class AbstractHeatMachineBlockEntity extends RandomizableContain
     }
 
     public void networkCircumstancesChanged(){
+        if(level.isClientSide()) return;
+
         if(this.network != null) this.network.notifyChange(level);
         this.setChanged();
     }
