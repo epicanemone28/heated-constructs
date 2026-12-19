@@ -19,8 +19,8 @@ import javax.annotation.ParametersAreNonnullByDefault;
 import static asof.heated_constructs.RegisterIndustryBlocks.heatLevelProperty;
 
 @ParametersAreNonnullByDefault
-public class SimpleConductivePillarBlock extends RotatedPillarBlock implements HeatConductingBlock {
-    public SimpleConductivePillarBlock(Properties properties) {
+public class SimpleConductiveTubeBlock extends RotatedPillarBlock implements HeatConductingBlock {
+    public SimpleConductiveTubeBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(heatLevelProperty, HeatLevel.UNHEATED).setValue(BlockStateProperties.AXIS, Direction.Axis.X));
     }

@@ -1,0 +1,6 @@
+package asof.heated_constructs.fluid_network.graph;
+
+
+public abstract class PipeNode {
+    abstract boolean isDisabled();
+}

@@ -1,13 +1,16 @@
 package asof.heated_constructs;
 
 import asof.heated_constructs.blocks.SimpleConductiveBlock;
-import asof.heated_constructs.blocks.SimpleConductivePillarBlock;
+import asof.heated_constructs.blocks.SimpleConductiveTubeBlock;
 import asof.heated_constructs.blocks.TubePillarBlock;
+import asof.heated_constructs.blocks.VisibleFluidTubeBlock;
 import asof.heated_constructs.blocks.machines.blast_alloy_forge.BlastAlloyForgeBlock;
 import asof.heated_constructs.blocks.machines.blast_alloy_forge.BlastAlloyForgeBlockEntity;
 import asof.heated_constructs.blocks.machines.coal_generator.CoalPoweredHeatGeneratorBER;
 import asof.heated_constructs.blocks.machines.coal_generator.CoalPoweredHeatGeneratorBlock;
 import asof.heated_constructs.blocks.machines.coal_generator.CoalPoweredHeatGeneratorBlockEntity;
+import asof.heated_constructs.blocks.machines.nuclear_cheatheater.CheatHeaterBlock;
+import asof.heated_constructs.blocks.machines.nuclear_cheatheater.CheatHeaterBlockEntity;
 import asof.heated_constructs.blocks.machines.scarmetal_saw.ScarmetalSawBER;
 import asof.heated_constructs.blocks.machines.scarmetal_saw.ScarmetalSawBlock;
 import asof.heated_constructs.blocks.machines.scarmetal_saw.ScarmetalSawBlockEntity;
@@ -60,14 +63,16 @@ public class RegisterIndustryBlocks {
     );
 
     public static DeferredBlock<Block> PIPEWORKS_BLOCK = BLOCKS.registerBlock("pipeworks",Block::new,scarProps);
-    public static DeferredBlock<TubePillarBlock> PIPEWORKS_TUBE_BLOCK = BLOCKS.registerBlock("pipeworks_tube", TubePillarBlock::new, scarProps);
+    public static DeferredBlock<VisibleFluidTubeBlock> PIPEWORKS_TUBE_BLOCK = BLOCKS.registerBlock("pipeworks_tube", VisibleFluidTubeBlock::new, scarProps);
 
+    public static DeferredBlock<CoalPoweredHeatGeneratorBlock> COAL_GENERATOR =
+            BLOCKS.registerBlock("coal_generator", CoalPoweredHeatGeneratorBlock::new, scarProps);
+    public static DeferredBlock<CheatHeaterBlock> CHEAT_HEATER =
+            BLOCKS.registerBlock("nuclear_cheatheater", CheatHeaterBlock::new, scarProps);
     public static DeferredBlock<ScarmetalSawBlock> SCARMETAL_SAW =
             BLOCKS.registerBlock("scarmetal_saw", ScarmetalSawBlock::new, scarProps);
     public static DeferredBlock<ShuntDepotBlock> SHUNT_DEPOT =
             BLOCKS.registerBlock("shunt_depot", ShuntDepotBlock::new, scarProps);
-    public static DeferredBlock<CoalPoweredHeatGeneratorBlock> COAL_GENERATOR =
-            BLOCKS.registerBlock("coal_generator", CoalPoweredHeatGeneratorBlock::new, scarProps);
     public static DeferredBlock<BlastAlloyForgeBlock> BLAST_ALLOY_FORGE =
             BLOCKS.registerBlock("blast_alloy_forge", BlastAlloyForgeBlock::new, scarProps);
 
@@ -75,13 +80,21 @@ public class RegisterIndustryBlocks {
     public static DeferredBlock<SimpleConductiveBlock> SCARMETAL_BLOCK = BLOCKS.registerBlock("scarmetal_block",SimpleConductiveBlock::new,scarProps);
     public static DeferredBlock<SimpleConductiveBlock> SCARMETAL_STRUCTS = BLOCKS.registerBlock("scarmetal_structs",SimpleConductiveBlock::new, transparantScarmetal);
     public static DeferredBlock<SimpleConductiveBlock> SCARMETAL_PLATING = BLOCKS.registerBlock("scarmetal_plating",SimpleConductiveBlock::new,scarProps);
-    public static DeferredBlock<SimpleConductivePillarBlock> SCARMETAL_HEAT_CABLE = BLOCKS.registerBlock("scarmetal_heat_cable",SimpleConductivePillarBlock::new,scarProps);
+    public static DeferredBlock<SimpleConductiveTubeBlock> SCARMETAL_HEAT_CABLE = BLOCKS.registerBlock("scarmetal_heat_cable", SimpleConductiveTubeBlock::new,scarProps);
 
     public static Supplier<BlockEntityType<CoalPoweredHeatGeneratorBlockEntity>> COAL_GENERATOR_BLOCK_ENTITY = BLOCK_ENTITIES.register(
             "coal_generator_block_entity",
             () -> BlockEntityType.Builder.of(
                     CoalPoweredHeatGeneratorBlockEntity::new,
                     COAL_GENERATOR.get()
+            ).build(null)
+    );
+
+    public static Supplier<BlockEntityType<CheatHeaterBlockEntity>> CHEAT_HEATER_BLOCK_ENTITY = BLOCK_ENTITIES.register(
+            "cheat_heater_block_entity",
+            () -> BlockEntityType.Builder.of(
+                    CheatHeaterBlockEntity::new,
+                    CHEAT_HEATER.get()
             ).build(null)
     );
 

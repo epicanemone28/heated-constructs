@@ -1,21 +1,27 @@
 package asof.heated_constructs.blocks;
 
+import asof.heated_constructs.HeatLevel;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
+import static asof.heated_constructs.RegisterIndustryBlocks.heatLevelProperty;
+
 @ParametersAreNonnullByDefault
 public class TubePillarBlock extends RotatedPillarBlock {
     public TubePillarBlock(Properties properties) {
         super(properties);
+        registerDefaultState(stateDefinition.any().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
     }
 
     @Override
