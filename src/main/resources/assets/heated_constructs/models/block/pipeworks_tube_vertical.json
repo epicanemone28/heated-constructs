@@ -1,0 +1,8 @@
+{
+	"render_type": "minecraft:translucent",
+	"parent": "heated_constructs:block/templates/tube_vertical",
+	"textures": {
+		"end": "heated_constructs:block/pipeworks",
+		"side": "heated_constructs:block/pipework_tube"
+	}
+}

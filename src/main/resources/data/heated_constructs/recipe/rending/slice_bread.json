@@ -1,0 +1,9 @@
+{
+  "type": "heated_constructs:rending",
+  "ingredient": {
+    "item": "minecraft:bread"
+  },
+  "results": [
+    {"item":{"id":"heated_constructs:cut_loaf","count":1},"chance":0.95}
+  ]
+}

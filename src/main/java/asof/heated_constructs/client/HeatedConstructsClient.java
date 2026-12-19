@@ -1,6 +1,6 @@
-package asof.heated_constructs;
+package asof.heated_constructs.client;
 
-import asof.heated_constructs.client.ModelGeneration;
+import asof.heated_constructs.client.model_datagen.ItemModelMaker;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
@@ -23,5 +23,8 @@ public class HeatedConstructsClient {
         PackOutput output = generator.getPackOutput();
         ExistingFileHelper fileHelper = event.getExistingFileHelper();
         CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
+
+        // Register the provider.
+        generator.addProvider(event.includeClient(), new ItemModelMaker(output, MODID, fileHelper));
     }
 }

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "heated_constructs:raw_hotdog"
+  },
+  "result": {
+    "id": "heated_constructs:burnt_hotdog"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "values": [
+    "heated_constructs:pipeworks",
+    "heated_constructs:pipeworks_tube",
+
+    "heated_constructs:scarmetal_heat_cable",
+    "heated_constructs:scarmetal_block",
+    "heated_constructs:scarmetal_structs",
+    "heated_constructs:scarmetal_plating",
+
+    "heated_constructs:scarmetal_saw",
+    "heated_constructs:blast_alloy_forge",
+    "heated_constructs:coal_generator",
+
+    "heated_constructs:scarmetal_bloom_ore",
+    "heated_constructs:fuel_block"
+  ]
+}

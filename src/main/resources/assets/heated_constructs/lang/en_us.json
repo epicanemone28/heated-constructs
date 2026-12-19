@@ -3,6 +3,8 @@
 
   "tag.item.heated_constructs.volcanic_blocks": "Volcanic Blocks",
   "tag.item.heated_constructs.catalysts": "Smelting Flux Sources",
+  "tag.item.heated_constructs.hotdog_fillings": "Hotdog Fillings",
+  "tag.item.heated_constructs.hotdog_casings": "Hotdog Casings",
 
   "emi.category.heated_constructs.forging": "Blast Alloy Forging",
   "emi.category.heated_constructs.rending": "Saw Rending",
@@ -16,7 +18,10 @@
   "block.heated_constructs.scarmetal_saw": "Scarmetal Saw",
   "block.heated_constructs.blast_alloy_forge": "Blast Alloy Forge",
   "block.heated_constructs.coal_generator": "Heater",
+  "block.heated_constructs.shunt_depot": "Shunt Depot",
 
+  "block.heated_constructs.hyperductile_glass": "Hyperductile Glass",
+  
   "block.heated_constructs.pipeworks": "Pipeworks",
   "block.heated_constructs.pipeworks_tube": "Pipeworks Tube",
 
@@ -24,6 +29,14 @@
   "block.heated_constructs.scarmetal_structs": "Scarmetal Structs",
   "block.heated_constructs.scarmetal_plating": "Scarmetal Plating",
   "block.heated_constructs.scarmetal_heat_cable": "Scarmetal Heat Cable",
+
+  "item.heated_constructs.cut_loaf": "Cut Loaf",
+
+  "item.heated_constructs.raw_hotdog": "Raw Hotdog",
+  "item.heated_constructs.burnt_hotdog": "Burnt Hotdog",
+  "item.heated_constructs.boiled_hotdog": "Boiled Hotdog",
+  "item.heated_constructs.passable_hotdog": "Passable Hotdog",
+
 
   "block.heated_constructs.fuel_block": "Fuel Block",
   "item.heated_constructs.fuel": "Fuel",

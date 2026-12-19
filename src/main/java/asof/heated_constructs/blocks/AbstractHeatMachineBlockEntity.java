@@ -1,4 +1,4 @@
-package asof.heated_constructs.blocks.machines.blast_alloy_forge;
+package asof.heated_constructs.blocks;
 
 import asof.heated_constructs.heat_network.HeatNetwork;
 import asof.heated_constructs.heat_network.HeatNetworkMember;

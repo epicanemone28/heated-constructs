@@ -12,7 +12,9 @@ public enum HeatLevel implements StringRepresentable {
     UNHEATED("unheated"),
     HEATED("heated"),
     SMOLDERING("smoldering"),
-    GLOWING("glowing");
+    GLOWING("glowing"),
+    CHILLED("chilled"),
+    FROZEN("frozen");
 
     private final String name;
     private HeatLevel(String name){

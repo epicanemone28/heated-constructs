@@ -11,13 +11,14 @@ import asof.heated_constructs.blocks.machines.coal_generator.CoalPoweredHeatGene
 import asof.heated_constructs.blocks.machines.scarmetal_saw.ScarmetalSawBER;
 import asof.heated_constructs.blocks.machines.scarmetal_saw.ScarmetalSawBlock;
 import asof.heated_constructs.blocks.machines.scarmetal_saw.ScarmetalSawBlockEntity;
+import asof.heated_constructs.blocks.machines.shunt_depot.ShuntDepotBER;
+import asof.heated_constructs.blocks.machines.shunt_depot.ShuntDepotBlock;
+import asof.heated_constructs.blocks.machines.shunt_depot.ShuntDepotBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.StainedGlassBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.neoforged.bus.api.IEventBus;
@@ -54,11 +55,17 @@ public class RegisterIndustryBlocks {
             .instrument(NoteBlockInstrument.DIDGERIDOO)
     ;
 
+    public static DeferredBlock<Block> HYPERDUCTILE_GLASS = BLOCKS.registerBlock("hyperductile_glass",Block::new,
+            BlockBehaviour.Properties.ofFullCopy(Blocks.WHITE_STAINED_GLASS).destroyTime(0.75f).explosionResistance(10)
+    );
+
     public static DeferredBlock<Block> PIPEWORKS_BLOCK = BLOCKS.registerBlock("pipeworks",Block::new,scarProps);
     public static DeferredBlock<TubePillarBlock> PIPEWORKS_TUBE_BLOCK = BLOCKS.registerBlock("pipeworks_tube", TubePillarBlock::new, scarProps);
 
     public static DeferredBlock<ScarmetalSawBlock> SCARMETAL_SAW =
             BLOCKS.registerBlock("scarmetal_saw", ScarmetalSawBlock::new, scarProps);
+    public static DeferredBlock<ShuntDepotBlock> SHUNT_DEPOT =
+            BLOCKS.registerBlock("shunt_depot", ShuntDepotBlock::new, scarProps);
     public static DeferredBlock<CoalPoweredHeatGeneratorBlock> COAL_GENERATOR =
             BLOCKS.registerBlock("coal_generator", CoalPoweredHeatGeneratorBlock::new, scarProps);
     public static DeferredBlock<BlastAlloyForgeBlock> BLAST_ALLOY_FORGE =
@@ -94,6 +101,14 @@ public class RegisterIndustryBlocks {
             ).build(null)
     );
 
+    public static Supplier<BlockEntityType<ShuntDepotBlockEntity>> SHUNT_DEPOT_BLOCK_ENTITY = BLOCK_ENTITIES.register(
+            "shunt_depot_block_entity",
+            () -> BlockEntityType.Builder.of(
+                    ShuntDepotBlockEntity::new,
+                    SHUNT_DEPOT.get()
+            ).build(null)
+    );
+
     static {
         for(DeferredHolder<Block, ? extends Block> block : BLOCKS.getEntries()){
             BLOCK_ITEMS.registerSimpleBlockItem(block);
@@ -108,6 +123,7 @@ public class RegisterIndustryBlocks {
 
     @SubscribeEvent
     public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event){
+        event.registerBlockEntityRenderer(SHUNT_DEPOT_BLOCK_ENTITY.get(), ShuntDepotBER::new);
         event.registerBlockEntityRenderer(SCARMETAL_SAW_BLOCK_ENTITY.get(), ScarmetalSawBER::new);
         event.registerBlockEntityRenderer(COAL_GENERATOR_BLOCK_ENTITY.get(), CoalPoweredHeatGeneratorBER::new);
     }

@@ -1,7 +1,7 @@
 {
   "variants": {
     "axis=x": {"model": "heated_constructs:block/pipeworks_tube","y":90},
-    "axis=y": {"model": "heated_constructs:block/pipeworks_tube","x":90},
+    "axis=y": {"model": "heated_constructs:block/pipeworks_tube_vertical"},
     "axis=z": {"model": "heated_constructs:block/pipeworks_tube"}
   }
 }

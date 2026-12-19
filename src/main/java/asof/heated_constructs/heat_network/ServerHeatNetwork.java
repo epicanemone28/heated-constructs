@@ -1,7 +1,7 @@
 package asof.heated_constructs.heat_network;
 
 import asof.heated_constructs.HeatLevel;
-import asof.heated_constructs.blocks.machines.blast_alloy_forge.AbstractHeatMachineBlockEntity;
+import asof.heated_constructs.blocks.AbstractHeatMachineBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -23,7 +23,7 @@ import static asof.heated_constructs.RegisterIndustryBlocks.heatLevelProperty;
 
 @EventBusSubscriber(modid = MODID)
 public class ServerHeatNetwork implements HeatNetwork {
-    HashSet<BlockPos> positions;
+    HashSet<BlockPos> positions = new HashSet<>();
     UUID networkID;
     static HashMap<UUID,ServerHeatNetwork> allNetworks = new HashMap<>();
 
@@ -53,18 +53,17 @@ public class ServerHeatNetwork implements HeatNetwork {
     }
 
     public void notifyChange(LevelAccessor level){
+        if(level.isClientSide()) throw new RuntimeException("it should be impossible for a ServerHeatNetwork to exist on the client!");
 
         int prevConsumed = totalConsumed;
         int prevProvided = totalProvided;
         totalConsumed = 0;
         totalProvided = 0;
 
-        if(!level.isClientSide()){
-            for(BlockPos pos : positions){
-                if(level.getBlockEntity(pos) instanceof HeatNetworkMember heatBlock){
-                    this.totalConsumed += heatBlock.getDrain();
-                    this.totalProvided += heatBlock.getProduction();
-                }
+        for(BlockPos pos : positions){
+            if(level.getBlockEntity(pos) instanceof HeatNetworkMember heatBlock){
+                this.totalConsumed += heatBlock.getDrain();
+                this.totalProvided += heatBlock.getProduction();
             }
         }
 
@@ -123,8 +122,8 @@ public class ServerHeatNetwork implements HeatNetwork {
                         tag.getUUID("networkId"),
                         tag.getInt("heatNetworkSize")
                 ));
-                return;
             }
+            return;
         }
 
         ServerHeatNetwork network;
@@ -139,6 +138,9 @@ public class ServerHeatNetwork implements HeatNetwork {
         }else{
             network = new ServerHeatNetwork();
         }
+
+        entity.joinedNewNetwork(network);
+
         if(level != null){
             HashSet<BlockPos> positions = recursiveScan(new HashSet<>(),pos,level,null);
             network.updateStructure(positions,level);

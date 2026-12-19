@@ -5,7 +5,6 @@ import asof.heated_constructs.RegisterIndustryBlocks;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
 import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
 import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
@@ -21,7 +20,6 @@ import java.util.logging.Logger;
 import static asof.heated_constructs.HeatedConstructs.MODID;
 import static asof.heated_constructs.RegisterIndustryBlocks.heatLevelProperty;
 import static net.minecraft.world.level.block.RotatedPillarBlock.AXIS;
-import static net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
 
 public class ModelGeneration extends BlockStateProvider {
 

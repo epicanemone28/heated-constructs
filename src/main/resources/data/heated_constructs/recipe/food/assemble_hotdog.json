@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {"item": "heated_constructs:boiled_hotdog"},
+    {"item": "heated_constructs:cut_loaf"}
+  ],
+  "result": {
+    "id": "heated_constructs:passable_hotdog"
+  }
+}

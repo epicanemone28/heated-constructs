@@ -1,0 +1,23 @@
+{
+  "type": "heated_constructs:forging",
+  "ingredients": [
+    {
+      "type": "neoforge:compound",
+      "ingredients": [
+        {"item": "minecraft:raw_gold"},
+        {"item": "minecraft:gold_ingot"}
+      ],
+      "min_fraction": 0.1
+    },
+    {
+      "type": "neoforge:compound",
+      "ingredients": [
+        {"item": "minecraft:sand"},
+        {"tag": "c:glass_blocks/cheap"}
+      ]
+    }
+  ],
+  "output_mult": 1,
+  "result": {"id": "heated_constructs:hyperductile_glass"},
+  "waste": {"id": "minecraft:sand"}
+}

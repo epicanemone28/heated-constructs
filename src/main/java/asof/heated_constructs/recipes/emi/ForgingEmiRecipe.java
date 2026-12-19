@@ -1,13 +1,9 @@
 package asof.heated_constructs.recipes.emi;
 
-import asof.heated_constructs.recipes.ChancedOutput;
-import asof.heated_constructs.recipes.RendingRecipe;
 import asof.heated_constructs.recipes.blast_alloy_forge.ForgingRecipe;
 import asof.heated_constructs.recipes.blast_alloy_forge.WeightedIngredient;
-import com.ibm.icu.impl.Pair;
 import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
-import dev.emi.emi.api.render.EmiTexture;
 import dev.emi.emi.api.stack.EmiIngredient;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.SlotWidget;
@@ -16,14 +12,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import org.jetbrains.annotations.Nullable;
 
-import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
-
-import static asof.heated_constructs.HeatedConstructs.MODID;
 
 
 public class ForgingEmiRecipe implements EmiRecipe {

@@ -1,0 +1,27 @@
+{
+	"format_version": "26.3",
+	"credit": "Made with Blockbench",
+	"parent": "minecraft:block/block",
+	"textures": {
+		"end": "heated_constructs:block/heated/blank_depot_side",
+		"top": "heated_constructs:block/heated/scarmetal_block",
+		"particle": "heated_constructs:block/heated/shunt_depot_side",
+		"side": "heated_constructs:block/heated/shunt_depot_side"
+	},
+	"elements": [
+		{
+			"from": [0, 0, 0],
+			"to": [16, 10, 16],
+			"rotation": {"angle": 0, "axis": "y", "origin": [8, 0, 8]},
+			"faces": {
+				"north": {"uv": [0, 6, 16, 16], "texture": "#end"},
+				"east": {"uv": [0, 6, 16, 16], "texture": "#side"},
+				"south": {"uv": [0, 6, 16, 16], "texture": "#end"},
+				"west": {"uv": [16, 6, 0, 16], "texture": "#side"},
+				"up": {"uv": [0, 0, 16, 16], "texture": "#top"},
+				"down": {"uv": [0, 0, 16, 16], "texture": "#top"}
+			}
+		}
+	],
+	"loader": "heated_constructs:heat_reacting"
+}

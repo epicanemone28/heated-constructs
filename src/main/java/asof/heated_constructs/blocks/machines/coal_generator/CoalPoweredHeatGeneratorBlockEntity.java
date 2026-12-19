@@ -1,7 +1,7 @@
 package asof.heated_constructs.blocks.machines.coal_generator;
 
+import asof.heated_constructs.blocks.AbstractHeatMachineBlockEntity;
 import asof.heated_constructs.blocks.components.RecipeProcessor;
-import asof.heated_constructs.blocks.machines.blast_alloy_forge.AbstractHeatMachineBlockEntity;
 import asof.heated_constructs.heat_network.ServerHeatNetwork;
 import asof.heated_constructs.helpers.ItemInteractionWrapper;
 import asof.heated_constructs.helpers.ItemUtils;

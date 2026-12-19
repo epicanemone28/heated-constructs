@@ -26,7 +26,6 @@ import net.neoforged.neoforge.client.model.data.ModelData;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Random;
 
 import static asof.heated_constructs.HeatedConstructs.MODID;
@@ -44,8 +43,7 @@ public class ScarmetalSawBER implements BlockEntityRenderer<ScarmetalSawBlockEnt
         blockEntityRenderDispatcher = context.getBlockEntityRenderDispatcher();
     }
 
-    static ModelResourceLocation depotModelLocation = ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(MODID,"block/scarmetal_saw"));
-    static ModelResourceLocation sawModelLocation = ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(MODID,"block/sawblade"));
+    static ModelResourceLocation sawModelLocation = ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(MODID,"block/pieces/sawblade"));
     public static void collectModels(ArrayList<ModelResourceLocation> list){
         list.add(sawModelLocation);
     }
@@ -63,6 +61,8 @@ public class ScarmetalSawBER implements BlockEntityRenderer<ScarmetalSawBlockEnt
         ItemStack item = entity.items.get(0);
 
         int speedMult = switch(heatLevel){
+            case FROZEN -> 2;
+            case CHILLED -> 1;
             case UNHEATED -> 0;
             case HEATED -> 2;
             case SMOLDERING -> 6;
@@ -70,10 +70,6 @@ public class ScarmetalSawBER implements BlockEntityRenderer<ScarmetalSawBlockEnt
         };
 
         pose.pushPose();
-
-        //mc.getBlockRenderer().renderSingleBlock(entity.getBlockState(),pose,bufferSource,packedLight,packedOverlay,ModelData.EMPTY,RenderType.SOLID);
-
-        //mc.getBlockRenderer().renderSingleBlock(entity.getBlockState(),pose,bufferSource,packedLight,packedOverlay,ModelData.EMPTY,RenderType.SOLID);
 
         float f = 1.0f;
         pose.pushPose();

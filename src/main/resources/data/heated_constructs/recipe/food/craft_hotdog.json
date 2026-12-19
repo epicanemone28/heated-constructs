@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {"tag": "heated_constructs:hotdog_casings"},
+    {"tag": "heated_constructs:hotdog_fillings"},
+    {"tag": "heated_constructs:hotdog_fillings"}
+  ],
+  "result": {
+    "id": "heated_constructs:raw_hotdog",
+    "count": 2
+  }
+}

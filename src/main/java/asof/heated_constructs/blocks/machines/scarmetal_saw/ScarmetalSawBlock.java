@@ -5,6 +5,7 @@ import asof.heated_constructs.helpers.ItemInteractionWrapper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -68,6 +69,12 @@ public class ScarmetalSawBlock extends Block implements HeatConductingBlock, Ent
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
         return new ScarmetalSawBlockEntity(blockPos,blockState);
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean p_60519_) {
+        super.onRemove(state, level, pos, newState, p_60519_);
+        Containers.dropContentsOnDestroy(state,newState,level,pos);
     }
 
     // We use a second method here due to generic conversions

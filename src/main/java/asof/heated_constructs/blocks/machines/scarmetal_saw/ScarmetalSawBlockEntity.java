@@ -1,8 +1,8 @@
 package asof.heated_constructs.blocks.machines.scarmetal_saw;
 
 import asof.heated_constructs.HeatLevel;
+import asof.heated_constructs.blocks.AbstractHeatMachineBlockEntity;
 import asof.heated_constructs.blocks.components.RecipeProcessor;
-import asof.heated_constructs.blocks.machines.blast_alloy_forge.AbstractHeatMachineBlockEntity;
 import asof.heated_constructs.heat_network.ServerHeatNetwork;
 import asof.heated_constructs.helpers.ItemInteractionWrapper;
 import asof.heated_constructs.recipes.RendingRecipe;
@@ -68,6 +68,8 @@ public class ScarmetalSawBlockEntity extends AbstractHeatMachineBlockEntity {
 
     public int getSpeedModifier(HeatLevel level){
         return switch (level){
+            case FROZEN -> 0;
+            case CHILLED -> 0;
             case UNHEATED -> 0;
             case HEATED -> 1;
             case SMOLDERING -> 2;
@@ -145,8 +147,6 @@ public class ScarmetalSawBlockEntity extends AbstractHeatMachineBlockEntity {
 
         if(!inputItem.isEmpty()){
             recipeProcessor.tick(manager,level);
-            if(!level.isClientSide){
-            }
         }
 
         if(level != null && level.isClientSide && recipeProcessor.isProcessing() && !inputItem.isEmpty()){

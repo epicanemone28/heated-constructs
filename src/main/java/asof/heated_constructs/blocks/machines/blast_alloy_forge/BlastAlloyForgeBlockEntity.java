@@ -1,5 +1,6 @@
 package asof.heated_constructs.blocks.machines.blast_alloy_forge;
 
+import asof.heated_constructs.blocks.AbstractHeatMachineBlockEntity;
 import asof.heated_constructs.heat_network.HeatNetworkMember;
 import asof.heated_constructs.heat_network.ServerHeatNetwork;
 import asof.heated_constructs.helpers.ItemInteractionWrapper;

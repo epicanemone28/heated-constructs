@@ -3,6 +3,7 @@ package asof.heated_constructs.blocks.machines.coal_generator;
 import asof.heated_constructs.heat_network.HeatConductingBlock;
 import asof.heated_constructs.helpers.ItemInteractionWrapper;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -52,6 +53,12 @@ public class CoalPoweredHeatGeneratorBlock extends Block implements HeatConducti
             BlockEntityType<A> type, BlockEntityType<E> checkedType, BlockEntityTicker<? super E> ticker
     ) {
         return checkedType == type ? (BlockEntityTicker<A>) ticker : null;
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean p_60519_) {
+        super.onRemove(state, level, pos, newState, p_60519_);
+        Containers.dropContentsOnDestroy(state,newState,level,pos);
     }
 
     @Override

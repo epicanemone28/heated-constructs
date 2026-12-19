@@ -1,0 +1,25 @@
+{
+	"format_version": "26.3",
+	"credit": "Made with Blockbench",
+	"parent": "minecraft:block/block",
+	"textures": {
+		"particle": "heated_constructs:block/pipework_tube",
+		"side": "heated_constructs:block/pipework_tube",
+		"end": "heated_constructs:block/pipeworks"
+	},
+	"elements": [
+		{
+			"from": [4, 0, 4],
+			"to": [12, 16, 12],
+			"rotation": {"angle": 0, "axis": "y", "origin": [7, 0, 9]},
+			"faces": {
+				"north": {"uv": [0, 4, 16, 12], "rotation": 270, "texture": "#side"},
+				"east": {"uv": [0, 4, 16, 12], "rotation": 270, "texture": "#side"},
+				"south": {"uv": [0, 4, 16, 12], "rotation": 90, "texture": "#side"},
+				"west": {"uv": [0, 4, 16, 12], "rotation": 270, "texture": "#side"},
+				"up": {"uv": [4, 4, 12, 12], "texture": "#end"},
+				"down": {"uv": [4, 4, 12, 12], "rotation": 180, "texture": "#end"}
+			}
+		}
+	]
+}

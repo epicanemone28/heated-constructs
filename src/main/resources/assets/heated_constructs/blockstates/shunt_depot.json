@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": {"model": "heated_constructs:block/shunt_depot_base"},
+    "facing=east": {"model": "heated_constructs:block/shunt_depot_base","y":90},
+    "facing=south": {"model": "heated_constructs:block/shunt_depot_base","y":180},
+    "facing=west": {"model": "heated_constructs:block/shunt_depot_base","y":270}
+  }
+}

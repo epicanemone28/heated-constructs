@@ -1,5 +1,8 @@
 {
     "values": {
+        "heated_constructs:burnt_hotdog": {
+            "burn_time": 2000
+        },
         "heated_constructs:fuel": {
             "burn_time": 2000
         },

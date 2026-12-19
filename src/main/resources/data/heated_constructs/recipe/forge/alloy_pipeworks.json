@@ -6,16 +6,13 @@
       "ingredients": [
         {"item": "minecraft:raw_gold"},
         {"item": "minecraft:gold_ingot"}
-      ]
+      ],
+      "min_fraction": 0.4
     },
     {
-      "type": "neoforge:compound",
-      "ingredients": [
-        {"item": "minecraft:raw_copper"},
-        {"item": "minecraft:copper_ingot"}
-      ]
-    },
-    {"item":"minecraft:glass"}
+      "item":"heated_constructs:hyperductile_glass",
+      "min_fraction": 0.4
+    }
   ],
   "output_mult": 0.35,
   "result": {"id": "heated_constructs:pipeworks"},
