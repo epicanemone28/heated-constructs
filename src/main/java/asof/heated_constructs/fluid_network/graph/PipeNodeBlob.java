@@ -12,7 +12,7 @@ public class PipeNodeBlob extends PipeNode {
     }
 
     @Override
-    void joinSpan(PipeSpan span) {
+    public void joinSpan(PipeSpan span) {
         connections.add(span);
     }
 }

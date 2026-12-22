@@ -63,7 +63,7 @@ public class RegisterIndustryBlocks {
             BlockBehaviour.Properties.ofFullCopy(Blocks.WHITE_STAINED_GLASS).destroyTime(0.75f).explosionResistance(10)
     );
 
-    public static DeferredBlock<Block> PIPEWORKS_BLOCK = BLOCKS.registerBlock("pipeworks",Block::new,scarProps);
+    public static DeferredBlock<Block> PIPEWORKS_BLOCK = BLOCKS.registerBlock("pipeworks", OmniPipeBlock::new,scarProps);
     public static DeferredBlock<VisibleFluidTubeBlock> PIPEWORKS_TUBE_BLOCK = BLOCKS.registerBlock("pipeworks_tube", VisibleFluidTubeBlock::new, scarProps);
 
     public static DeferredBlock<CheatHeaterBlock> CHEAT_HEATER =

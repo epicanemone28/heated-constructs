@@ -27,7 +27,7 @@ public abstract class PipeNodeEndpoint extends PipeNode {
     abstract boolean isOutput();
 
     @Override
-    void joinSpan(PipeSpan span) {
+    public void joinSpan(PipeSpan span) {
         this.connection = span;
     }
 }

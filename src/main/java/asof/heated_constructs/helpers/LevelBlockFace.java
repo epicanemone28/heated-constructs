@@ -69,7 +69,7 @@ public class LevelBlockFace {
     @Override
     public boolean equals(Object obj) {
         if(obj instanceof LevelBlockFace blockFace){
-            return (blockFace.face == this.face) && (blockFace.pos == this.pos);
+            return (blockFace.face == this.face) && (this.pos.equals(blockFace.pos));
         }
         return false;
     }

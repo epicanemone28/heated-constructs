@@ -3,6 +3,7 @@ package asof.heated_constructs.blocks.machines.nuclear_cheatquencher;
 import asof.heated_constructs.fluid_network.FluidNetworkTarget;
 import asof.heated_constructs.fluid_network.graph.PipeNodeEndpoint;
 import asof.heated_constructs.fluid_network.graph.PipeNodeInput;
+import asof.heated_constructs.helpers.LevelBlockFace;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -16,7 +17,7 @@ public class NuclearCheatQuencherBlock extends Block implements FluidNetworkTarg
     }
 
     @Override
-    public PipeNodeEndpoint getNode(Direction face, BlockPos pos, LevelAccessor level) {
-        return new PipeNodeInput(pos, (Level) level, Fluids.WATER, 40);
+    public PipeNodeEndpoint getNode(LevelBlockFace face) {
+        return new PipeNodeInput(face.getPos(), face.getLevel(), Fluids.WATER, 40);
     }
 }
