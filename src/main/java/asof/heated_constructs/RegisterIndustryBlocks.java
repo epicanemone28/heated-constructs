@@ -1,9 +1,6 @@
 package asof.heated_constructs;
 
-import asof.heated_constructs.blocks.SimpleConductiveBlock;
-import asof.heated_constructs.blocks.SimpleConductiveTubeBlock;
-import asof.heated_constructs.blocks.TubePillarBlock;
-import asof.heated_constructs.blocks.VisibleFluidTubeBlock;
+import asof.heated_constructs.blocks.*;
 import asof.heated_constructs.blocks.machines.blast_alloy_forge.BlastAlloyForgeBlock;
 import asof.heated_constructs.blocks.machines.blast_alloy_forge.BlastAlloyForgeBlockEntity;
 import asof.heated_constructs.blocks.machines.coal_generator.CoalPoweredHeatGeneratorBER;
@@ -11,12 +8,16 @@ import asof.heated_constructs.blocks.machines.coal_generator.CoalPoweredHeatGene
 import asof.heated_constructs.blocks.machines.coal_generator.CoalPoweredHeatGeneratorBlockEntity;
 import asof.heated_constructs.blocks.machines.nuclear_cheatheater.CheatHeaterBlock;
 import asof.heated_constructs.blocks.machines.nuclear_cheatheater.CheatHeaterBlockEntity;
+import asof.heated_constructs.blocks.machines.nuclear_cheatquencher.NuclearCheatQuencherBlock;
 import asof.heated_constructs.blocks.machines.scarmetal_saw.ScarmetalSawBER;
 import asof.heated_constructs.blocks.machines.scarmetal_saw.ScarmetalSawBlock;
 import asof.heated_constructs.blocks.machines.scarmetal_saw.ScarmetalSawBlockEntity;
 import asof.heated_constructs.blocks.machines.shunt_depot.ShuntDepotBER;
 import asof.heated_constructs.blocks.machines.shunt_depot.ShuntDepotBlock;
 import asof.heated_constructs.blocks.machines.shunt_depot.ShuntDepotBlockEntity;
+import asof.heated_constructs.blocks.visible_fluid_tube.VisibleFluidTubeBER;
+import asof.heated_constructs.blocks.visible_fluid_tube.VisibleFluidTubeBlock;
+import asof.heated_constructs.blocks.visible_fluid_tube.VisibleFluidTubeBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -65,10 +66,14 @@ public class RegisterIndustryBlocks {
     public static DeferredBlock<Block> PIPEWORKS_BLOCK = BLOCKS.registerBlock("pipeworks",Block::new,scarProps);
     public static DeferredBlock<VisibleFluidTubeBlock> PIPEWORKS_TUBE_BLOCK = BLOCKS.registerBlock("pipeworks_tube", VisibleFluidTubeBlock::new, scarProps);
 
+    public static DeferredBlock<CheatHeaterBlock> CHEAT_HEATER =
+            BLOCKS.registerBlock("nuclear_cheat_heater", CheatHeaterBlock::new, scarProps);
+    public static DeferredBlock<NuclearCheatQuencherBlock> CHEAT_QUENCHER =
+            BLOCKS.registerBlock("nuclear_cheat_quencher", NuclearCheatQuencherBlock::new, scarProps);
+
+
     public static DeferredBlock<CoalPoweredHeatGeneratorBlock> COAL_GENERATOR =
             BLOCKS.registerBlock("coal_generator", CoalPoweredHeatGeneratorBlock::new, scarProps);
-    public static DeferredBlock<CheatHeaterBlock> CHEAT_HEATER =
-            BLOCKS.registerBlock("nuclear_cheatheater", CheatHeaterBlock::new, scarProps);
     public static DeferredBlock<ScarmetalSawBlock> SCARMETAL_SAW =
             BLOCKS.registerBlock("scarmetal_saw", ScarmetalSawBlock::new, scarProps);
     public static DeferredBlock<ShuntDepotBlock> SHUNT_DEPOT =
@@ -122,6 +127,15 @@ public class RegisterIndustryBlocks {
             ).build(null)
     );
 
+
+    public static Supplier<BlockEntityType<VisibleFluidTubeBlockEntity>> VISIBLE_FLUID_TUBE_BLOCK_ENTITY = BLOCK_ENTITIES.register(
+            "visible_fluid_tube_block_entity",
+            () -> BlockEntityType.Builder.of(
+                    VisibleFluidTubeBlockEntity::new,
+                    PIPEWORKS_TUBE_BLOCK.get()
+            ).build(null)
+    );
+
     static {
         for(DeferredHolder<Block, ? extends Block> block : BLOCKS.getEntries()){
             BLOCK_ITEMS.registerSimpleBlockItem(block);
@@ -139,5 +153,6 @@ public class RegisterIndustryBlocks {
         event.registerBlockEntityRenderer(SHUNT_DEPOT_BLOCK_ENTITY.get(), ShuntDepotBER::new);
         event.registerBlockEntityRenderer(SCARMETAL_SAW_BLOCK_ENTITY.get(), ScarmetalSawBER::new);
         event.registerBlockEntityRenderer(COAL_GENERATOR_BLOCK_ENTITY.get(), CoalPoweredHeatGeneratorBER::new);
+        event.registerBlockEntityRenderer(VISIBLE_FLUID_TUBE_BLOCK_ENTITY.get(), VisibleFluidTubeBER::new);
     }
 }

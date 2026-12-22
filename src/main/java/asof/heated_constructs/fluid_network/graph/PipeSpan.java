@@ -1,7 +1,12 @@
 package asof.heated_constructs.fluid_network.graph;
 
-import com.mojang.math.Axis;
+import asof.heated_constructs.blocks.visible_fluid_tube.VisibleFluidTubeBlockEntity;
+import asof.heated_constructs.fluid_network.FlowDirection;
+import asof.heated_constructs.fluid_network.FluidNetwork;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Direction.Axis;
+import net.minecraft.world.level.Level;
 
 /*
 
@@ -11,28 +16,46 @@ pipe spans can be 0 blocks long in some cases.
 
 public class PipeSpan {
 
-    // always at the - of the two ends for consistency.
+    public FluidNetwork network;
+
+    // always at the negative of the two ends for consistency.
     public BlockPos start;
+    public Level level;
+    public Axis axis;
+    public FlowDirection flowDir = FlowDirection.STANDSTILL;
 
-    public Axis direction;
+    public Direction getDirection() {
+        return Direction.fromAxisAndDirection(axis, Direction.AxisDirection.POSITIVE);
+    }
+
     public int pipeCount;
-
-    public boolean flowDir;
 
     // correspond to the -X/Y/Z and +X/Y/Z element. as there's no strictly defined order in the network,
     // it's better to store them in a fully consistent way, i think.
     public PipeNode negative;
     public PipeNode positive;
 
-    public PipeSpan(BlockPos start, int pipeCount, Axis direction) {
+    public PipeSpan(BlockPos start, Level level, int pipeCount, Axis direction) {
+
+        this.level = level;
         this.start = start;
         this.pipeCount = pipeCount;
-        this.direction = direction;
+        this.axis = direction;
     }
 
+    // returns the other pipe node when given the source node. direction-agnostic for relatively nicely written code
     public PipeNode getOther(PipeNode node){
         if(node == positive) return negative;
         if(node == negative) return positive;
         throw new RuntimeException("tried to get the opposite node of a node not connected to this span!");
+    }
+
+    public void syncFluidData() {
+
+        for (int i = 0; i < pipeCount; i++) {
+            if(level.getBlockEntity(start.relative(getDirection(),i)) instanceof VisibleFluidTubeBlockEntity be){
+                be.setFluidData(this.network.currentFluid,this.flowDir);
+            }
+        }
     }
 }

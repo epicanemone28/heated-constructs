@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures":{
-    "all": "heated_constructs:block/nuclear_cheatheater"
+    "all": "heated_constructs:block/nuclear_cheat_heater"
   }
 }

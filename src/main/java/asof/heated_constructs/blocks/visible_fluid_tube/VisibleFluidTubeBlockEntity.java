@@ -1,36 +1,40 @@
-package asof.heated_constructs.blocks;
+package asof.heated_constructs.blocks.visible_fluid_tube;
 
-import asof.heated_constructs.heat_network.ServerHeatNetwork;
+import asof.heated_constructs.fluid_network.FlowDirection;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.fluids.FluidStack;
 
-public class VisubleFluidTubeBlockEntity extends BlockEntity {
+import static asof.heated_constructs.RegisterIndustryBlocks.VISIBLE_FLUID_TUBE_BLOCK_ENTITY;
+
+public class VisibleFluidTubeBlockEntity extends BlockEntity {
 
     Fluid fluid = Fluids.EMPTY;
+    FlowDirection flowDir = FlowDirection.POSITIVE;
 
-    public VisubleFluidTubeBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState blockState) {
-        super(type, pos, blockState);
+    public VisibleFluidTubeBlockEntity(BlockPos pos, BlockState blockState) {
+        super(VISIBLE_FLUID_TUBE_BLOCK_ENTITY.get(), pos, blockState);
     }
 
     public void setFluid(Fluid fluid){
+    }
+
+    public void setFluidData(Fluid fluid, FlowDirection flowDir) {
+        this.flowDir = flowDir;
         this.fluid = fluid;
+        setChanged();
+        this.level.sendBlockUpdated(worldPosition,getBlockState(),getBlockState(), Block.UPDATE_ALL);
     }
 
     @Override
@@ -39,6 +43,12 @@ public class VisubleFluidTubeBlockEntity extends BlockEntity {
         if(tag.contains("fluid")){
             this.fluid = BuiltInRegistries.FLUID.byNameCodec().parse(NbtOps.INSTANCE, tag.get("fluid")).getOrThrow();
         }
+        switch (tag.getString("flowDir")){
+            case "negative" -> this.flowDir = FlowDirection.NEGATIVE;
+            case "positive" -> this.flowDir = FlowDirection.POSITIVE;
+            case "standstill" -> this.flowDir = FlowDirection.STANDSTILL;
+            default -> {}
+        }
 
     }
 
@@ -46,6 +56,7 @@ public class VisubleFluidTubeBlockEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.put("fluid",BuiltInRegistries.FLUID.byNameCodec().encodeStart(NbtOps.INSTANCE, fluid).getOrThrow());
+        tag.putString("flowDir",flowDir.getSerializedName());
     }
 
     // Create an update tag here, like above.
@@ -65,4 +76,5 @@ public class VisubleFluidTubeBlockEntity extends BlockEntity {
     public Packet<ClientGamePacketListener> getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
     }
+
 }

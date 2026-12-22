@@ -10,4 +10,9 @@ public class PipeNodeBlob extends PipeNode {
     boolean isDisabled() {
         return false;
     }
+
+    @Override
+    void joinSpan(PipeSpan span) {
+        connections.add(span);
+    }
 }

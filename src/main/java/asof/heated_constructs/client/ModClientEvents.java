@@ -2,6 +2,7 @@ package asof.heated_constructs.client;
 
 import asof.heated_constructs.blocks.machines.scarmetal_saw.ScarmetalSawBER;
 import asof.heated_constructs.blocks.machines.shunt_depot.ShuntDepotBER;
+import asof.heated_constructs.blocks.visible_fluid_tube.VisibleFluidTubeBER;
 import asof.heated_constructs.client.models.HeatReactingGeometryLoader;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.neoforged.api.distmarker.Dist;
@@ -22,6 +23,7 @@ public class ModClientEvents {
 
         ScarmetalSawBER.collectModels(modelResourceLocations);
         ShuntDepotBER.collectModels(modelResourceLocations);
+        VisibleFluidTubeBER.collectModels(modelResourceLocations);
 
         for(ModelResourceLocation location : modelResourceLocations){
             event.register(location);
