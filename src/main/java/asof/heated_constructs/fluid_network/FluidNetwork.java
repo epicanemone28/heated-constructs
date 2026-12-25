@@ -1,6 +1,5 @@
 package asof.heated_constructs.fluid_network;
 
-import asof.heated_constructs.HeatedConstructs;
 import asof.heated_constructs.blocks.OmniPipeBlock;
 import asof.heated_constructs.blocks.visible_fluid_tube.VisibleFluidTubeBlock;
 import asof.heated_constructs.fluid_network.graph.*;
@@ -19,6 +18,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import org.slf4j.Logger;
 
 import javax.annotation.Nullable;
@@ -30,7 +30,38 @@ import static asof.heated_constructs.HeatedConstructs.MODID;
 public class FluidNetwork {
     Set<PipeNode> nodes = new HashSet<>();
     Set<PipeSpan> spans = new HashSet<>();
-    public Fluid currentFluid = Fluids.EMPTY;
+    public Fluid currentFluid;
+
+    public void inputChanged(PipeNodeInput pipeNodeInput) {
+        recomputeFluid();
+    }
+
+    private void recomputeFluid(){
+        Fluid oldFluid = this.currentFluid;
+
+        this.currentFluid = Fluids.EMPTY;
+
+        for (PipeNode pipeNode : this.nodes) {
+            if(pipeNode instanceof PipeNodeInput input){
+                if(currentFluid != Fluids.EMPTY && currentFluid != input.fluid){
+                    // TODO: needs a better "error liquid" i guess. that or to do something more destructive
+                    this.currentFluid = Fluids.WATER;
+                    break;
+                }
+                this.currentFluid = input.fluid;
+            }
+        }
+
+        if(currentFluid != oldFluid){
+            for (PipeNode pipeNode : this.nodes) {
+                if(pipeNode instanceof PipeNodeOutput output) {
+                    output.fluidChanged(currentFluid);
+                }
+            }
+        }
+        calculateFlowInfo();
+        updateAllSpans();
+    }
 
     private static class PendingFace {
         public LevelBlockFace face;
@@ -101,7 +132,7 @@ public class FluidNetwork {
     public void initFromProducer(LevelBlockFace originNodeLocation){
         clearData();
 
-        PipeNode node = parseConnection(originNodeLocation);
+        PipeNode node = parseConnection(originNodeLocation,0);
         this.nodes.add(node);
 
         markAsPending(originNodeLocation,node);
@@ -128,7 +159,11 @@ public class FluidNetwork {
         while(i<999 && level.getBlockState(pos.relative(negative,i)).getBlock() instanceof VisibleFluidTubeBlock) i++;
 
         LevelBlockFace face = new LevelBlockFace(level,pos.relative(negative,i),positive);
-        PipeNode node = parseConnection(face);
+
+        int i2 = 0;
+        while(i2<999 && face.getOpposite(i2).getBlockState().getBlock() instanceof VisibleFluidTubeBlock) i2++;
+
+        PipeNode node = parseConnection(face,i2);
         markAsPending(face,node);
         processNetwork();
     }
@@ -139,41 +174,116 @@ public class FluidNetwork {
         int i = 0;
         while(i<pendingFaces.size()){
 
-            logger.info("processing {}",i);
+            if(i%2500 == 2499) logger.info("processing is taking waaay too long.. something's up!! {}",i);
+            if(i>100000){
+                logger.info("network computation was aborted.. #prochoice");
+                break;
+            };
 
             PendingFace face = this.pendingFaces.get(i);
             PipeSpan span = parseSpanFromBlock(face.face,face.node);
+            if(span.pipeCount == 0 && span.getOther(face.node) instanceof PipeNodeDeadEnd){
+                face.node.leaveSpan(span);
+                i++;
+                continue;
+            }
+
             span.network = this;
+
             this.nodes.add(span.negative);
             this.nodes.add(span.positive);
-
             this.spans.add(span);
 
             i++;
         }
 
-        this.currentFluid = Fluids.EMPTY;
+        recomputeFluid();
+    }
 
-        for (PipeNode pipeNode : this.nodes) {
-            if(pipeNode instanceof PipeNodeInput input){
-                this.currentFluid = input.fluid;
+    public void calculateFlowInfo(){
+
+        for (PipeNode node : nodes) {
+            node.clearLabel();
+            if(node instanceof PipeNodeInput) node.setLabel(PipeNodeLabel.INPUT);
+            if(node instanceof PipeNodeOutput) node.setLabel(PipeNodeLabel.OUTPUT);
+        }
+
+
+        boolean anythingChanged = true;
+        while(anythingChanged){
+            anythingChanged = false;
+
+            for (PipeSpan span : spans) {
+                switch (span.flowDir){
+                    case POSITIVE, NEGATIVE -> {}
+                    default -> span.flowDir = PipeNodeLabel.compare(span.positive.getLabel(),span.negative.getLabel());
+                }
+
+            }
+
+            for (PipeNode node : nodes) {
+                if(node instanceof PipeNodeBlob blobNode){
+                    PipeNodeLabel sumLabel = null;
+
+                    HashMap<PipeSpan,PipeNodeLabel> labelHashMap = new HashMap<>();
+                    for (PipeSpan span : blobNode.connections) {
+                        PipeNodeLabel otherLabel = span.getOther(node).getLabel();
+                        labelHashMap.put(span,otherLabel);
+
+                        switch(sumLabel){
+                            case null -> {
+                                if(otherLabel != PipeNodeLabel.UNCLEAR) {
+                                    sumLabel = span.getOther(node).getLabel();
+                                }
+                            }
+                            case INPUT, OUTPUT -> {
+                                if(otherLabel == null){
+                                }else{
+                                    if(otherLabel != sumLabel) sumLabel = PipeNodeLabel.UNCLEAR;
+                                }
+                            }
+                            case UNCLEAR -> { break; }
+                        }
+                    }
+
+                    int undecided = labelHashMap.values().stream().filter(Objects::isNull).toArray().length;
+
+                    if (undecided==1 && sumLabel != blobNode.getLabel()){
+                        switch (sumLabel){
+                            case UNCLEAR -> {}
+                            case null -> {}
+                            case INPUT, OUTPUT -> {
+                                blobNode.setLabel(sumLabel);
+                                anythingChanged = true;
+                            }
+                        }
+                    }
+                }
+
             }
         }
 
-        updateAllSpans();
     }
 
-    public PipeNode parseConnection(LevelBlockFace face){
+    public PipeNode parseConnection(LevelBlockFace face, int pipeLength){
 
         if((face.getBlockState().getBlock() instanceof OmniPipeBlock)){
             blobNode(face.getLevel(),face.getRelative().getPos(), face.getOpposite());
         }
 
         if((face.getBlockState().getBlock() instanceof FluidNetworkTarget target)){
-            return target.getNode(face);
+            PipeNode accessedNode = target.getNode(face);
+            if(accessedNode != null) return accessedNode;
+            return new PipeNodeDeadEnd(face.getPos(),face.getLevel());
         }
 
-        return new PipeNodeOutputDrain(face.getPos(), face.getLevel());
+        BlockState state = face.getBlockState();
+
+        if(pipeLength>0 && (state.isAir() || state.hasProperty(BlockStateProperties.WATERLOGGED))){
+            return new PipeNodeOutputDrain(face.getPos(), face.getLevel());
+        }
+
+        return new PipeNodeDeadEnd(face.getPos(),face.getLevel());
     }
 
     public PipeSpan parseSpanFromBlock(LevelBlockFace face) {
@@ -202,7 +312,7 @@ public class FluidNetwork {
             checkDist++;
         }
 
-        PipeNode otherNode = parseConnection(face.getOpposite(checkDist-1));
+        PipeNode otherNode = parseConnection(face.getOpposite(checkDist-1),checkDist-1);
 
         PipeSpan span;
         if(positive){
@@ -242,16 +352,37 @@ public class FluidNetwork {
         }
     }
 
+    private record PendingChange(Level level, BlockPos pos){};
+    private static final List<PendingChange> PENDING_UPDATES = new ArrayList<>();
+
+
     @SubscribeEvent
     private static void blockPlaced(BlockEvent.EntityPlaceEvent event){
-        NetworkStatusMaybeChanged((Level) event.getLevel(), event.getPos());
+        PENDING_UPDATES.add(new PendingChange((Level) event.getLevel(), event.getPos()));
     }
 
     @SubscribeEvent
     private static void blockBroken(BlockEvent.BreakEvent event) {
-
         for(Direction direction : Direction.values()) {
-            NetworkStatusMaybeChanged((Level) event.getLevel(), event.getPos().relative(direction));
+            PENDING_UPDATES.add(new PendingChange((Level) event.getLevel(), event.getPos().relative(direction)));
+        }
+    }
+
+
+    @SubscribeEvent
+    private static void onServerTick(ServerTickEvent.Post event) {
+        if (PENDING_UPDATES.isEmpty()) {
+            return;
+        }
+
+        var updates = new ArrayList<>(PENDING_UPDATES);
+        PENDING_UPDATES.clear();
+
+        for (PendingChange update : updates) {
+            NetworkStatusMaybeChanged(
+                    update.level(),
+                    update.pos()
+            );
         }
     }
 

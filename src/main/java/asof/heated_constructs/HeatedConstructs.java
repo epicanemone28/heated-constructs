@@ -65,6 +65,7 @@ public class HeatedConstructs {
         CREATIVE_MODE_TABS.register(eventBus);
 
         RegisterIndustryBlocks.register(eventBus);
+        RegisterBlockEntities.register(eventBus);
         RegisterRecipeStuff.register(eventBus);
         RegisterMaterials.register(eventBus);
         RegisterMenus.register(eventBus);

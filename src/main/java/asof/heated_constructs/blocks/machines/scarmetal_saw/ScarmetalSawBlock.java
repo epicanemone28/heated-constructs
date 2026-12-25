@@ -30,7 +30,7 @@ import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import static asof.heated_constructs.RegisterIndustryBlocks.SCARMETAL_SAW_BLOCK_ENTITY;
+import static asof.heated_constructs.RegisterBlockEntities.SCARMETAL_SAW_BLOCK_ENTITY;
 import static asof.heated_constructs.RegisterIndustryBlocks.heatLevelProperty;
 
 @ParametersAreNonnullByDefault

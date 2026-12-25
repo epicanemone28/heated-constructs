@@ -8,10 +8,10 @@ import net.minecraft.world.level.material.Fluid;
 
 public class PipeNodeInput extends PipeNodeEndpoint {
 
-    public float flowRate;
+    public double flowRate;
     public Fluid fluid;
 
-    public PipeNodeInput(BlockPos actorPosition, Level level, Fluid fluid, float flowRate) {
+    public PipeNodeInput(BlockPos actorPosition, Level level, Fluid fluid, double flowRate) {
         super(actorPosition, level);
         this.fluid = fluid;
         this.flowRate = flowRate;
@@ -22,8 +22,10 @@ public class PipeNodeInput extends PipeNodeEndpoint {
         return false;
     }
 
-    @Override
-    boolean isOutput() {
-        return false;
+    public void setFluidAndNotify(Fluid fluid, double flowRate){
+        this.fluid = fluid;
+        this.flowRate = flowRate;
+        if(this.getNetwork() != null) this.getNetwork().inputChanged(this);
+
     }
 }

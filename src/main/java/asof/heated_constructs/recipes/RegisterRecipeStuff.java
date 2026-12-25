@@ -1,6 +1,8 @@
 package asof.heated_constructs.recipes;
 
 import asof.heated_constructs.recipes.blast_alloy_forge.ForgingRecipe;
+import asof.heated_constructs.recipes.mixing_recipe.MixingRecipe;
+import asof.heated_constructs.recipes.rending.RendingRecipe;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -20,11 +22,15 @@ public class RegisterRecipeStuff {
             RECIPE_SERIALIZERS.register("rending", RendingRecipe.Serializer::new);
     public static final Supplier<RecipeSerializer<?>> FORGING_RECIPE_SERIALIZER =
             RECIPE_SERIALIZERS.register("forging", ForgingRecipe.Serializer::new);
-    @SuppressWarnings({"UnusedDeclaration"})
+    public static final Supplier<RecipeSerializer<?>> MIXING_RECIPE_SERIALIZER =
+            RECIPE_SERIALIZERS.register("mixing", MixingRecipe.Serializer::new);
+
     public static final Supplier<RecipeType<RendingRecipe>> RENDING_RECIPE_TYPE =
             RECIPE_TYPES.register("rending", () -> registerRecipeType("rending"));
     public static final Supplier<RecipeType<ForgingRecipe>> FORGING_RECIPE_TYPE =
             RECIPE_TYPES.register("forging", () -> registerRecipeType("forging"));
+    public static final Supplier<RecipeType<MixingRecipe>> MIXING_RECIPE_TYPE =
+            RECIPE_TYPES.register("mixing", () -> registerRecipeType("mixing"));
 
     public static <T extends Recipe<?>> RecipeType<T> registerRecipeType(final String identifier) {
         return new RecipeType<>()

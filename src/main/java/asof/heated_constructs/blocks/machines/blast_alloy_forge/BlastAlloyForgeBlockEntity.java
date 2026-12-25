@@ -29,7 +29,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 
 import java.util.List;
 
-import static asof.heated_constructs.RegisterIndustryBlocks.BLAST_ALLOY_FORGE_BLOCK_ENTITY;
+import static asof.heated_constructs.RegisterBlockEntities.BLAST_ALLOY_FORGE_BLOCK_ENTITY;
 
 public class BlastAlloyForgeBlockEntity extends AbstractHeatMachineBlockEntity implements HeatNetworkMember, IItemHandler {
     public int cookingTime = 0;

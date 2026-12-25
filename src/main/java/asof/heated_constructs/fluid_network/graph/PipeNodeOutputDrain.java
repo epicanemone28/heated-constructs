@@ -33,6 +33,17 @@ public class PipeNodeOutputDrain extends PipeNodeOutput {
     }
 
     @Override
+    public void fluidChanged(Fluid fluid) {
+        if(fluid != lastFluid) bufferedFluid = 0;
+        lastFluid = fluid;
+    }
+
+    @Override
+    public void flowRateChanged(double flowRate) {
+
+    }
+
+    @Override
     boolean isDisabled() {
         return !level.getBlockState(actorPosition).isAir();
     }

@@ -30,8 +30,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import static asof.heated_constructs.RegisterIndustryBlocks.CHEAT_HEATER_BLOCK_ENTITY;
-import static asof.heated_constructs.RegisterIndustryBlocks.COAL_GENERATOR_BLOCK_ENTITY;
+import static asof.heated_constructs.RegisterBlockEntities.CHEAT_HEATER_BLOCK_ENTITY;
 
 @ParametersAreNonnullByDefault
 public class CheatHeaterBlockEntity extends AbstractHeatMachineBlockEntity {

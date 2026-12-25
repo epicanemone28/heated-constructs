@@ -30,7 +30,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import static asof.heated_constructs.RegisterIndustryBlocks.COAL_GENERATOR_BLOCK_ENTITY;
+import static asof.heated_constructs.RegisterBlockEntities.COAL_GENERATOR_BLOCK_ENTITY;
 
 @ParametersAreNonnullByDefault
 public class CoalPoweredHeatGeneratorBlockEntity extends AbstractHeatMachineBlockEntity {
@@ -38,6 +38,7 @@ public class CoalPoweredHeatGeneratorBlockEntity extends AbstractHeatMachineBloc
 
     public final RecipeProcessor<SmeltingRecipe,SingleRecipeInput> recipeProcessor = new RecipeProcessor<>(
             RecipeType.SMELTING,
+            (r)->{},
             this::recipeFinished,
             AbstractCookingRecipe::getCookingTime,
             this::getRecipeInput

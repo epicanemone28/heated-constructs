@@ -1,4 +1,4 @@
-package asof.heated_constructs.recipes;
+package asof.heated_constructs.recipes.rending;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

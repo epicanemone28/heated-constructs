@@ -105,7 +105,7 @@ public class ForgingEmiRecipe implements EmiRecipe {
                 if(minBoundExists && maxBoundExists) {
                     slot.appendTooltip(Component.translatable("heated_constructs.tooltip.recipe_range_fraction",ing.minFraction * 100, ing.maxFraction * 100));
                 } else if (minBoundExists) {
-                    slot.appendTooltip(Component.translatable("heated_constructs.tooltip.recipe_max_fraction",ing.minFraction * 100));
+                    slot.appendTooltip(Component.translatable("heated_constructs.tooltip.recipe_min_fraction",ing.minFraction * 100));
                 } else if (maxBoundExists) {
                     slot.appendTooltip(Component.translatable("heated_constructs.tooltip.recipe_max_fraction",ing.maxFraction * 100));
                 }

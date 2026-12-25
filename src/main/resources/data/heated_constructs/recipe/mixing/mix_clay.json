@@ -1,0 +1,12 @@
+{
+  "type": "heated_constructs:mixing",
+  "minimum_flow": 10,
+  "maximum_flow": 100,
+  "input_fluid": "minecraft:water",
+  "ingredients": [
+    {"item":"minecraft:sand"}
+  ],
+  "results": [
+    {"item":{"id":"minecraft:clay"},"chance":0.5}
+  ]
+}

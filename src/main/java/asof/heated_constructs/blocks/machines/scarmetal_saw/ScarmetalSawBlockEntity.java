@@ -5,7 +5,7 @@ import asof.heated_constructs.blocks.AbstractHeatMachineBlockEntity;
 import asof.heated_constructs.blocks.components.RecipeProcessor;
 import asof.heated_constructs.heat_network.ServerHeatNetwork;
 import asof.heated_constructs.helpers.ItemInteractionWrapper;
-import asof.heated_constructs.recipes.RendingRecipe;
+import asof.heated_constructs.recipes.rending.RendingRecipe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -34,7 +34,7 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import static asof.heated_constructs.RegisterIndustryBlocks.SCARMETAL_SAW_BLOCK_ENTITY;
+import static asof.heated_constructs.RegisterBlockEntities.SCARMETAL_SAW_BLOCK_ENTITY;
 import static asof.heated_constructs.RegisterIndustryBlocks.heatLevelProperty;
 import static asof.heated_constructs.recipes.RegisterRecipeStuff.RENDING_RECIPE_TYPE;
 
@@ -49,6 +49,7 @@ public class ScarmetalSawBlockEntity extends AbstractHeatMachineBlockEntity {
 
     public RecipeProcessor<RendingRecipe,SingleRecipeInput> recipeProcessor = new RecipeProcessor<>(
             RENDING_RECIPE_TYPE.get(),
+            (r)->{},
             this::recipeFinished,
             r->100,
             this::getInput

@@ -5,6 +5,7 @@ import org.jetbrains.annotations.NotNull;
 
 public enum FlowDirection implements StringRepresentable {
     STANDSTILL("standstill"),
+    MIXED("mixed"),
     POSITIVE("positive"),
     NEGATIVE("negative");
 

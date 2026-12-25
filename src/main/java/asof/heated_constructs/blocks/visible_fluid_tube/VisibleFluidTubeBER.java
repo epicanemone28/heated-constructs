@@ -104,7 +104,7 @@ public class VisibleFluidTubeBER implements BlockEntityRenderer<VisibleFluidTube
                 packedLight,packedOverlay, ModelData.EMPTY, RenderType.CUTOUT
         );
 
-        Vec3 eyePos = this.blockEntityRenderDispatcher.camera.getEntity().getEyePosition();
+        Vec3 eyePos = this.blockEntityRenderDispatcher.camera.getPosition();
         Vec3 center = entity.getBlockPos().getCenter();
         double angle = switch (axis){
             case X -> -Math.atan2(eyePos.y-center.y,eyePos.z-center.z);
@@ -133,7 +133,7 @@ public class VisibleFluidTubeBER implements BlockEntityRenderer<VisibleFluidTube
                 case POSITIVE:
                     drawFluid(vertexConsumer,pose,flowing,0.5f,packedOverlay,packedLight);
                     break;
-                case STANDSTILL:
+                case STANDSTILL, MIXED:
                     drawFluid(vertexConsumer,pose,still,1f,packedOverlay,packedLight);
             }
         }

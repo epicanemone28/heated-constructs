@@ -20,29 +20,35 @@ public class RecipeProcessor<T extends Recipe<I>, I extends RecipeInput> {
     public int speed = 1;
 
     RecipeType<T> recipeType;
+    // called whenever the current recipe changes, called with null when changing from something to nothing
+    Consumer<T> recipeChangedCallback;
+    // called whenever the current recipe completes a craft
     Consumer<T> recipeFinishedCallback;
     Function<T,Integer> recipeDurationGetter;
     Supplier<I> inputSupplier;
 
     public RecipeProcessor(
             RecipeType<T> recipeType,
+            Consumer<T> recipeChangedCallback,
             Consumer<T> recipeFinishedCallback,
             Function<T,Integer> recipeDurationGetter,
             Supplier<I> inputSupplier
     ){
         this.recipeType = recipeType;
 
+        this.recipeChangedCallback = recipeChangedCallback;
         this.recipeFinishedCallback = recipeFinishedCallback;
         this.recipeDurationGetter = recipeDurationGetter;
         this.inputSupplier = inputSupplier;
-
     }
 
     void startRecipe(RecipeHolder<T> recipe, I input, Level level){
+
         if(recipe.value().matches(input, level)){
             this.currentRecipe = recipe.id();
             this.currentProgress = 0;
             this.totalProgress = recipeDurationGetter.apply(recipe.value());
+            recipeChangedCallback.accept(recipe.value());
         }
     }
 
@@ -50,6 +56,7 @@ public class RecipeProcessor<T extends Recipe<I>, I extends RecipeInput> {
         this.currentRecipe = null;
         this.currentProgress = 0;
         this.totalProgress = 0;
+        recipeChangedCallback.accept(null);
     }
 
     // returns null if either there's no current recipe or the current recipe id does not refer to an actual recipe

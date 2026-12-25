@@ -26,7 +26,7 @@ import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import static asof.heated_constructs.RegisterIndustryBlocks.BLAST_ALLOY_FORGE_BLOCK_ENTITY;
+import static asof.heated_constructs.RegisterBlockEntities.BLAST_ALLOY_FORGE_BLOCK_ENTITY;
 import static asof.heated_constructs.RegisterIndustryBlocks.heatLevelProperty;
 
 @ParametersAreNonnullByDefault

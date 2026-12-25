@@ -16,12 +16,14 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 
-import static asof.heated_constructs.RegisterIndustryBlocks.VISIBLE_FLUID_TUBE_BLOCK_ENTITY;
+import static asof.heated_constructs.RegisterBlockEntities.VISIBLE_FLUID_TUBE_BLOCK_ENTITY;
 
 public class VisibleFluidTubeBlockEntity extends BlockEntity {
 
     Fluid fluid = Fluids.EMPTY;
     FlowDirection flowDir = FlowDirection.POSITIVE;
+
+    Direction spill;
 
     public VisibleFluidTubeBlockEntity(BlockPos pos, BlockState blockState) {
         super(VISIBLE_FLUID_TUBE_BLOCK_ENTITY.get(), pos, blockState);
@@ -47,6 +49,7 @@ public class VisibleFluidTubeBlockEntity extends BlockEntity {
             case "negative" -> this.flowDir = FlowDirection.NEGATIVE;
             case "positive" -> this.flowDir = FlowDirection.POSITIVE;
             case "standstill" -> this.flowDir = FlowDirection.STANDSTILL;
+            case "mixed" -> this.flowDir = FlowDirection.MIXED;
             default -> {}
         }
 

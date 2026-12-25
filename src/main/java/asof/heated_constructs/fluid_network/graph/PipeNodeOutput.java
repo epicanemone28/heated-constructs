@@ -11,14 +11,17 @@ public abstract class PipeNodeOutput extends PipeNodeEndpoint {
     }
 
     // called every tick
-    abstract void recieveFluid(Fluid fluid, int fluidAmt);
+    void recieveFluid(Fluid fluid, int fluidAmt){
+
+    };
+
+    // called whenever the attached network's current fluid changes
+    public abstract void fluidChanged(Fluid fluid);
+    // called whenever the attached network's fluid speed changes (e.g. fluid spread between more outputs..)
+    public abstract void flowRateChanged(double flowRate);
 
     @Override
     boolean isDisabled() {
         return false;
-    }
-
-    boolean isOutput(){
-        return true;
     }
 }

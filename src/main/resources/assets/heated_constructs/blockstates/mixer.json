@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": {"model": "heated_constructs:block/mixer"},
+    "facing=east": {"model": "heated_constructs:block/mixer","y":90},
+    "facing=south": {"model": "heated_constructs:block/mixer","y":180},
+    "facing=west": {"model": "heated_constructs:block/mixer","y":270}
+  }
+}

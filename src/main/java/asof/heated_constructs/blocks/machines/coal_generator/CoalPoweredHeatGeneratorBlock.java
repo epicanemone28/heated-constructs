@@ -23,7 +23,7 @@ import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import static asof.heated_constructs.RegisterIndustryBlocks.COAL_GENERATOR_BLOCK_ENTITY;
+import static asof.heated_constructs.RegisterBlockEntities.COAL_GENERATOR_BLOCK_ENTITY;
 
 @ParametersAreNonnullByDefault
 public class CoalPoweredHeatGeneratorBlock extends Block implements HeatConductingBlock, EntityBlock {

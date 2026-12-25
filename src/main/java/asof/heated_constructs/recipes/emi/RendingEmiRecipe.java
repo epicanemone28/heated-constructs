@@ -1,7 +1,7 @@
 package asof.heated_constructs.recipes.emi;
 
-import asof.heated_constructs.recipes.ChancedOutput;
-import asof.heated_constructs.recipes.RendingRecipe;
+import asof.heated_constructs.recipes.rending.ChancedOutput;
+import asof.heated_constructs.recipes.rending.RendingRecipe;
 import dev.emi.emi.api.recipe.EmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiIngredient;

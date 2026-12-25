@@ -24,7 +24,7 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import static asof.heated_constructs.RegisterIndustryBlocks.SHUNT_DEPOT_BLOCK_ENTITY;
+import static asof.heated_constructs.RegisterBlockEntities.SHUNT_DEPOT_BLOCK_ENTITY;
 
 @ParametersAreNonnullByDefault
 public class ShuntDepotBlockEntity extends AbstractHeatMachineBlockEntity {
