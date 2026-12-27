@@ -22,7 +22,9 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -54,11 +56,10 @@ import static asof.heated_constructs.recipes.RegisterRecipeStuff.RENDING_RECIPE_
 
 @ParametersAreNonnullByDefault
 public class MixerBlockEntity extends AbstractHeatMachineBlockEntity {
-    public static int inputSlot = 0;
 
-    public Fluid currentFluid;
-    public Fluid targetFluid;
-    private int filledAmount = 0;
+    public Fluid currentFluid = Fluids.EMPTY;
+    public Fluid targetFluid = Fluids.EMPTY;
+    public int filledAmount = 0;
 
     public PipeNodeOutput fluidInput;
     public PipeNodeInput fluidOutput;
@@ -73,6 +74,7 @@ public class MixerBlockEntity extends AbstractHeatMachineBlockEntity {
 
     private void fluidChanged(Fluid fluid) {
         this.targetFluid = fluid;
+        this.updateStuff();
     }
 
     public RecipeProcessor<MixingRecipe, DampRecipeInput> recipeProcessor = new RecipeProcessor<>(
@@ -84,17 +86,9 @@ public class MixerBlockEntity extends AbstractHeatMachineBlockEntity {
     );
 
     private DampRecipeInput getInput(){
-        FluidNetwork network = this.fluidInput.getNetwork();
-        if(network == null){
-            return new DampRecipeInput(
-                    this.items,
-                    Fluids.EMPTY
-            );
-        }
-
         return new DampRecipeInput(
             this.items,
-            network.currentFluid
+            this.currentFluid
         );
     }
 
@@ -105,6 +99,7 @@ public class MixerBlockEntity extends AbstractHeatMachineBlockEntity {
         }else{
             fluidOutput.setFluidAndNotify(recipe.getOutputFluid(),50);
         }
+        this.updateStuff();
     }
 
     private void recipeFinished(MixingRecipe recipe) {
@@ -170,7 +165,7 @@ public class MixerBlockEntity extends AbstractHeatMachineBlockEntity {
             }else{
                 currentFluid = targetFluid;
             }
-        }else if(filledAmount < 20){
+        }else if(filledAmount < 20 && currentFluid != Fluids.EMPTY){
             filledAmount++;
         }else{
             RecipeManager manager = level.getRecipeManager();
@@ -199,12 +194,16 @@ public class MixerBlockEntity extends AbstractHeatMachineBlockEntity {
         ContainerHelper.loadAllItems(tag, this.items, registries);
         ServerHeatNetwork.readNetworkData(this,level,worldPosition,tag);
 
+        if(tag.contains("fluid")){
+            this.targetFluid = BuiltInRegistries.FLUID.byNameCodec().parse(NbtOps.INSTANCE, tag.get("fluid")).getOrThrow();
+        }
         if(tag.contains("recipeProcessor")) recipeProcessor.fromTag(tag.getCompound("recipeProcessor"));
     }
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
+        tag.put("fluid",BuiltInRegistries.FLUID.byNameCodec().encodeStart(NbtOps.INSTANCE, targetFluid).getOrThrow());
         ContainerHelper.saveAllItems(tag, this.items, registries);
         ServerHeatNetwork.writeNetworkData(this,tag);
 

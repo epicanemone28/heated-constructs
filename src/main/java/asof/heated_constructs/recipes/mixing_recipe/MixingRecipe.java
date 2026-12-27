@@ -69,7 +69,8 @@ public class MixingRecipe implements Recipe<DampRecipeInput> {
                 }
             }
         }
-        return matches == ingredients.size();
+        if(matches < ingredients.size()) return false;
+        return input.inputFluid == this.inputFluid;
     }
 
 

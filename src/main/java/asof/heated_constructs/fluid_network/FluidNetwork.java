@@ -52,11 +52,9 @@ public class FluidNetwork {
             }
         }
 
-        if(currentFluid != oldFluid){
-            for (PipeNode pipeNode : this.nodes) {
-                if(pipeNode instanceof PipeNodeOutput output) {
-                    output.fluidChanged(currentFluid);
-                }
+        for (PipeNode pipeNode : this.nodes) {
+            if(pipeNode instanceof PipeNodeOutput output) {
+                output.fluidChanged(currentFluid);
             }
         }
         calculateFlowInfo();
