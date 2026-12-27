@@ -148,20 +148,24 @@ public class FluidNetwork {
     }
 
     public void initFromPipe(Level level, BlockPos pos){
+        Logger logger = LogUtils.getLogger();
+
         BlockState state = level.getBlockState(pos);
         if(!(state.getBlock() instanceof VisibleFluidTubeBlock fluidTubeBlock)) return;
         Axis axis = state.getValue(BlockStateProperties.AXIS);
         Direction negative = Direction.fromAxisAndDirection(axis, Direction.AxisDirection.NEGATIVE);
         Direction positive = Direction.fromAxisAndDirection(axis, Direction.AxisDirection.POSITIVE);
-        int i = 0;
-        while(i<999 && level.getBlockState(pos.relative(negative,i)).getBlock() instanceof VisibleFluidTubeBlock) i++;
 
-        LevelBlockFace face = new LevelBlockFace(level,pos.relative(negative,i),positive);
+        int i = 0;
+        while(i<999 && level.getBlockState(pos.relative(negative,i+1)).getBlock() instanceof VisibleFluidTubeBlock) i++;
+
+        LevelBlockFace face = new LevelBlockFace(level,pos.relative(negative,i+1),positive);
 
         int i2 = 0;
         while(i2<999 && face.getOpposite(i2).getBlockState().getBlock() instanceof VisibleFluidTubeBlock) i2++;
 
         PipeNode node = parseConnection(face,i2);
+        logger.info("initializing pipe with negative node position @{} facing {} and length {}",face.getPos(),face.getFace(),i2);
         markAsPending(face,node);
         processNetwork();
     }
@@ -169,6 +173,8 @@ public class FluidNetwork {
     // enumerates the current list of pending faces, looking at spans of blocks and updating nodes accordingly.
     public void processNetwork(){
         Logger logger = LogUtils.getLogger();
+        logger.info("");
+        logger.info("started processing network");
         int i = 0;
         while(i<pendingFaces.size()){
 
@@ -184,6 +190,17 @@ public class FluidNetwork {
                 face.node.leaveSpan(span);
                 i++;
                 continue;
+            }
+
+
+            LogUtils.getLogger().info("pipe span at position {} in direction +{}, {}b",span.start,span.axis.getName(),span.pipeCount);
+            for(PipeNode node : new PipeNode[]{span.negative,span.positive}){
+                String classname = Arrays.stream(node.getClass().getName().split("\\.")).toList().getLast();
+                if(node instanceof PipeNodeEndpoint endpoint){
+                    LogUtils.getLogger().info("- node @{} {}#{}",endpoint.actorPosition, classname,node.hashCode());
+                }else{
+                    LogUtils.getLogger().info("- node {}#{}",classname,node.hashCode());
+                }
             }
 
             span.network = this;
@@ -204,6 +221,7 @@ public class FluidNetwork {
             node.clearLabel();
             if(node instanceof PipeNodeInput) node.setLabel(PipeNodeLabel.INPUT);
             if(node instanceof PipeNodeOutput) node.setLabel(PipeNodeLabel.OUTPUT);
+            if(node instanceof PipeNodeDeadEnd) node.setLabel(PipeNodeLabel.DEAD_END);
         }
 
 
@@ -231,26 +249,32 @@ public class FluidNetwork {
                         switch(sumLabel){
                             case null -> {
                                 if(otherLabel != PipeNodeLabel.UNCLEAR) {
-                                    sumLabel = span.getOther(node).getLabel();
+                                    sumLabel = otherLabel;
+                                }
+                            }
+                            case DEAD_END -> {
+                                if(otherLabel != PipeNodeLabel.UNCLEAR && otherLabel != null) {
+                                    sumLabel = otherLabel;
                                 }
                             }
                             case INPUT, OUTPUT -> {
-                                if(otherLabel == null){
+                                if(otherLabel == null || otherLabel == PipeNodeLabel.DEAD_END){
                                 }else{
                                     if(otherLabel != sumLabel) sumLabel = PipeNodeLabel.UNCLEAR;
                                 }
                             }
-                            case UNCLEAR -> { break; }
+                            case UNCLEAR -> {
+                            }
                         }
                     }
 
                     int undecided = labelHashMap.values().stream().filter(Objects::isNull).toArray().length;
 
-                    if (undecided==1 && sumLabel != blobNode.getLabel()){
+                    if (undecided<=1 && sumLabel != blobNode.getLabel()){
                         switch (sumLabel){
                             case UNCLEAR -> {}
                             case null -> {}
-                            case INPUT, OUTPUT -> {
+                            case DEAD_END, INPUT, OUTPUT -> {
                                 blobNode.setLabel(sumLabel);
                                 anythingChanged = true;
                             }
@@ -266,7 +290,7 @@ public class FluidNetwork {
     public PipeNode parseConnection(LevelBlockFace face, int pipeLength){
 
         if((face.getBlockState().getBlock() instanceof OmniPipeBlock)){
-            blobNode(face.getLevel(),face.getRelative().getPos(), face.getOpposite());
+            return blobNode(face.getLevel(),face.getRelative().getPos(), face.getOpposite());
         }
 
         if((face.getBlockState().getBlock() instanceof FluidNetworkTarget target)){
