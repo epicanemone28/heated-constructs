@@ -77,8 +77,18 @@ public class MixingRecipe implements Recipe<DampRecipeInput> {
     @Override
     public ItemStack assemble(DampRecipeInput input, HolderLookup.Provider registries) {
         return null;
-
     }
+
+    public NonNullList<ItemStack> getRandomOutputs(){
+        NonNullList<ItemStack> results = NonNullList.create();
+
+        for(ChancedOutput output : this.results){
+            if(Math.random() <= output.getChance()) results.add(output.getStack());
+        }
+
+        return results;
+    }
+
     @Override
     public boolean canCraftInDimensions(int i, int i1) {
         return true;

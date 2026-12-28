@@ -1,12 +1,18 @@
 {
   "type": "heated_constructs:mixing",
   "minimum_flow": 10,
-  "maximum_flow": 100,
+  "maximum_flow": 10,
   "input_fluid": "minecraft:water",
+
+  "duration": 1000,
+
   "ingredients": [
     {"item":"minecraft:sand"}
   ],
   "results": [
-    {"item":{"id":"minecraft:clay"},"chance":0.5}
+    {"item":{"id":"minecraft:clay"},"chance":0.8},
+    {"item":{"id":"minecraft:redstone_dust"},"chance":0.5},
+    {"item":{"id":"minecraft:kelp"},"chance":0.1},
+    {"item":{"id":"minecraft:gold_nugget"},"chance":0.01}
   ]
 }

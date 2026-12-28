@@ -1,14 +1,15 @@
 {
   "type": "heated_constructs:mixing",
-  "minimum_flow": 10,
-  "maximum_flow": 100,
+  "minimum_flow": 1,
+  "maximum_flow": 20,
   "input_fluid": "minecraft:water",
   "output_fluid": "minecraft:lava",
   
-  "duration": 500,
+  "duration": 20000,
 
   "ingredients": [
-    {"item":"heated_constructs:raw_hotdog"}
+    {"item":"heated_constructs:fuel"},
+    {"item":"minecraft:netherrack"}
   ],
   "results": [
   ]

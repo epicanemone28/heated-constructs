@@ -44,6 +44,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
@@ -66,7 +67,7 @@ public class MixerBlockEntity extends AbstractHeatMachineBlockEntity {
 
     public MixerBlockEntity(BlockPos pos, BlockState blockState) {
         super(MIXER_BLOCK_ENTITY.get(), pos, blockState);
-        items = NonNullList.withSize(5,ItemStack.EMPTY);
+        items = NonNullList.withSize(9,ItemStack.EMPTY);
 
         fluidInput = new PipeNodeOutputListening(pos,level,this::fluidChanged,(a)->{});
         fluidOutput = new PipeNodeInput(pos,level,Fluids.EMPTY,0);
@@ -104,6 +105,23 @@ public class MixerBlockEntity extends AbstractHeatMachineBlockEntity {
 
     private void recipeFinished(MixingRecipe recipe) {
         BlockPos pos = getBlockPos();
+
+        for(SizedIngredient ingredient : recipe.getSizedIngredients()){
+            int count = ingredient.count();
+            for (ItemStack item : this.items) {
+                if(ingredient.test(item)){
+                    int consumed = Math.min(count,item.getCount());
+                    count -= consumed;
+                    item.shrink(consumed);
+                }
+                if(count == 0) break;
+            }
+            if(count > 0) throw new RuntimeException("recipe finished with insufficient ingredients??");
+        }
+
+        for (ItemStack output : recipe.getRandomOutputs()) {
+            Block.popResourceFromFace(level,pos,getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING),output);
+        }
 
         level.playSound(null, pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 1, (float) (0.95 + Math.random() * 0.1));
 

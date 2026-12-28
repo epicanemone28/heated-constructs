@@ -1,5 +1,6 @@
 package asof.heated_constructs.recipes.emi;
 
+import asof.heated_constructs.recipes.mixing_recipe.MixingRecipe;
 import asof.heated_constructs.recipes.rending.RendingRecipe;
 import asof.heated_constructs.recipes.blast_alloy_forge.ForgingRecipe;
 import dev.emi.emi.api.EmiEntrypoint;
@@ -14,10 +15,8 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import java.util.List;
 
 import static asof.heated_constructs.HeatedConstructs.MODID;
-import static asof.heated_constructs.RegisterIndustryBlocks.BLAST_ALLOY_FORGE;
-import static asof.heated_constructs.RegisterIndustryBlocks.SCARMETAL_SAW;
-import static asof.heated_constructs.recipes.RegisterRecipeStuff.FORGING_RECIPE_TYPE;
-import static asof.heated_constructs.recipes.RegisterRecipeStuff.RENDING_RECIPE_TYPE;
+import static asof.heated_constructs.RegisterIndustryBlocks.*;
+import static asof.heated_constructs.recipes.RegisterRecipeStuff.*;
 
 @EmiEntrypoint
 public final class HeatedConstructsEmiPlugin implements EmiPlugin {
@@ -36,6 +35,13 @@ public final class HeatedConstructsEmiPlugin implements EmiPlugin {
             FORGE_WORKSTATION
     );
 
+    private static final EmiStack MIXER_WORKSTATION = EmiStack.of(MIXER.get());
+    public static EmiRecipeCategory MIXING_CATEGORY  = new EmiRecipeCategory(
+            ResourceLocation.fromNamespaceAndPath(MODID,"mixing"),
+            MIXER_WORKSTATION,
+            MIXER_WORKSTATION
+    );
+
     @Override
     public void register(EmiRegistry registry) {
 
@@ -43,6 +49,8 @@ public final class HeatedConstructsEmiPlugin implements EmiPlugin {
         registry.addWorkstation(RENDING_CATEGORY,SAW_WORKSTATION);
         registry.addCategory(FORGING_CATEGORY);
         registry.addWorkstation(FORGING_CATEGORY,FORGE_WORKSTATION);
+        registry.addCategory(MIXING_CATEGORY);
+        registry.addWorkstation(MIXING_CATEGORY,MIXER_WORKSTATION);
 
         List<RecipeHolder<RendingRecipe>> rendingRecipes = registry.getRecipeManager().getAllRecipesFor(RENDING_RECIPE_TYPE.get());
         for(RecipeHolder<RendingRecipe> recipe : rendingRecipes){
@@ -52,6 +60,11 @@ public final class HeatedConstructsEmiPlugin implements EmiPlugin {
         List<RecipeHolder<ForgingRecipe>> forgingRecipes = registry.getRecipeManager().getAllRecipesFor(FORGING_RECIPE_TYPE.get());
         for(RecipeHolder<ForgingRecipe> recipe : forgingRecipes){
             registry.addRecipe(new ForgingEmiRecipe(recipe.value(),recipe.id()));
+        }
+
+        List<RecipeHolder<MixingRecipe>> mixingRecipes = registry.getRecipeManager().getAllRecipesFor(MIXING_RECIPE_TYPE.get());
+        for(RecipeHolder<MixingRecipe> recipe : mixingRecipes){
+            registry.addRecipe(new MixingEmiRecipe(recipe.value(),recipe.id()));
         }
     }
 

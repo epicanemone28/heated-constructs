@@ -17,7 +17,6 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
@@ -51,7 +50,7 @@ public class RenderHelpers {
         pose.translate(-0.5, -0.5, -0.5);
     }
 
-    public static void rotateToCamera(PoseStack pose, Camera camera, Direction.Axis axis, Vec3 center){
+    public static void rotateToCameraFromAxis(PoseStack pose, Camera camera, Direction.Axis axis, Vec3 center){
         Vec3 cam = camera.getPosition();
         double angle = switch (axis) {
             case X -> -Math.atan2(cam.y-center.y,cam.z-center.z);
@@ -60,6 +59,21 @@ public class RenderHelpers {
         };
         pose.translate(0.5,0.5,0.5);
         pose.mulPose(Axis.ZP.rotation((float) angle));
+        pose.translate(-0.5,-0.5,-0.5);
+    }
+
+    public static void rotateToCameraFromDir(PoseStack pose, Camera camera, Direction facing, Vec3 center){
+        Vec3 cam = camera.getPosition();
+        double angle = switch (facing) {
+            case DOWN,UP -> 0.0;
+
+            case NORTH -> Math.PI-Math.atan2(cam.y-center.y,cam.z-center.z);
+            case SOUTH -> Math.atan2(cam.y-center.y,cam.z-center.z);
+            case WEST -> Math.PI-Math.atan2(cam.y-center.y,cam.x-center.x);
+            case EAST -> Math.atan2(cam.y-center.y,cam.x-center.x);
+        };
+        pose.translate(0.5,0.5,0.5);
+        pose.mulPose(Axis.XP.rotation((float) angle));
         pose.translate(-0.5,-0.5,-0.5);
     }
 

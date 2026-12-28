@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "pp",
+    "pg",
+    "ph"
+  ],
+  "key": {
+    "h": {
+      "item": "minecraft:hopper"
+    },
+    "p": {
+      "item": "heated_constructs:pipeworks"
+    },
+    "g": {
+      "item": "heated_constructs:hyperductile_glass"
+    }
+  },
+  "result": {
+    "id": "heated_constructs:mixer"
+  }
+}

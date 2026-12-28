@@ -11,27 +11,14 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.BlockAndTintGetter;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.model.CompositeModel;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.client.model.generators.loaders.CompositeModelBuilder;
-import net.neoforged.neoforge.client.textures.FluidSpriteCache;
 import org.joml.Matrix4f;
-import org.joml.Quaternionf;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.ArrayList;
 import java.util.Random;
-
-import static asof.heated_constructs.HeatedConstructs.MODID;
 
 @ParametersAreNonnullByDefault
 public class VisibleFluidTubeBER implements BlockEntityRenderer<VisibleFluidTubeBlockEntity> {
@@ -92,7 +79,7 @@ public class VisibleFluidTubeBER implements BlockEntityRenderer<VisibleFluidTube
 
         VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.TRANSLUCENT);
 
-        RenderHelpers.rotateToCamera(pose,blockEntityRenderDispatcher.camera,axis,be.getBlockPos().getCenter());
+        RenderHelpers.rotateToCameraFromAxis(pose,blockEntityRenderDispatcher.camera,axis,be.getBlockPos().getCenter());
         RenderHelpers.drawFluidTube(vertexConsumer,pose,packedOverlay,packedLight,be,be.fluid,be.flowDir,0.25f);
 
         pose.popPose();

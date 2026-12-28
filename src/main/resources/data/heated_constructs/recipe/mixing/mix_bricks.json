@@ -1,0 +1,18 @@
+{
+  "type": "heated_constructs:mixing",
+  "minimum_flow": 10,
+  "maximum_flow": 100,
+  "input_fluid": "minecraft:water",
+
+  "duration": 400,
+
+  "ingredients": [
+    {"item":"minecraft:clay_ball","count":2},
+    {"item":"minecraft:dirt"},
+    {"item":"minecraft:bone_meal"}
+  ],
+  "results": [
+    {"item":{"id":"minecraft:brick","count":7},"chance":1},
+    {"item":{"id":"minecraft:brick","count":2},"chance":0.5}
+  ]
+}

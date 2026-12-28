@@ -64,6 +64,8 @@ public class RegisterIndustryBlocks {
 
     public static DeferredBlock<Block> PIPEWORKS_BLOCK = BLOCKS.registerBlock("pipeworks", OmniPipeBlock::new,scarProps);
     public static DeferredBlock<VisibleFluidTubeBlock> PIPEWORKS_TUBE_BLOCK = BLOCKS.registerBlock("pipeworks_tube", VisibleFluidTubeBlock::new, scarProps);
+    public static DeferredBlock<Block> PIPEWORK_BRICK_BLOCK = BLOCKS.registerBlock("pipework_bricks", Block::new, scarProps);
+    public static DeferredBlock<Block> PIPEWORK_CRATE_BLOCK = BLOCKS.registerBlock("pipework_crate", Block::new, scarProps);
 
     public static DeferredBlock<CheatHeaterBlock> CHEAT_HEATER =
             BLOCKS.registerBlock("nuclear_cheat_heater", CheatHeaterBlock::new, scarProps);

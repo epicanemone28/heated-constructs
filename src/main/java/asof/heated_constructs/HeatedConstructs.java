@@ -68,6 +68,7 @@ public class HeatedConstructs {
         RegisterBlockEntities.register(eventBus);
         RegisterRecipeStuff.register(eventBus);
         RegisterMaterials.register(eventBus);
+        RegisterLiquids.register(eventBus);
         RegisterMenus.register(eventBus);
 
         NeoForge.EVENT_BUS.register(this);
