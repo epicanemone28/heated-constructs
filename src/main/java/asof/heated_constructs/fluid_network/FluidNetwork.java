@@ -7,7 +7,6 @@ import asof.heated_constructs.fluid_network.graph.*;
 import asof.heated_constructs.helpers.LevelBlockFace;
 import asof.heated_constructs.helpers.Utils;
 import com.mojang.logging.LogUtils;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
@@ -66,6 +65,7 @@ public class FluidNetwork {
     private static class PendingFace {
         public LevelBlockFace face;
         public PipeNode node;
+        public boolean visited = false;
 
         public PendingFace(LevelBlockFace face, PipeNode node) {
             this.face = face;
@@ -79,10 +79,10 @@ public class FluidNetwork {
         }
     }
 
-    public HashSet<BlockPos> checkedPositions = new HashSet<>();
+    public HashMap<BlockPos,PipeNodeBlob> blobNodePosMap = new HashMap<>();
     // a temporary list of block faces that are yet to be checked for a pipe/component
-    private List<PendingFace> pendingFaces = new ArrayList<>();
-    private HashSet<LevelBlockFace> seenFaces = new HashSet<>();
+    private final List<PendingFace> pendingFaces = new ArrayList<>();
+    private final HashSet<LevelBlockFace> seenFaces = new HashSet<>();
 
     // suboptimal, but breaks cycles..
     private void markAsPending(LevelBlockFace face, PipeNode sourceNode){
@@ -93,6 +93,10 @@ public class FluidNetwork {
     }
 
     public PipeNodeBlob blobNode(Level level, BlockPos startPos, @Nullable LevelBlockFace enteredFace){
+
+        // handles loops without introducing extra redundant blob nodes that break things
+        if(blobNodePosMap.containsKey(startPos)) return blobNodePosMap.get(startPos);
+
         List<BlockPos> toCheck = new ArrayList<>();
         toCheck.add(startPos);
 
@@ -107,11 +111,11 @@ public class FluidNetwork {
         while(!toCheck.isEmpty()){
             checkedPositionCount++;
             BlockPos pos = toCheck.removeFirst();
-            checkedPositions.add(pos);
+            blobNodePosMap.put(pos,node);
 
             for (Direction dir : Direction.values()) {
                 BlockPos relPos = pos.relative(dir);
-                if(checkedPositions.contains(relPos)) continue;
+                if(blobNodePosMap.containsKey(relPos)) continue;
 
                 if(level.getBlockState(relPos).getBlock() instanceof OmniPipeBlock){
                     if(Config.excessiveDebugLogging) logger.info("added {}",relPos);
@@ -132,7 +136,7 @@ public class FluidNetwork {
     public void clearData(){
         this.nodes.clear();
         this.spans.clear();
-        this.checkedPositions.clear();
+        this.blobNodePosMap.clear();
         this.pendingFaces.clear();
         this.seenFaces.clear();
 
@@ -194,9 +198,15 @@ public class FluidNetwork {
             if(i>100000){
                 logger.info("network computation was aborted.. #prochoice");
                 break;
-            };
+            }
 
             PendingFace face = this.pendingFaces.get(i);
+            if(face.visited){
+                i++;
+                continue;
+            }
+            face.visited = true;
+
             PipeSpan span = parseSpanFromBlock(face.face,face.node);
             if(span.pipeCount == 0 && span.getOther(face.node) instanceof PipeNodeDeadEnd){
                 face.node.leaveSpan(span);
@@ -229,10 +239,17 @@ public class FluidNetwork {
 
     public void calculateFlowInfo(){
 
+        boolean hasInputs = false;
+        boolean hasOutputs = false;
+        for (PipeNode node : nodes) {
+            if(node instanceof PipeNodeInput) hasInputs = true;
+            if(node instanceof PipeNodeOutput) hasOutputs = true;
+        }
+
         for (PipeNode node : nodes) {
             node.clearLabel();
-            if(node instanceof PipeNodeInput) node.setLabel(PipeNodeLabel.INPUT);
-            if(node instanceof PipeNodeOutput) node.setLabel(PipeNodeLabel.OUTPUT);
+            if(node instanceof PipeNodeInput && hasOutputs) node.setLabel(PipeNodeLabel.INPUT);
+            if(node instanceof PipeNodeOutput && hasInputs) node.setLabel(PipeNodeLabel.OUTPUT);
             if(node instanceof PipeNodeDeadEnd) node.setLabel(PipeNodeLabel.DEAD_END);
             // blob with only 1 connection are by definition dead ends..
             if(node instanceof PipeNodeBlob blob && blob.connections.size() == 1) node.setLabel(PipeNodeLabel.DEAD_END);
@@ -388,7 +405,8 @@ public class FluidNetwork {
         }
     }
 
-    private record PendingChange(Level level, BlockPos pos){};
+    private record PendingChange(Level level, BlockPos pos){}
+
     private static final List<PendingChange> PENDING_UPDATES = new ArrayList<>();
 
 
