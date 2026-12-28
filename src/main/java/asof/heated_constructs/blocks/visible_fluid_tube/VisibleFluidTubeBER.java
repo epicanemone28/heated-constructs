@@ -20,7 +20,9 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.model.CompositeModel;
 import net.neoforged.neoforge.client.model.data.ModelData;
+import net.neoforged.neoforge.client.model.generators.loaders.CompositeModelBuilder;
 import net.neoforged.neoforge.client.textures.FluidSpriteCache;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
@@ -34,10 +36,8 @@ import static asof.heated_constructs.HeatedConstructs.MODID;
 @ParametersAreNonnullByDefault
 public class VisibleFluidTubeBER implements BlockEntityRenderer<VisibleFluidTubeBlockEntity> {
 
-
-    static ModelResourceLocation innerModelLocation = ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(MODID,"block/pieces/pipeworks_inner"));
     public static void collectModels(ArrayList<ModelResourceLocation> list){
-        list.add(innerModelLocation);
+
     }
 
     private final ItemRenderer itemRenderer;
@@ -81,7 +81,6 @@ public class VisibleFluidTubeBER implements BlockEntityRenderer<VisibleFluidTube
     @Override
     public void render(VisibleFluidTubeBlockEntity be, float v, PoseStack pose, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         Minecraft mc = Minecraft.getInstance();
-        BakedModel inner = mc.getModelManager().getModel(innerModelLocation);
         Direction.Axis axis = be.getBlockState().getValue(BlockStateProperties.AXIS);
 
         pose.pushPose();
@@ -89,16 +88,9 @@ public class VisibleFluidTubeBER implements BlockEntityRenderer<VisibleFluidTube
         Random random = new Random();
         random.setSeed(be.getBlockPos().asLong());
 
-
         RenderHelpers.rotateToAxis(pose,axis);
 
         VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.TRANSLUCENT);
-
-        mc.getBlockRenderer().getModelRenderer().renderModel(
-                pose.last(),vertexConsumer,be.getBlockState(),inner,
-                1f,1f,1f,
-                packedLight,packedOverlay, ModelData.EMPTY, RenderType.CUTOUT
-        );
 
         RenderHelpers.rotateToCamera(pose,blockEntityRenderDispatcher.camera,axis,be.getBlockPos().getCenter());
         RenderHelpers.drawFluidTube(vertexConsumer,pose,packedOverlay,packedLight,be,be.fluid,be.flowDir,0.25f);

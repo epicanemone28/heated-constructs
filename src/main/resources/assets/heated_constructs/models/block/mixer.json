@@ -1,4 +1,5 @@
 {
+  "parent":"heated_constructs:block/mixer_base",
   "loader": "neoforge:composite",
   "children": {
     "base": {"parent":"heated_constructs:block/mixer_base"},

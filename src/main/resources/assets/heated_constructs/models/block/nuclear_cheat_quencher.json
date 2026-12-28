@@ -3,6 +3,6 @@
   "textures":{
     "top": "heated_constructs:block/nuclear_cheat_quencher",
     "side": "heated_constructs:block/nuclear_cheat_quencher_side",
-    "bottom": "heated_constructs:block/basalt"
+    "bottom": "minecraft:block/basalt"
   }
 }
