@@ -10,6 +10,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -24,7 +25,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.model.CompositeModel;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import net.neoforged.neoforge.client.textures.FluidSpriteCache;
 import org.joml.Matrix4f;
@@ -57,26 +60,17 @@ public class MixerBER implements BlockEntityRenderer<MixerBlockEntity> {
     public void render(MixerBlockEntity entity, float v, PoseStack pose, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         Minecraft mc = Minecraft.getInstance();
 
-        HeatLevel heatLevel = entity.getBlockState().getValue(heatLevelProperty);
         BakedModel saw = mc.getModelManager().getModel(sawModelLocation);
 
         int packedLightAbove = LevelRenderer.getLightColor(entity.getLevel(),entity.getBlockPos().above());
 
+        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.CUTOUT);
+
         pose.pushPose();
 
-        pose.translate(0.5, 0.5, 0.5);
-        pose.mulPose(Axis.YP.rotationDegrees(switch (entity.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING)){
-            case NORTH ->0;
-            case WEST -> 90;
-            case SOUTH -> 180;
-            case EAST -> 270;
-            default -> 45;
-        }));
-        pose.translate(-0.5, -0.5, -0.5);
+        RenderHelpers.rotateToDir(pose,entity.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING));
 
         float f = 1.0f;
-
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.CUTOUT);
 
         pose.translate(0.5, 0.5, 0.5);
         pose.translate(0.0, 5f/16f, 0.0);
@@ -110,30 +104,13 @@ public class MixerBER implements BlockEntityRenderer<MixerBlockEntity> {
 
         pose.popPose();
 
-        if(entity.currentFluid != Fluids.EMPTY){
-            TextureAtlasSprite[] sprites = FluidSpriteCache.getFluidSprites(entity.getLevel(),entity.getBlockPos(),entity.currentFluid.defaultFluidState());
+        VertexConsumer fluidVerts = bufferSource.getBuffer(Sheets.translucentCullBlockSheet());
 
-            TextureAtlasSprite tex = sprites[0];
 
-            float minX = 1f/16f;
-            float maxX = 15f/16f;
-            float minZ = 1f/16f;
-            float maxZ = 15f/16f;
+        RenderHelpers.drawFluidCube(fluidVerts,pose,packedOverlay,packedLightAbove,
+                entity,entity.currentFluid,entity.filledAmount/20f,new AABB(2,5,2,14,14,14)
+        );
 
-            float minU = tex.getU(minX);
-            float maxU = tex.getU(maxX);
-            float minV = tex.getV(minZ);
-            float maxV = tex.getV(maxZ);
-
-            float surfaceY = 0.3f + 0.5f/20 * entity.filledAmount;
-
-            Matrix4f matrix = pose.last().pose();
-            vertexConsumer.addVertex(matrix, maxX, surfaceY, minZ).setUv(minU, minV).setOverlay(packedOverlay).setLight(packedLightAbove).setNormal(0,1,0).setColor(-1);
-            vertexConsumer.addVertex(matrix, minX, surfaceY, minZ).setUv(maxU, minV).setOverlay(packedOverlay).setLight(packedLightAbove).setNormal(0,1,0).setColor(-1);
-            vertexConsumer.addVertex(matrix, minX, surfaceY, maxZ).setUv(maxU, maxV).setOverlay(packedOverlay).setLight(packedLightAbove).setNormal(0,1,0).setColor(-1);
-            vertexConsumer.addVertex(matrix, maxX, surfaceY, maxZ).setUv(minU, maxV).setOverlay(packedOverlay).setLight(packedLightAbove).setNormal(0,1,0).setColor(-1);
-
-        }
 
 
     }
