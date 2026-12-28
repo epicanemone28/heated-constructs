@@ -1,11 +1,13 @@
 package asof.heated_constructs.fluid_network;
 
+import asof.heated_constructs.Config;
 import asof.heated_constructs.blocks.OmniPipeBlock;
 import asof.heated_constructs.blocks.visible_fluid_tube.VisibleFluidTubeBlock;
 import asof.heated_constructs.fluid_network.graph.*;
 import asof.heated_constructs.helpers.LevelBlockFace;
 import asof.heated_constructs.helpers.Utils;
 import com.mojang.logging.LogUtils;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
@@ -94,10 +96,16 @@ public class FluidNetwork {
         List<BlockPos> toCheck = new ArrayList<>();
         toCheck.add(startPos);
 
+
+        Logger logger = LogUtils.getLogger();
+        if(Config.excessiveDebugLogging) logger.info("processing blob from {}",startPos);
+        int checkedPositionCount = 0;
+
         PipeNodeBlob node = new PipeNodeBlob();
         this.nodes.add(node);
 
         while(!toCheck.isEmpty()){
+            checkedPositionCount++;
             BlockPos pos = toCheck.removeFirst();
             checkedPositions.add(pos);
 
@@ -106,6 +114,7 @@ public class FluidNetwork {
                 if(checkedPositions.contains(relPos)) continue;
 
                 if(level.getBlockState(relPos).getBlock() instanceof OmniPipeBlock){
+                    if(Config.excessiveDebugLogging) logger.info("added {}",relPos);
                     toCheck.add(relPos);
                 }else{
                     LevelBlockFace face = new LevelBlockFace(level,pos,dir);
@@ -113,6 +122,9 @@ public class FluidNetwork {
                 }
             }
         }
+
+
+        if(Config.excessiveDebugLogging) logger.info("checked {} blocks",checkedPositionCount);
 
         return node;
     }
@@ -165,7 +177,7 @@ public class FluidNetwork {
         while(i2<999 && face.getOpposite(i2).getBlockState().getBlock() instanceof VisibleFluidTubeBlock) i2++;
 
         PipeNode node = parseConnection(face,i2);
-        logger.info("initializing pipe with negative node position @{} facing {} and length {}",face.getPos(),face.getFace(),i2);
+        if(Config.excessiveDebugLogging) logger.info("initializing pipe with negative node position @{} facing {} and length {}",face.getPos(),face.getFace(),i2);
         markAsPending(face,node);
         processNetwork();
     }
@@ -173,8 +185,8 @@ public class FluidNetwork {
     // enumerates the current list of pending faces, looking at spans of blocks and updating nodes accordingly.
     public void processNetwork(){
         Logger logger = LogUtils.getLogger();
-        logger.info("");
-        logger.info("started processing network");
+        if(Config.excessiveDebugLogging) logger.info("");
+        if(Config.excessiveDebugLogging) logger.info("started processing network");
         int i = 0;
         while(i<pendingFaces.size()){
 
@@ -193,13 +205,13 @@ public class FluidNetwork {
             }
 
 
-            LogUtils.getLogger().info("pipe span at position {} in direction +{}, {}b",span.start,span.axis.getName(),span.pipeCount);
+            if(Config.excessiveDebugLogging) logger.info("pipe span at position {} in direction +{}, {}b",span.start,span.axis.getName(),span.pipeCount);
             for(PipeNode node : new PipeNode[]{span.negative,span.positive}){
                 String classname = Arrays.stream(node.getClass().getName().split("\\.")).toList().getLast();
                 if(node instanceof PipeNodeEndpoint endpoint){
-                    LogUtils.getLogger().info("- node @{} {}#{}",endpoint.actorPosition, classname,node.hashCode());
+                    if(Config.excessiveDebugLogging) logger.info("- node @{} {}#{}",endpoint.actorPosition, classname,node.hashCode());
                 }else{
-                    LogUtils.getLogger().info("- node {}#{}",classname,node.hashCode());
+                    if(Config.excessiveDebugLogging) logger.info("- node {}#{}",classname,node.hashCode());
                 }
             }
 
@@ -222,6 +234,8 @@ public class FluidNetwork {
             if(node instanceof PipeNodeInput) node.setLabel(PipeNodeLabel.INPUT);
             if(node instanceof PipeNodeOutput) node.setLabel(PipeNodeLabel.OUTPUT);
             if(node instanceof PipeNodeDeadEnd) node.setLabel(PipeNodeLabel.DEAD_END);
+            // blob with only 1 connection are by definition dead ends..
+            if(node instanceof PipeNodeBlob blob && blob.connections.size() == 1) node.setLabel(PipeNodeLabel.DEAD_END);
         }
 
 
@@ -290,7 +304,7 @@ public class FluidNetwork {
     public PipeNode parseConnection(LevelBlockFace face, int pipeLength){
 
         if((face.getBlockState().getBlock() instanceof OmniPipeBlock)){
-            return blobNode(face.getLevel(),face.getRelative().getPos(), face.getOpposite());
+            return blobNode(face.getLevel(),face.getPos(), face);
         }
 
         if((face.getBlockState().getBlock() instanceof FluidNetworkTarget target)){
