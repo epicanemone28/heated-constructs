@@ -8,7 +8,6 @@ import asof.heated_constructs.helpers.LevelBlockFace;
 import asof.heated_constructs.helpers.Utils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
@@ -35,7 +34,7 @@ import org.jetbrains.annotations.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import static asof.heated_constructs.RegisterBlockEntities.MIXER_BLOCK_ENTITY;
-import static asof.heated_constructs.RegisterIndustryBlocks.heatLevelProperty;
+import static asof.heated_constructs.RegisterIndustryBlocks.HEAT_LEVEL;
 
 @ParametersAreNonnullByDefault
 public class MixerBlock extends Block implements HeatConductingBlock, EntityBlock, FluidNetworkTarget {
@@ -49,7 +48,7 @@ public class MixerBlock extends Block implements HeatConductingBlock, EntityBloc
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(heatLevelProperty);
+        builder.add(HEAT_LEVEL);
         builder.add(FACING);
     }
 

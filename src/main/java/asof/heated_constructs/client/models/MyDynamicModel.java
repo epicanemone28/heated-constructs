@@ -20,7 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import static asof.heated_constructs.RegisterIndustryBlocks.heatLevelProperty;
+import static asof.heated_constructs.RegisterIndustryBlocks.HEAT_LEVEL;
 
 public class MyDynamicModel implements IDynamicBakedModel {
     private final BakedModel base;
@@ -40,7 +40,7 @@ public class MyDynamicModel implements IDynamicBakedModel {
     public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource rand, ModelData extraData, @Nullable RenderType renderType) {
         List<BakedQuad> quads = new ArrayList<>();
         BakedModel model = state != null
-                ? models.get(state.getValue(heatLevelProperty))
+                ? models.get(state.getValue(HEAT_LEVEL))
                 : base;
 
         // Add the base model's quads. Can also do something different with the quads here, depending on what you need.

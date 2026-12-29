@@ -1,12 +1,10 @@
 package asof.heated_constructs.blocks.machines.scarmetal_saw;
 
-import asof.heated_constructs.blocks.machines.mixer.MixerBlockEntity;
 import asof.heated_constructs.heat_network.HeatConductingBlock;
 import asof.heated_constructs.helpers.ItemInteractionWrapper;
 import asof.heated_constructs.helpers.Utils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
@@ -32,9 +30,8 @@ import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import static asof.heated_constructs.RegisterBlockEntities.MIXER_BLOCK_ENTITY;
 import static asof.heated_constructs.RegisterBlockEntities.SCARMETAL_SAW_BLOCK_ENTITY;
-import static asof.heated_constructs.RegisterIndustryBlocks.heatLevelProperty;
+import static asof.heated_constructs.RegisterIndustryBlocks.HEAT_LEVEL;
 
 @ParametersAreNonnullByDefault
 public class ScarmetalSawBlock extends Block implements HeatConductingBlock, EntityBlock {
@@ -48,7 +45,7 @@ public class ScarmetalSawBlock extends Block implements HeatConductingBlock, Ent
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(heatLevelProperty);
+        builder.add(HEAT_LEVEL);
         builder.add(FACING);
     }
 

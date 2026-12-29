@@ -27,7 +27,7 @@ import java.util.ArrayList;
 import java.util.Random;
 
 import static asof.heated_constructs.HeatedConstructs.MODID;
-import static asof.heated_constructs.RegisterIndustryBlocks.heatLevelProperty;
+import static asof.heated_constructs.RegisterIndustryBlocks.HEAT_LEVEL;
 
 @ParametersAreNonnullByDefault
 public class ShuntDepotBER implements BlockEntityRenderer<ShuntDepotBlockEntity> {
@@ -50,7 +50,7 @@ public class ShuntDepotBER implements BlockEntityRenderer<ShuntDepotBlockEntity>
     public void render(ShuntDepotBlockEntity entity, float v, PoseStack pose, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         Minecraft mc = Minecraft.getInstance();
 
-        HeatLevel heatLevel = entity.getBlockState().getValue(heatLevelProperty);
+        HeatLevel heatLevel = entity.getBlockState().getValue(HEAT_LEVEL);
         BakedModel plate = mc.getModelManager().getModel(plateModelLocation);
 
         double speedMult = switch(heatLevel){

@@ -1,7 +1,6 @@
 package asof.heated_constructs.blocks.machines.blast_alloy_forge;
 
 import asof.heated_constructs.blocks.AbstractHeatMachineBlockEntity;
-import asof.heated_constructs.blocks.components.RecipeProcessor;
 import asof.heated_constructs.heat_network.HeatNetworkMember;
 import asof.heated_constructs.heat_network.ServerHeatNetwork;
 import asof.heated_constructs.helpers.ItemInteractionWrapper;
@@ -24,26 +23,21 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.neoforged.neoforge.items.IItemHandler;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static asof.heated_constructs.RegisterBlockEntities.BLAST_ALLOY_FORGE_BLOCK_ENTITY;
-import static asof.heated_constructs.recipes.RegisterRecipeStuff.FORGING_RECIPE_TYPE;
+import static asof.heated_constructs.RegisterIndustryBlocks.HEAT_LEVEL;
 
 public class BlastAlloyForgeBlockEntity extends AbstractHeatMachineBlockEntity implements HeatNetworkMember, IItemHandler {
 
-    public RecipeProcessor<ForgingRecipe, RatioedRecipeInput> recipeProcessor = new RecipeProcessor<>(
-            FORGING_RECIPE_TYPE.get(),
-            this::recipeChanged,
-            this::recipeFinished,
-            r->100,
-            this::getInput
-    );
+    public List<ForgeRecipeMatch> currentRecipes = new ArrayList<>();
 
     public RatioedRecipeInput getInput(){
         return new RatioedRecipeInput(this.items);
@@ -81,28 +75,38 @@ public class BlastAlloyForgeBlockEntity extends AbstractHeatMachineBlockEntity i
         }
     }
 
+    public static BooleanProperty OPEN = BlockStateProperties.OPEN;
+    public boolean doorClosed(){
+        return !getBlockState().getValue(OPEN);
+    }
+
     public ItemInteractionResult click(ItemInteractionWrapper event) {
         BlockPos pos = event.pos();
-        ItemStack item = event.item();
         BlockState state = getBlockState();
         Player player = event.player();
 
-        boolean open = state.getValue(BlockStateProperties.OPEN);
+        boolean open = state.getValue(OPEN);
 
         Direction face = event.hitResult().getDirection();
         if (event.player().isShiftKeyDown() && event.hand() != InteractionHand.OFF_HAND) {
-            state = state.setValue(BlockStateProperties.OPEN, !open);
-            this.processInputs();
+
+            if(open){
+                currentRecipes = ForgeRecipeMatch.getAllRecipes(level.getRecipeManager(),level,items);
+            }else{
+                currentRecipes.clear();
+            }
+
             level.playSound(
                     null, pos,
                     open ? SoundEvents.IRON_DOOR_CLOSE : SoundEvents.IRON_DOOR_OPEN,
                     SoundSource.BLOCKS, 1, 1
             );
-            level.setBlock(pos, state, Block.UPDATE_ALL);
+
+            level.setBlock(pos, state.setValue(OPEN, !open), Block.UPDATE_ALL);
             return ItemInteractionResult.CONSUME;
         } else {
             if (face == state.getValue(BlockStateProperties.HORIZONTAL_FACING)) {
-                if (item.isEmpty() && open) {
+                if (open) {
                     event.player().openMenu(state.getMenuProvider(level, pos));
                 } else {
                     player.displayClientMessage(Component.translatable("heated_constructs.message.blast_alloy_forge.menu_inaccessible_hatch"),true);
@@ -115,6 +119,27 @@ public class BlastAlloyForgeBlockEntity extends AbstractHeatMachineBlockEntity i
     }
 
     public void tick(){
+        if(doorClosed() && getBlockState().getValue(HEAT_LEVEL).getHeatValue() > 0 && !this.currentRecipes.isEmpty()){
+            this.cookingTime++;
+            if(this.cookingTime>=100){
+                this.processInputs();
+                this.currentRecipes.clear();
+
+                level.playSound(
+                        null, getBlockPos(),
+                        SoundEvents.NOTE_BLOCK_CHIME.value(),
+                        SoundSource.BLOCKS, 1, 1
+                );
+            }else{
+                if(cookingTime%10==0) level.playSound(
+                        null, getBlockPos(),
+                        SoundEvents.NOTE_BLOCK_SNARE.value(),
+                        SoundSource.BLOCKS, 0.6f, 0.1f+(float) this.cookingTime/100
+                );
+            }
+        }else{
+            this.cookingTime = 0;
+        }
     }
 
     @Override

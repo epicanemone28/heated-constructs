@@ -9,16 +9,25 @@ import java.util.HashMap;
 import java.util.Objects;
 
 public enum HeatLevel implements StringRepresentable {
-    UNHEATED("unheated"),
-    HEATED("heated"),
-    SMOLDERING("smoldering"),
-    GLOWING("glowing"),
-    CHILLED("chilled"),
-    FROZEN("frozen");
+    UNHEATED("unheated",0),
+    HEATED("heated",1),
+    SMOLDERING("smoldering",10),
+    GLOWING("glowing",100),
+    CHILLED("chilled",-1),
+    FROZEN("frozen",-100);
 
     private final String name;
-    private HeatLevel(String name){
+    private final int heatValue;
+
+    private HeatLevel(String name, int heatValue){
         this.name = name;
+        this.heatValue = heatValue;
+    }
+
+    // returns a representation of the heat level as an integer
+    // not strictly related to anything, just for comparisons
+    public int getHeatValue() {
+        return heatValue;
     }
 
     @Override

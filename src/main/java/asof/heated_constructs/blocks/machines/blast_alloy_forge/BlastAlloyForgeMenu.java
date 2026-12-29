@@ -34,7 +34,7 @@ public class BlastAlloyForgeMenu extends AbstractContainerMenu {
 
         for (int i = 0; i < 9; i++) {
             int x = (i%3) * 18 + 8;
-            int y = i/3 * 18 + 14;
+            int y = i/3 * 18 + 17;
             forgeSlots[i] = new SlotItemHandler(dataInventory,i,x,y);
             forgeSlotIndexes.add(this.slots.size());
             this.addSlot(forgeSlots[i]);
@@ -42,13 +42,13 @@ public class BlastAlloyForgeMenu extends AbstractContainerMenu {
 
         for(int col = 0; col < 9; col++) {
             invSlotIndexes.add(this.slots.size());
-            this.addSlot(new Slot(playerInventory, col, col * 18 + 8, 104 + 3 * 18 + 4));
+            this.addSlot(new Slot(playerInventory, col, col * 18 + 8, 84 + 3 * 18 + 4));
         }
 
         for(int row = 0; row<3; row++){
             for(int col = 0; col < 9; col++){
                 invSlotIndexes.add(this.slots.size());
-                this.addSlot(new Slot(playerInventory,9+row*9+col,col*18+8,104+row*18));
+                this.addSlot(new Slot(playerInventory,9+row*9+col,col*18+8,84+row*18));
             }
         }
 

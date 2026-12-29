@@ -16,13 +16,13 @@ import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import static asof.heated_constructs.RegisterIndustryBlocks.heatLevelProperty;
+import static asof.heated_constructs.RegisterIndustryBlocks.HEAT_LEVEL;
 
 @ParametersAreNonnullByDefault
 public class SimpleConductiveTubeBlock extends RotatedPillarBlock implements HeatConductingBlock {
     public SimpleConductiveTubeBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(heatLevelProperty, HeatLevel.UNHEATED).setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+        registerDefaultState(stateDefinition.any().setValue(HEAT_LEVEL, HeatLevel.UNHEATED).setValue(BlockStateProperties.AXIS, Direction.Axis.X));
     }
 
     @Override
@@ -37,7 +37,7 @@ public class SimpleConductiveTubeBlock extends RotatedPillarBlock implements Hea
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(heatLevelProperty);
+        builder.add(HEAT_LEVEL);
     }
 
     @Override

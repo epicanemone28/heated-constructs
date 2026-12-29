@@ -29,7 +29,7 @@ import java.util.ArrayList;
 import java.util.Random;
 
 import static asof.heated_constructs.HeatedConstructs.MODID;
-import static asof.heated_constructs.RegisterIndustryBlocks.heatLevelProperty;
+import static asof.heated_constructs.RegisterIndustryBlocks.HEAT_LEVEL;
 
 @ParametersAreNonnullByDefault
 public class ScarmetalSawBER implements BlockEntityRenderer<ScarmetalSawBlockEntity> {
@@ -52,7 +52,7 @@ public class ScarmetalSawBER implements BlockEntityRenderer<ScarmetalSawBlockEnt
     public void render(ScarmetalSawBlockEntity entity, float v, PoseStack pose, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         Minecraft mc = Minecraft.getInstance();
 
-        HeatLevel heatLevel = entity.getBlockState().getValue(heatLevelProperty);
+        HeatLevel heatLevel = entity.getBlockState().getValue(HEAT_LEVEL);
         BakedModel saw = mc.getModelManager().getModel(sawModelLocation);
 
         Level level = entity.getLevel();

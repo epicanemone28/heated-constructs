@@ -1,6 +1,5 @@
 package asof.heated_constructs.blocks.machines.blast_alloy_forge;
 
-import asof.heated_constructs.blocks.machines.scarmetal_saw.ScarmetalSawBlockEntity;
 import asof.heated_constructs.heat_network.HeatConductingBlock;
 import asof.heated_constructs.helpers.ItemInteractionWrapper;
 import asof.heated_constructs.helpers.Utils;
@@ -29,8 +28,7 @@ import org.jetbrains.annotations.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import static asof.heated_constructs.RegisterBlockEntities.BLAST_ALLOY_FORGE_BLOCK_ENTITY;
-import static asof.heated_constructs.RegisterBlockEntities.SCARMETAL_SAW_BLOCK_ENTITY;
-import static asof.heated_constructs.RegisterIndustryBlocks.heatLevelProperty;
+import static asof.heated_constructs.RegisterIndustryBlocks.HEAT_LEVEL;
 
 @ParametersAreNonnullByDefault
 public class BlastAlloyForgeBlock extends Block implements HeatConductingBlock, EntityBlock {
@@ -42,7 +40,7 @@ public class BlastAlloyForgeBlock extends Block implements HeatConductingBlock, 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(heatLevelProperty);
+        builder.add(HEAT_LEVEL);
         builder.add(BlockStateProperties.HORIZONTAL_FACING);
         builder.add(BlockStateProperties.OPEN);
     }

@@ -25,7 +25,7 @@ import static asof.heated_constructs.HeatedConstructs.MODID;
 
 public class RegisterIndustryBlocks {
 
-    public static EnumProperty<HeatLevel> heatLevelProperty = EnumProperty.create("heat",HeatLevel.class);
+    public static EnumProperty<HeatLevel> HEAT_LEVEL = EnumProperty.create("heat",HeatLevel.class);
 
     public static DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MODID);
     public static DeferredRegister.Items BLOCK_ITEMS = DeferredRegister.createItems(MODID);

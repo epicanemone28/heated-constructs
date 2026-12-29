@@ -25,7 +25,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -35,7 +34,7 @@ import org.jetbrains.annotations.NotNull;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import static asof.heated_constructs.RegisterBlockEntities.SCARMETAL_SAW_BLOCK_ENTITY;
-import static asof.heated_constructs.RegisterIndustryBlocks.heatLevelProperty;
+import static asof.heated_constructs.RegisterIndustryBlocks.HEAT_LEVEL;
 import static asof.heated_constructs.recipes.RegisterRecipeStuff.RENDING_RECIPE_TYPE;
 
 @ParametersAreNonnullByDefault
@@ -81,7 +80,7 @@ public class ScarmetalSawBlockEntity extends AbstractHeatMachineBlockEntity {
     @Override
     public void onNetworkChanged() {
         super.onNetworkChanged();
-        recipeProcessor.speed = getSpeedModifier(getBlockState().getValue(heatLevelProperty));
+        recipeProcessor.speed = getSpeedModifier(getBlockState().getValue(HEAT_LEVEL));
         setChanged();
     }
 
@@ -157,7 +156,7 @@ public class ScarmetalSawBlockEntity extends AbstractHeatMachineBlockEntity {
             ItemParticleOption particleOption = new ItemParticleOption(ParticleTypes.ITEM,inputItem);
 
 
-            int speed = getSpeedModifier(getBlockState().getValue(heatLevelProperty));
+            int speed = getSpeedModifier(getBlockState().getValue(HEAT_LEVEL));
             int particles = speed * 5;
 
             for(int l = 0; l < particles; l++){

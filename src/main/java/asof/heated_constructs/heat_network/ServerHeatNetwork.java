@@ -19,7 +19,7 @@ import java.util.HashSet;
 import java.util.UUID;
 
 import static asof.heated_constructs.HeatedConstructs.MODID;
-import static asof.heated_constructs.RegisterIndustryBlocks.heatLevelProperty;
+import static asof.heated_constructs.RegisterIndustryBlocks.HEAT_LEVEL;
 
 @EventBusSubscriber(modid = MODID)
 public class ServerHeatNetwork implements HeatNetwork {
@@ -74,9 +74,9 @@ public class ServerHeatNetwork implements HeatNetwork {
 
             for(BlockPos pos : positions){
                 BlockState state = level.getBlockState(pos);
-                if(!state.hasProperty(heatLevelProperty)) continue;
+                if(!state.hasProperty(HEAT_LEVEL)) continue;
 
-                state = state.setValue(heatLevelProperty,newHeatLevel);
+                state = state.setValue(HEAT_LEVEL,newHeatLevel);
                 level.setBlock(pos, state, Block.UPDATE_ALL);
             }
         }

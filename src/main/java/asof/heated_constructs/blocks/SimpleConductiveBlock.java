@@ -7,7 +7,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import static asof.heated_constructs.RegisterIndustryBlocks.heatLevelProperty;
+import static asof.heated_constructs.RegisterIndustryBlocks.HEAT_LEVEL;
 
 @ParametersAreNonnullByDefault
 public class SimpleConductiveBlock extends Block implements HeatConductingBlock {
@@ -20,6 +20,6 @@ public class SimpleConductiveBlock extends Block implements HeatConductingBlock 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(heatLevelProperty);
+        builder.add(HEAT_LEVEL);
     }
 }

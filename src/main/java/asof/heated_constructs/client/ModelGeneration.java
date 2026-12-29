@@ -18,7 +18,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import static asof.heated_constructs.HeatedConstructs.MODID;
-import static asof.heated_constructs.RegisterIndustryBlocks.heatLevelProperty;
+import static asof.heated_constructs.RegisterIndustryBlocks.HEAT_LEVEL;
 import static net.minecraft.world.level.block.RotatedPillarBlock.AXIS;
 
 public class ModelGeneration extends BlockStateProvider {
@@ -109,7 +109,7 @@ public class ModelGeneration extends BlockStateProvider {
         }
 
         public ConfiguredModel.Builder<?> apply(BlockState state) {
-            HeatLevel heatLevel = state.getValue(heatLevelProperty);
+            HeatLevel heatLevel = state.getValue(HEAT_LEVEL);
             return ConfiguredModel.builder().modelFile(this.builders.get(heatLevel));
         }
     }
