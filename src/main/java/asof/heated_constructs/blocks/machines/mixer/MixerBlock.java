@@ -5,6 +5,7 @@ import asof.heated_constructs.fluid_network.graph.PipeNodeEndpoint;
 import asof.heated_constructs.heat_network.HeatConductingBlock;
 import asof.heated_constructs.helpers.ItemInteractionWrapper;
 import asof.heated_constructs.helpers.LevelBlockFace;
+import asof.heated_constructs.helpers.Utils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -80,29 +81,9 @@ public class MixerBlock extends Block implements HeatConductingBlock, EntityBloc
         Containers.dropContentsOnDestroy(state,newState,level,pos);
     }
 
-    // We use a second method here due to generic conversions
-    // If extending `BaseEntityBlock`, this method is also available there as a protected static method
-    private static <E extends BlockEntity, A extends BlockEntity> @Nullable BlockEntityTicker<A> createTickerHelper(
-            BlockEntityType<A> type, BlockEntityType<E> checkedType, BlockEntityTicker<? super E> ticker
-    ) {
-        //noinspection unchecked
-        return checkedType == type ? (BlockEntityTicker<A>) ticker : null;
-    }
-
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        // You can return different tickers here, depending on whatever factors you want. A common use case would be
-        // to return different tickers on the client or server, only tick one side to begin with,
-        // or only return a ticker for some blockstates (e.g. when using a "my machine is working" blockstate property).
-        return createTickerHelper(type, MIXER_BLOCK_ENTITY.get(), MixerBlockEntity::staticTick);
-    }
-
-    @Override
-    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        super.animateTick(state, level, pos, random);
-        if(level.getBlockEntity(pos) instanceof MixerBlockEntity entity){
-            entity.animateTick();
-        }
+        return Utils.createTickerHelper(type, MIXER_BLOCK_ENTITY.get(), MixerBlockEntity::tick);
     }
 
     @Override

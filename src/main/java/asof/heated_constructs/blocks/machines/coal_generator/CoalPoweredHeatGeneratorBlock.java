@@ -1,7 +1,9 @@
 package asof.heated_constructs.blocks.machines.coal_generator;
 
+import asof.heated_constructs.blocks.machines.shunt_depot.ShuntDepotBlockEntity;
 import asof.heated_constructs.heat_network.HeatConductingBlock;
 import asof.heated_constructs.helpers.ItemInteractionWrapper;
+import asof.heated_constructs.helpers.Utils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
@@ -24,6 +26,7 @@ import org.jetbrains.annotations.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import static asof.heated_constructs.RegisterBlockEntities.COAL_GENERATOR_BLOCK_ENTITY;
+import static asof.heated_constructs.RegisterBlockEntities.SHUNT_DEPOT_BLOCK_ENTITY;
 
 @ParametersAreNonnullByDefault
 public class CoalPoweredHeatGeneratorBlock extends Block implements HeatConductingBlock, EntityBlock {
@@ -47,14 +50,6 @@ public class CoalPoweredHeatGeneratorBlock extends Block implements HeatConducti
         return new CoalPoweredHeatGeneratorBlockEntity(blockPos,blockState);
     }
 
-    // We use a second method here due to generic conversions
-    // If extending `BaseEntityBlock`, this method is also available there as a protected static method
-    private static <E extends BlockEntity, A extends BlockEntity> @Nullable BlockEntityTicker<A> createTickerHelper(
-            BlockEntityType<A> type, BlockEntityType<E> checkedType, BlockEntityTicker<? super E> ticker
-    ) {
-        return checkedType == type ? (BlockEntityTicker<A>) ticker : null;
-    }
-
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean p_60519_) {
         super.onRemove(state, level, pos, newState, p_60519_);
@@ -62,11 +57,8 @@ public class CoalPoweredHeatGeneratorBlock extends Block implements HeatConducti
     }
 
     @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level _level, BlockState _state, BlockEntityType<T> type) {
-        // You can return different tickers here, depending on whatever factors you want. A common use case would be
-        // to return different tickers on the client or server, only tick one side to begin with,
-        // or only return a ticker for some blockstates (e.g. when using a "my machine is working" blockstate property).
-        return createTickerHelper(type, COAL_GENERATOR_BLOCK_ENTITY.get(), CoalPoweredHeatGeneratorBlockEntity::staticTick);
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        return Utils.createTickerHelper(type, COAL_GENERATOR_BLOCK_ENTITY.get(), CoalPoweredHeatGeneratorBlockEntity::tick);
     }
 
     @Override

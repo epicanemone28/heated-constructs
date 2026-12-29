@@ -31,6 +31,7 @@ public class BlastAlloyForgeMenu extends AbstractContainerMenu {
 
     public BlastAlloyForgeMenu(int containerId, Inventory playerInventory, IItemHandler dataInventory, ContainerLevelAccess access) {
         super(BLAST_ALLOY_FORGE_MENU.get(), containerId);
+
         for (int i = 0; i < 9; i++) {
             int x = (i%3) * 18 + 8;
             int y = i/3 * 18 + 14;
@@ -39,15 +40,16 @@ public class BlastAlloyForgeMenu extends AbstractContainerMenu {
             this.addSlot(forgeSlots[i]);
         }
 
+        for(int col = 0; col < 9; col++) {
+            invSlotIndexes.add(this.slots.size());
+            this.addSlot(new Slot(playerInventory, col, col * 18 + 8, 104 + 3 * 18 + 4));
+        }
+
         for(int row = 0; row<3; row++){
             for(int col = 0; col < 9; col++){
                 invSlotIndexes.add(this.slots.size());
                 this.addSlot(new Slot(playerInventory,9+row*9+col,col*18+8,104+row*18));
             }
-        }
-        for(int col = 0; col < 9; col++) {
-            invSlotIndexes.add(this.slots.size());
-            this.addSlot(new Slot(playerInventory, col, col * 18 + 8, 104 + 3 * 18 + 4));
         }
 
         this.access = access;
@@ -57,11 +59,11 @@ public class BlastAlloyForgeMenu extends AbstractContainerMenu {
     public ItemStack quickMoveStack(Player player, int i) {
         ItemStack item = this.slots.get(i).getItem();
         if(forgeSlotIndexes.contains(i)){
-            if(moveItemStackTo(item,invSlotIndexes.getFirst(),invSlotIndexes.getLast(),false)){
+            if(!moveItemStackTo(item,invSlotIndexes.getFirst(),invSlotIndexes.getLast()+1,false)){
                 return ItemStack.EMPTY;
             }
         } else if (invSlotIndexes.contains(i)) {
-            if(moveItemStackTo(item,forgeSlotIndexes.getFirst(),forgeSlotIndexes.getLast(),false)){
+            if(!moveItemStackTo(item,forgeSlotIndexes.getFirst(),forgeSlotIndexes.getLast()+1,false)){
                 return ItemStack.EMPTY;
             }
         }

@@ -1,7 +1,9 @@
 package asof.heated_constructs.blocks.machines.shunt_depot;
 
+import asof.heated_constructs.blocks.machines.scarmetal_saw.ScarmetalSawBlockEntity;
 import asof.heated_constructs.heat_network.HeatConductingBlock;
 import asof.heated_constructs.helpers.ItemInteractionWrapper;
+import asof.heated_constructs.helpers.Utils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -30,6 +32,7 @@ import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
+import static asof.heated_constructs.RegisterBlockEntities.SCARMETAL_SAW_BLOCK_ENTITY;
 import static asof.heated_constructs.RegisterBlockEntities.SHUNT_DEPOT_BLOCK_ENTITY;
 import static asof.heated_constructs.RegisterIndustryBlocks.heatLevelProperty;
 
@@ -77,29 +80,9 @@ public class ShuntDepotBlock extends Block implements HeatConductingBlock, Entit
         Containers.dropContentsOnDestroy(state,newState,level,pos);
     }
 
-    // We use a second method here due to generic conversions
-    // If extending `BaseEntityBlock`, this method is also available there as a protected static method
-    private static <E extends BlockEntity, A extends BlockEntity> @Nullable BlockEntityTicker<A> createTickerHelper(
-            BlockEntityType<A> type, BlockEntityType<E> checkedType, BlockEntityTicker<? super E> ticker
-    ) {
-        //noinspection unchecked
-        return checkedType == type ? (BlockEntityTicker<A>) ticker : null;
-    }
-
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        // You can return different tickers here, depending on whatever factors you want. A common use case would be
-        // to return different tickers on the client or server, only tick one side to begin with,
-        // or only return a ticker for some blockstates (e.g. when using a "my machine is working" blockstate property).
-        return createTickerHelper(type, SHUNT_DEPOT_BLOCK_ENTITY.get(), ShuntDepotBlockEntity::staticTick);
-    }
-
-    @Override
-    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        super.animateTick(state, level, pos, random);
-        if(level.getBlockEntity(pos) instanceof ShuntDepotBlockEntity entity){
-            entity.animateTick();
-        }
+        return Utils.createTickerHelper(type, SHUNT_DEPOT_BLOCK_ENTITY.get(), ShuntDepotBlockEntity::tick);
     }
 
     @Override

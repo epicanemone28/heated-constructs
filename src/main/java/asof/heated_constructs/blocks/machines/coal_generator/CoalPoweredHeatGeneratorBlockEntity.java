@@ -200,10 +200,6 @@ public class CoalPoweredHeatGeneratorBlockEntity extends AbstractHeatMachineBloc
         if(!inputItem.isEmpty()) recipeProcessor.tick(manager,level);
     }
 
-    public static void staticTick(Level level, BlockPos pos, BlockState state, CoalPoweredHeatGeneratorBlockEntity coalGen) {
-        coalGen.tick();
-    }
-
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);

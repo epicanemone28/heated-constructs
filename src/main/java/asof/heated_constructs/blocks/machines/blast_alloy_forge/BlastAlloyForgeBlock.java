@@ -1,7 +1,9 @@
 package asof.heated_constructs.blocks.machines.blast_alloy_forge;
 
+import asof.heated_constructs.blocks.machines.scarmetal_saw.ScarmetalSawBlockEntity;
 import asof.heated_constructs.heat_network.HeatConductingBlock;
 import asof.heated_constructs.helpers.ItemInteractionWrapper;
+import asof.heated_constructs.helpers.Utils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.*;
@@ -27,6 +29,7 @@ import org.jetbrains.annotations.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import static asof.heated_constructs.RegisterBlockEntities.BLAST_ALLOY_FORGE_BLOCK_ENTITY;
+import static asof.heated_constructs.RegisterBlockEntities.SCARMETAL_SAW_BLOCK_ENTITY;
 import static asof.heated_constructs.RegisterIndustryBlocks.heatLevelProperty;
 
 @ParametersAreNonnullByDefault
@@ -61,27 +64,17 @@ public class BlastAlloyForgeBlock extends Block implements HeatConductingBlock, 
     public @Nullable BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
         return new BlastAlloyForgeBlockEntity(blockPos,blockState);
     }
-
-    // We use a second method here due to generic conversions
-    // If extending `BaseEntityBlock`, this method is also available there as a protected static method
-    private static <E extends BlockEntity, A extends BlockEntity> @Nullable BlockEntityTicker<A> createTickerHelper(
-            BlockEntityType<A> type, BlockEntityType<E> checkedType, BlockEntityTicker<? super E> ticker
-    ) {
-        return checkedType == type ? (BlockEntityTicker<A>) ticker : null;
-    }
-
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean p_60519_) {
         super.onRemove(state, level, pos, newState, p_60519_);
         Containers.dropContentsOnDestroy(state,newState,level,pos);
     }
 
+
+
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        // You can return different tickers here, depending on whatever factors you want. A common use case would be
-        // to return different tickers on the client or server, only tick one side to begin with,
-        // or only return a ticker for some blockstates (e.g. when using a "my machine is working" blockstate property).
-        return createTickerHelper(type, BLAST_ALLOY_FORGE_BLOCK_ENTITY.get(), BlastAlloyForgeBlockEntity::staticTick);
+        return Utils.createTickerHelper(type, BLAST_ALLOY_FORGE_BLOCK_ENTITY.get(), BlastAlloyForgeBlockEntity::tick);
     }
 
     @Override

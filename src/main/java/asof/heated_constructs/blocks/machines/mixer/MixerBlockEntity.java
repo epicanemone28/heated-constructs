@@ -177,14 +177,6 @@ public class MixerBlockEntity extends AbstractHeatMachineBlockEntity {
         }
     }
 
-    public static void staticTick(Level level, BlockPos pos, BlockState state, MixerBlockEntity be) {
-        be.tick();
-    }
-
-    public void animateTick(){
-
-    }
-
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);

@@ -95,14 +95,6 @@ public class ShuntDepotBlockEntity extends AbstractHeatMachineBlockEntity {
     public void tick(){
     }
 
-    public static void staticTick(Level level, BlockPos pos, BlockState state, ShuntDepotBlockEntity be) {
-        be.tick();
-    }
-
-    public void animateTick(){
-
-    }
-
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);

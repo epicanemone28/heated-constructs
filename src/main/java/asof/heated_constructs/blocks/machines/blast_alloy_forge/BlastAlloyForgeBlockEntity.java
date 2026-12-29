@@ -1,10 +1,13 @@
 package asof.heated_constructs.blocks.machines.blast_alloy_forge;
 
 import asof.heated_constructs.blocks.AbstractHeatMachineBlockEntity;
+import asof.heated_constructs.blocks.components.RecipeProcessor;
 import asof.heated_constructs.heat_network.HeatNetworkMember;
 import asof.heated_constructs.heat_network.ServerHeatNetwork;
 import asof.heated_constructs.helpers.ItemInteractionWrapper;
 import asof.heated_constructs.recipes.blast_alloy_forge.ForgeRecipeMatch;
+import asof.heated_constructs.recipes.blast_alloy_forge.ForgingRecipe;
+import asof.heated_constructs.recipes.blast_alloy_forge.RatioedRecipeInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -30,8 +33,30 @@ import net.neoforged.neoforge.items.IItemHandler;
 import java.util.List;
 
 import static asof.heated_constructs.RegisterBlockEntities.BLAST_ALLOY_FORGE_BLOCK_ENTITY;
+import static asof.heated_constructs.recipes.RegisterRecipeStuff.FORGING_RECIPE_TYPE;
 
 public class BlastAlloyForgeBlockEntity extends AbstractHeatMachineBlockEntity implements HeatNetworkMember, IItemHandler {
+
+    public RecipeProcessor<ForgingRecipe, RatioedRecipeInput> recipeProcessor = new RecipeProcessor<>(
+            FORGING_RECIPE_TYPE.get(),
+            this::recipeChanged,
+            this::recipeFinished,
+            r->100,
+            this::getInput
+    );
+
+    public RatioedRecipeInput getInput(){
+        return new RatioedRecipeInput(this.items);
+    }
+
+    public void recipeChanged(ForgingRecipe recipe){
+
+    }
+
+    public void recipeFinished(ForgingRecipe recipe){
+
+    }
+
     public int cookingTime = 0;
 
     public BlastAlloyForgeBlockEntity(BlockPos pos, BlockState blockState) {
@@ -90,10 +115,6 @@ public class BlastAlloyForgeBlockEntity extends AbstractHeatMachineBlockEntity i
     }
 
     public void tick(){
-    }
-
-    public static void staticTick(Level level, BlockPos pos, BlockState state, BlastAlloyForgeBlockEntity be) {
-        be.tick();
     }
 
     @Override
