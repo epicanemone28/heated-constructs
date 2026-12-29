@@ -1,13 +1,12 @@
 package asof.heated_constructs.recipes.mixing_recipe;
 
+import net.minecraft.MethodsReturnNonnullByDefault;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.level.material.Fluid;
 
-import java.util.List;
-
+@MethodsReturnNonnullByDefault
 public class DampRecipeInput implements RecipeInput {
 
     public NonNullList<ItemStack> items;

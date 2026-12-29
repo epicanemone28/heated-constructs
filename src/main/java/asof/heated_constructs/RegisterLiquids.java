@@ -1,9 +1,7 @@
 package asof.heated_constructs;
 
 import net.minecraft.Util;
-import net.minecraft.client.resources.model.Material;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
@@ -20,7 +18,6 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
-import org.checkerframework.checker.signature.qual.Identifier;
 
 import static asof.heated_constructs.HeatedConstructs.MODID;
 

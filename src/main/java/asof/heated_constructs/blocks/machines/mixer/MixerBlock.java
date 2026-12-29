@@ -1,10 +1,7 @@
-package asof.heated_constructs.blocks.machines.mixer.scarmetal_saw;
+package asof.heated_constructs.blocks.machines.mixer;
 
 import asof.heated_constructs.fluid_network.FluidNetworkTarget;
 import asof.heated_constructs.fluid_network.graph.PipeNodeEndpoint;
-import asof.heated_constructs.fluid_network.graph.PipeNodeInput;
-import asof.heated_constructs.fluid_network.graph.PipeNodeOutput;
-import asof.heated_constructs.fluid_network.graph.PipeSpan;
 import asof.heated_constructs.heat_network.HeatConductingBlock;
 import asof.heated_constructs.helpers.ItemInteractionWrapper;
 import asof.heated_constructs.helpers.LevelBlockFace;
@@ -28,7 +25,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -38,7 +34,6 @@ import org.jetbrains.annotations.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
 
 import static asof.heated_constructs.RegisterBlockEntities.MIXER_BLOCK_ENTITY;
-import static asof.heated_constructs.RegisterBlockEntities.SCARMETAL_SAW_BLOCK_ENTITY;
 import static asof.heated_constructs.RegisterIndustryBlocks.heatLevelProperty;
 
 @ParametersAreNonnullByDefault

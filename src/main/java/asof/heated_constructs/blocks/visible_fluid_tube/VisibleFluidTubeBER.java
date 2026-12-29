@@ -5,7 +5,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.*;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -23,51 +24,14 @@ import java.util.Random;
 @ParametersAreNonnullByDefault
 public class VisibleFluidTubeBER implements BlockEntityRenderer<VisibleFluidTubeBlockEntity> {
 
-    public static void collectModels(ArrayList<ModelResourceLocation> list){
-
-    }
-
-    private final ItemRenderer itemRenderer;
     private final BlockEntityRenderDispatcher blockEntityRenderDispatcher;
 
     public VisibleFluidTubeBER(BlockEntityRendererProvider.Context context) {
-        itemRenderer = context.getItemRenderer();
         blockEntityRenderDispatcher = context.getBlockEntityRenderDispatcher();
-    }
-
-    private static void drawFluid(VertexConsumer builder, PoseStack pose, TextureAtlasSprite tex, float texSize, int overlay, int light, int color) {
-
-
-        float radius1 = (float) (Math.sin(System.currentTimeMillis()/1000.0) * 0.0625 + 0.125);
-        float radius2 = (float) (Math.sin(System.currentTimeMillis()/1000.0 + 1) * 0.0625 + 0.125);
-        radius1 = 0.25f;
-        radius2 = 0.25f;
-
-
-        float minZ = 0f;
-        float maxZ = 1f;
-
-        float minU = tex.getU((0.5f-radius1)*texSize);
-        float maxU = tex.getU((0.5f+radius2)*texSize);
-        float minV = tex.getV(0);
-        float maxV = tex.getV(texSize);
-
-
-        Matrix4f matrix = pose.last().pose();
-        builder.addVertex(matrix, 0.5f, 0.5f+radius1, minZ).setUv(minU, minV).setOverlay(overlay).setLight(light).setNormal(0,1,0).setColor(color);
-        builder.addVertex(matrix, 0.5f, 0.5f-radius1, minZ).setUv(maxU, minV).setOverlay(overlay).setLight(light).setNormal(0,1,0).setColor(color);
-        builder.addVertex(matrix, 0.5f, 0.5f-radius2, maxZ).setUv(maxU, maxV).setOverlay(overlay).setLight(light).setNormal(0,1,0).setColor(color);
-        builder.addVertex(matrix, 0.5f, 0.5f+radius2, maxZ).setUv(minU, maxV).setOverlay(overlay).setLight(light).setNormal(0,1,0).setColor(color);
-        for (int i = 0; i < 4; i++) {
-            pose.translate(0.5,0.5,0.5);
-            pose.mulPose(Axis.ZP.rotationDegrees(90));
-            pose.translate(-0.5,-0.5,-0.5);
-        }
     }
 
     @Override
     public void render(VisibleFluidTubeBlockEntity be, float v, PoseStack pose, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
-        Minecraft mc = Minecraft.getInstance();
         Direction.Axis axis = be.getBlockState().getValue(BlockStateProperties.AXIS);
 
         pose.pushPose();

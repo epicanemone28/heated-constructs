@@ -3,7 +3,6 @@ package asof.heated_constructs.fluid_network.graph;
 import asof.heated_constructs.blocks.visible_fluid_tube.VisibleFluidTubeBlockEntity;
 import asof.heated_constructs.fluid_network.FlowDirection;
 import asof.heated_constructs.fluid_network.FluidNetwork;
-import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;

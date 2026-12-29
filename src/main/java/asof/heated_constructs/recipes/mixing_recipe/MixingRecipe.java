@@ -23,9 +23,11 @@ import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 
 import javax.annotation.ParametersAreNonnullByDefault;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 
-import static asof.heated_constructs.recipes.RegisterRecipeStuff.*;
+import static asof.heated_constructs.recipes.RegisterRecipeStuff.MIXING_RECIPE_SERIALIZER;
+import static asof.heated_constructs.recipes.RegisterRecipeStuff.MIXING_RECIPE_TYPE;
 
 @ParametersAreNonnullByDefault
 @MethodsReturnNonnullByDefault

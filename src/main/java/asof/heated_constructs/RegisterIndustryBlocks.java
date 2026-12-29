@@ -1,40 +1,25 @@
 package asof.heated_constructs;
 
-import asof.heated_constructs.blocks.*;
+import asof.heated_constructs.blocks.OmniPipeBlock;
+import asof.heated_constructs.blocks.SimpleConductiveBlock;
+import asof.heated_constructs.blocks.SimpleConductiveTubeBlock;
 import asof.heated_constructs.blocks.machines.blast_alloy_forge.BlastAlloyForgeBlock;
-import asof.heated_constructs.blocks.machines.blast_alloy_forge.BlastAlloyForgeBlockEntity;
-import asof.heated_constructs.blocks.machines.coal_generator.CoalPoweredHeatGeneratorBER;
 import asof.heated_constructs.blocks.machines.coal_generator.CoalPoweredHeatGeneratorBlock;
-import asof.heated_constructs.blocks.machines.coal_generator.CoalPoweredHeatGeneratorBlockEntity;
-import asof.heated_constructs.blocks.machines.mixer.scarmetal_saw.MixerBlock;
+import asof.heated_constructs.blocks.machines.mixer.MixerBlock;
 import asof.heated_constructs.blocks.machines.nuclear_cheatheater.CheatHeaterBlock;
-import asof.heated_constructs.blocks.machines.nuclear_cheatheater.CheatHeaterBlockEntity;
 import asof.heated_constructs.blocks.machines.nuclear_cheatquencher.NuclearCheatQuencherBlock;
-import asof.heated_constructs.blocks.machines.scarmetal_saw.ScarmetalSawBER;
 import asof.heated_constructs.blocks.machines.scarmetal_saw.ScarmetalSawBlock;
-import asof.heated_constructs.blocks.machines.scarmetal_saw.ScarmetalSawBlockEntity;
-import asof.heated_constructs.blocks.machines.shunt_depot.ShuntDepotBER;
 import asof.heated_constructs.blocks.machines.shunt_depot.ShuntDepotBlock;
-import asof.heated_constructs.blocks.machines.shunt_depot.ShuntDepotBlockEntity;
-import asof.heated_constructs.blocks.visible_fluid_tube.VisibleFluidTubeBER;
 import asof.heated_constructs.blocks.visible_fluid_tube.VisibleFluidTubeBlock;
-import asof.heated_constructs.blocks.visible_fluid_tube.VisibleFluidTubeBlockEntity;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
-
-import java.util.function.Supplier;
 
 import static asof.heated_constructs.HeatedConstructs.MODID;
 

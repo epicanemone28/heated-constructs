@@ -1,4 +1,4 @@
-package asof.heated_constructs.blocks.machines.mixer.scarmetal_saw;
+package asof.heated_constructs.blocks.machines.mixer;
 
 import asof.heated_constructs.client.RenderHelpers;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -21,7 +21,6 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.model.data.ModelData;
 
 import javax.annotation.ParametersAreNonnullByDefault;

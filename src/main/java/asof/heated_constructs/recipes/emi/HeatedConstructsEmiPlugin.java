@@ -1,8 +1,8 @@
 package asof.heated_constructs.recipes.emi;
 
+import asof.heated_constructs.recipes.blast_alloy_forge.ForgingRecipe;
 import asof.heated_constructs.recipes.mixing_recipe.MixingRecipe;
 import asof.heated_constructs.recipes.rending.RendingRecipe;
-import asof.heated_constructs.recipes.blast_alloy_forge.ForgingRecipe;
 import dev.emi.emi.api.EmiEntrypoint;
 import dev.emi.emi.api.EmiInitRegistry;
 import dev.emi.emi.api.EmiPlugin;

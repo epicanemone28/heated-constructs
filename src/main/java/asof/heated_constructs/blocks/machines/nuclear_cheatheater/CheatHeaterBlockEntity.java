@@ -1,32 +1,17 @@
 package asof.heated_constructs.blocks.machines.nuclear_cheatheater;
 
 import asof.heated_constructs.blocks.AbstractHeatMachineBlockEntity;
-import asof.heated_constructs.blocks.components.RecipeProcessor;
 import asof.heated_constructs.heat_network.ServerHeatNetwork;
-import asof.heated_constructs.helpers.ItemInteractionWrapper;
-import asof.heated_constructs.helpers.ItemUtils;
-import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.ContainerHelper;
-import net.minecraft.world.ItemInteractionResult;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
@@ -43,14 +28,6 @@ public class CheatHeaterBlockEntity extends AbstractHeatMachineBlockEntity {
     @Override
     public int getProduction() {
         return 24;
-    }
-
-    public void tick(){
-
-    }
-
-    public static void staticTick(Level level, BlockPos pos, BlockState state, CheatHeaterBlockEntity coalGen) {
-        coalGen.tick();
     }
 
     @Override
