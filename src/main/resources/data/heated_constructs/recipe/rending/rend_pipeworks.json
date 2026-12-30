@@ -1,9 +1,0 @@
-{
-  "type": "heated_constructs:rending",
-  "ingredient": {
-    "item": "heated_constructs:pipeworks"
-  },
-  "results": [
-    {"item":{"id":"heated_constructs:pipeworks_tube","count":4}}
-  ]
-}
