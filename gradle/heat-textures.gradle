@@ -1,0 +1,85 @@
+import javax.imageio.ImageIO
+import java.awt.image.BufferedImage
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+
+@CacheableTask
+abstract class GenerateHeatTextures extends DefaultTask {
+    @InputDirectory
+    @PathSensitive(PathSensitivity.RELATIVE)
+    abstract DirectoryProperty getSheets()
+
+    @OutputDirectory
+    abstract DirectoryProperty getDestination()
+
+    @TaskAction
+    void generate() {
+        // Stage all slices first so an invalid sheet leaves the previous output intact.
+        File staged = Files.createTempDirectory(temporaryDir.toPath(), 'slices').toFile()
+        try {
+            new File(staged, 'v').mkdirs()
+            sheets.get().asFile.eachFile { file ->
+                if (file.name.toLowerCase(Locale.ROOT).endsWith('.png')) {
+                    // do not remove the GenerateHeatTextures. datagen will not work if you do.
+                    GenerateHeatTextures.slice(file, staged)
+                }
+            }
+            File target = destination.get().asFile
+            // Only the base textures and v/ belong to this task.
+            for (String folder : ['', 'v']) {
+                File source = new File(staged, folder)
+                File destinationDir = new File(target, folder)
+                Files.createDirectories(destinationDir.toPath())
+                source.eachFile(groovy.io.FileType.FILES) { file ->
+                    Files.copy(file.toPath(), destinationDir.toPath().resolve(file.name), StandardCopyOption.REPLACE_EXISTING)
+                }
+                destinationDir.eachFile(groovy.io.FileType.FILES) { file ->
+                    if ((file.name.endsWith('.png') || file.name.endsWith('.png.mcmeta')) && !new File(source, file.name).exists()) {
+                        Files.delete(file.toPath())
+                    }
+                }
+            }
+        } finally {
+            staged.deleteDir()
+        }
+    }
+
+    private static void slice(File file, File output) {
+        if (!(file.name ==~ /[a-z0-9_-]+\.png/)) {
+            throw new GradleException("Invalid Minecraft sprite filename: $file")
+        }
+        BufferedImage sheet = ImageIO.read(file)
+        if (sheet == null || sheet.width != 16 || sheet.height != 112) {
+            throw new GradleException("Expected seven stacked 16x16 frames in $file (16x112 PNG)")
+        }
+
+        String name = file.name.dropRight(4)
+        write(sheet, output, "v/${name}_frozen", 0, 1)
+        write(sheet, output, "v/${name}_chilled", 1, 1)
+        write(sheet, output, name, 2, 1)
+        // Heated and smoldering deliberately share frame 4.
+        write(sheet, output, "v/${name}_heated", 3, 2)
+        write(sheet, output, "v/${name}_smoldering", 4, 2)
+        write(sheet, output, "v/${name}_glowing", 6, 1)
+    }
+
+    private static void write(BufferedImage sheet, File output, String path, int first, int frames) {
+        File png = new File(output, path + '.png')
+        if (!ImageIO.write(sheet.getSubimage(0, first * 16, 16, frames * 16), 'png', png)) {
+            throw new GradleException("Could not encode $png")
+        }
+        if (frames > 1) {
+            new File(output, path + '.png.mcmeta').setText('{"animation":{"frametime":120,"interpolate":true}}', 'UTF-8')
+        }
+    }
+}
+
+def heatResources = layout.buildDirectory.dir('generated/resources/heat')
+def heatTextures = tasks.register('generateHeatTextures', GenerateHeatTextures) {
+    group = 'build'
+    description = 'Split scarmetal sprite sheets into heat variants and animation metadata.'
+    sheets.set(layout.projectDirectory.dir('src/main/sprites/scarmetal'))
+    destination.set(heatResources.map { it.dir("assets/${mod_id}/textures/block/heated") })
+}
+
+sourceSets.main.resources.srcDir(files(heatResources).builtBy(heatTextures))
