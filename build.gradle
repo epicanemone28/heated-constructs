@@ -1,3 +1,5 @@
+import java.time.Duration
+
 plugins {
     id 'java-library'
     id 'maven-publish'
@@ -12,16 +14,37 @@ base {
     archivesName.set(mod_id)
 }
 
-java {
-    toolchain.languageVersion.set(JavaLanguageVersion.of(21))
-}
-
-def enabled = { String name, boolean fallback = false ->
+// Feature configuration
+def isFeatureEnabled = { String name, boolean fallback = false ->
     providers.gradleProperty(name)
             .map { it.toBoolean() }
             .getOrElse(fallback)
 }
 
+def enhanced = isFeatureEnabled('enhancedHotswap')
+def agent = isFeatureEnabled('withHotswapAgent')
+def live = isFeatureEnabled('liveDatagen')
+if ((agent && !enhanced) || (live && !agent)) {
+    throw new GradleException('Debug Live Datagen needs HotswapAgent and the agent needs enhanced HotSwap.')
+}
+['clientHeap', 'serverHeap', 'gameTestHeap', 'dataHeap'].each { key ->
+    if (!(providers.gradleProperty(key).get() ==~ /[1-9][0-9]*[mMgG]/)) throw new GradleException("Invalid $key")
+}
+['debounceMs': 1..60000, 'timeoutSeconds': 1..3600, 'reloadRetries': 0..10].each { key, range ->
+    if (!(providers.gradleProperty("live.$key").get().toInteger() in range)) {
+        throw new GradleException("live.$key must be in $range")
+    }
+}
+
+def liveStage = providers.gradleProperty('liveStage').getOrElse('none')
+if (liveStage != 'none') layout.buildDirectory.set(layout.projectDirectory.dir('build/live'))
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+def debugLauncher = javaToolchains.launcherFor {
+    languageVersion = JavaLanguageVersion.of(21)
+    vendor = JvmVendorSpec.JETBRAINS
+}
+
+// Dependency repositories
 repositories {
     mavenLocal()
 
@@ -40,7 +63,13 @@ repositories {
         url = uri('https://api.modrinth.com/maven')
 
         content {
-            ['jade', 'sodium', 'reeses-sodium-options', 'sodium-extra'].each {
+            [
+                    'jade',
+                    'sodium',
+                    'reeses-sodium-options',
+                    'sodium-extra',
+                    'ferrite-core'
+            ].each {
                 includeModule 'maven.modrinth', it
             }
         }
@@ -56,46 +85,66 @@ repositories {
     }
 }
 
+// Optional runtime configurations
+def clientRuntimeMods = configurations.register('clientRuntimeMods') {
+    canBeConsumed = false
+    canBeResolved = true
+    transitive = false
+}
+
+def commonRuntimeMods = configurations.register('commonRuntimeMods') {
+    canBeConsumed = false
+    canBeResolved = true
+    transitive = false
+}
+
 def sodiumMods = configurations.register('sodiumMods') {
     canBeConsumed = false
     canBeResolved = true
     transitive = false
 }
 
+// Dependencies
 dependencies {
-    // Compile-time APIs
+    // Compile-time integration APIs
     compileOnly "dev.emi:emi-neoforge:${emi_version}:api"
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
     compileOnly "maven.modrinth:jade:${jade_version}"
 
-    // Optional runtime mods
-    if (enabled('withEmi', true)) {
-        runtimeOnly "dev.emi:emi-neoforge:${emi_version}"
+    // Optional client integrations
+    if (isFeatureEnabled('withEmi', true)) {
+        add('clientRuntimeMods', "dev.emi:emi-neoforge:${emi_version}")
     }
 
-    if (enabled('withJei')) {
-        runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+    if (isFeatureEnabled('withJei')) {
+        add('clientRuntimeMods', "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}")
     }
 
-    if (enabled('withJade')) {
-        runtimeOnly "maven.modrinth:jade:${jade_version}"
+    // Optional common integrations
+    if (isFeatureEnabled('withJade')) {
+        add('commonRuntimeMods', "maven.modrinth:jade:${jade_version}")
     }
 
-    // Managed client mods
-    if (enabled('withSodium')) {
+    if (isFeatureEnabled('withFerriteCore', true)) {
+        add('commonRuntimeMods', "maven.modrinth:ferrite-core:${ferritecore_version}")
+    }
+
+    // Optional rendering mods
+    if (isFeatureEnabled('withSodium')) {
         add('sodiumMods', "maven.modrinth:sodium:${sodium_version}")
 
-        if (enabled('withReesesSodiumOptions')) {
+        if (isFeatureEnabled('withReesesSodiumOptions')) {
             add('sodiumMods', "maven.modrinth:reeses-sodium-options:${reeses_sodium_options_version}")
         }
 
-        if (enabled('withSodiumExtra')) {
+        if (isFeatureEnabled('withSodiumExtra')) {
             add('sodiumMods', "maven.modrinth:sodium-extra:${sodium_extra_version}")
         }
     }
 }
 
+// NeoForge configuration
 neoForge {
     version = neo_version
 
@@ -115,26 +164,57 @@ neoForge {
             logLevel = org.slf4j.event.Level.DEBUG
         }
 
-        client {
-            client()
-        }
-
-        server {
-            server()
-            programArgument '--nogui'
+        ['client', 'server'].each { side ->
+            [false, true].each { debug ->
+                create(side + (debug ? 'Debug' : '')) {
+                    if (side == 'client') {
+                        client()
+                        gameDirectory.set(file('run'))
+                    } else {
+                        server()
+                        programArgument '--nogui'
+                        gameDirectory.set(file('run/server'))
+                    }
+                    jvmArgument "-Xmx${providers.gradleProperty(side + 'Heap').get()}"
+                    if (debug) {
+                        int port = providers.gradleProperty(side + 'DebugPort').get().toInteger()
+                        if (!(port in 1..65535) || clientDebugPort == serverDebugPort) {
+                            throw new GradleException('Choose distinct client and server ports between 1 and 65535')
+                        }
+                        jvmArgument "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:$port"
+                        if (isFeatureEnabled('live.profile')) {
+                            jvmArgument '-XX:StartFlightRecording=settings=profile,maxage=10m,maxsize=256m,dumponexit=true,filename=live-debug.jfr'
+                        }
+                        if (enhanced) jvmArgument '-XX:+AllowEnhancedClassRedefinition'
+                        if (agent) jvmArgument "-XX:HotswapAgent=${hotswapAgentMode}"
+                        systemProperty 'heated_constructs.liveDatagen', live.toString()
+                        systemProperty 'heated_constructs.projectDir', project.projectDir.absolutePath
+                        ['debounceMs', 'timeoutSeconds', 'reloadRetries', 'diagnostics'].each { key ->
+                            systemProperty "heated_constructs.$key", providers.gradleProperty("live.$key").get()
+                        }
+                    }
+                }
+            }
         }
 
         gameTestServer {
+            jvmArgument "-Xmx$gameTestHeap"
             type = 'gameTestServer'
+
+            gameDirectory.set(file('run/gametest'))
         }
 
-        [
-                data      : '--all',
-                clientData: '--client',
-                serverData: '--server'
+        // Isolated data generation runs
+        [data      : '--all',
+         clientData: '--client',
+         serverData: '--server'
         ].each { name, side ->
             create(name) {
                 data()
+                if (liveStage != 'none') logLevel = org.slf4j.event.Level.INFO
+                jvmArgument "-Xmx$dataHeap"
+
+                gameDirectory.set(file("run/datagen/${name}"))
 
                 programArguments.addAll(
                         '--mod', mod_id,
@@ -153,9 +233,16 @@ neoForge {
     }
 }
 
-// Generated resources
+// Generated heat textures
 apply from: 'gradle/heat-textures.gradle'
 
+// Development helpers are compiled for IDE runs but never shipped.
+sourceSets.main.java.srcDir('src/development/java')
+tasks.withType(Jar).configureEach {
+    exclude('asof/heated_constructs/development/**')
+}
+
+// Generated resources
 sourceSets.main.resources.srcDir('src/generated/resources')
 sourceSets.main.resources.exclude('.cache/**')
 
@@ -178,44 +265,58 @@ def metadataProperties = [
 
 def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
     inputs.properties(metadataProperties)
-
     from('src/main/templates')
     into(layout.buildDirectory.dir('generated/sources/modMetadata'))
-
     expand(metadataProperties)
 }
 
 sourceSets.main.resources.srcDir(generateModMetadata)
+
 neoForge.ideSyncTask(generateModMetadata)
 
-// Managed Sodium installation
-def modsDirectory = layout.projectDirectory.dir('run/mods')
-
-def sodiumPatterns = [
+// Managed development mods
+def managedModPatterns = [
+        'emi-*.jar',
+        'jei-*.jar',
+        'jade-*.jar',
+        'ferrite-core-*.jar',
+        'ferritecore-*.jar',
         'sodium-*.jar',
+        'sodium-extra-*.jar',
         'sodium_extra-*.jar',
         'reeses-sodium-options-*.jar',
         'reeses_sodium_options-*.jar'
 ]
 
-def removeSodiumMods = tasks.register('removeSodiumMods', Delete) {
+// Synchronize client development mods
+def installClientMods = tasks.register('installClientMods', Sync) {
     group = 'development'
-    description = 'Removes managed Sodium mods.'
+    description = 'Synchronizes optional client development mods.'
 
-    delete(fileTree(modsDirectory.asFile) {
-        include(sodiumPatterns)
-    })
-}
-
-def installSodiumMods = tasks.register('installSodiumMods', Sync) {
-    group = 'development'
-    description = 'Synchronizes managed Sodium mods.'
-
+    from(clientRuntimeMods)
+    from(commonRuntimeMods)
     from(sodiumMods)
-    into(modsDirectory)
+
+    into(layout.projectDirectory.dir('run/mods'))
 
     preserve {
-        exclude(sodiumPatterns)
+        exclude(managedModPatterns)
+    }
+
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+}
+
+// Synchronize dedicated server development mods
+def installServerMods = tasks.register('installServerMods', Sync) {
+    group = 'development'
+    description = 'Synchronizes optional server development mods.'
+
+    from(commonRuntimeMods)
+
+    into(layout.projectDirectory.dir('run/server/mods'))
+
+    preserve {
+        exclude(managedModPatterns)
     }
 
     duplicatesStrategy = DuplicatesStrategy.FAIL
@@ -223,22 +324,34 @@ def installSodiumMods = tasks.register('installSodiumMods', Sync) {
 
 // Development task integration
 tasks.named('runClient') {
-    dependsOn(installSodiumMods)
+    dependsOn(installClientMods)
 }
 
-tasks.matching {
-    it.name in [
-            'runServer',
-            'runGameTestServer',
-            'runData',
-            'runClientData',
-            'runServerData',
-            'clean'
-    ]
-}.configureEach {
-    dependsOn(removeSodiumMods)
+tasks.named('runServer') {
+    dependsOn(installServerMods)
 }
 
+['Client': installClientMods, 'Server': installServerMods].each { side, modsTask ->
+    tasks.named("run${side}Debug", JavaExec) {
+        dependsOn(modsTask)
+        javaLauncher.set(debugLauncher)
+    }
+}
+
+// Datagen already depends on processResources. Stage its final output separately.
+if (liveStage != 'none') {
+    if (!(liveStage in ['runData', 'runClientData', 'runServerData', 'processResources'])) {
+        throw new GradleException('Unknown liveStage')
+    }
+    tasks.register('stageLiveResources', Sync) {
+        dependsOn(liveStage)
+        from(sourceSets.main.resources)
+        into(layout.buildDirectory.dir('stage'))
+        duplicatesStrategy = DuplicatesStrategy.FAIL
+    }
+}
+
+// Maven publishing
 publishing {
     publications {
         register('mavenJava', MavenPublication) {
@@ -254,9 +367,25 @@ publishing {
     }
 }
 
+// IntelliJ IDEA configuration
 idea {
     module {
         downloadSources = true
         downloadJavadoc = true
     }
 }
+
+sourceSets.create('liveChecks') {
+    compileClasspath += sourceSets.main.output
+    runtimeClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+}
+
+def liveChecks = tasks.register('liveChecks', JavaExec) {
+    group = 'verification'
+    workingDir = layout.buildDirectory.get().asFile
+    classpath = sourceSets.liveChecks.runtimeClasspath
+    mainClass = 'asof.heated_constructs.development.LiveChecks'
+    enableAssertions = true
+    timeout = Duration.ofSeconds(45)
+}
+tasks.named('check') { dependsOn(liveChecks) }
