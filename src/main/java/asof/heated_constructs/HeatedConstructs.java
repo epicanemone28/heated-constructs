@@ -1,108 +1,61 @@
 package asof.heated_constructs;
 
-import asof.heated_constructs.recipes.RegisterRecipeStuff;
-import com.mojang.logging.LogUtils;
-import net.minecraft.client.Minecraft;
-import net.minecraft.core.registries.BuiltInRegistries;
+import asof.heated_constructs.config.HeatedConstructsConfig;
+import asof.heated_constructs.registry.ModBlockEntities;
+import asof.heated_constructs.registry.ModBlocks;
+import asof.heated_constructs.registry.ModFluids;
+import asof.heated_constructs.registry.ModItems;
+import asof.heated_constructs.registry.ModMenus;
+import asof.heated_constructs.registry.ModRecipes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.Blocks;
-import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import org.slf4j.Logger;
 
-// The value here should match an entry in the META-INF/neoforge.mods.toml file
 @Mod(HeatedConstructs.MODID)
 public class HeatedConstructs {
-    // Define mod id in a common place for everything to reference
     public static final String MODID = "heated_constructs";
-    // Directly reference a slf4j logger
-    private static final Logger LOGGER = LogUtils.getLogger();
 
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
 
-    // Creates a creative tab with the id "heated_constructs:example_tab" for the example item, that is placed after the combat tab
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXAMPLE_TAB = CREATIVE_MODE_TABS.register("example_tab",
         () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.heated_constructs"))
             .withTabsBefore(CreativeModeTabs.COMBAT)
-            .icon(() -> RegisterIndustryBlocks.SCARMETAL_SAW.asItem().getDefaultInstance())
+            .icon(() -> ModBlocks.SCARMETAL_SAW.asItem().getDefaultInstance())
             .displayItems(HeatedConstructs::displayItemsGenerator)
             .build()
     );
 
     private static void displayItemsGenerator(CreativeModeTab.ItemDisplayParameters parameters, CreativeModeTab.Output output){
-        for (DeferredHolder<Item, ? extends Item> item : RegisterIndustryBlocks.BLOCK_ITEMS.getEntries()) {
+        for (DeferredHolder<Item, ? extends Item> item : ModBlocks.BLOCK_ITEMS.getEntries()) {
             output.accept(item.get());
         }
-        for (DeferredHolder<Item, ? extends Item> item : RegisterMaterials.BLOCK_ITEMS.getEntries()) {
+        for (DeferredHolder<Item, ? extends Item> item : ModItems.BLOCK_ITEMS.getEntries()) {
             output.accept(item.get());
         }
-        for (DeferredHolder<Item, ? extends Item> item : RegisterMaterials.ITEMS.getEntries()) {
+        for (DeferredHolder<Item, ? extends Item> item : ModItems.ITEMS.getEntries()) {
             output.accept(item.get());
         }
     }
 
-    // The constructor for the mod class is the first code that is run when your mod is loaded.
-    // FML will recognize some parameter types like IEventBus or ModContainer and pass them in automatically.
     public HeatedConstructs(IEventBus eventBus, ModContainer modContainer) {
-        eventBus.addListener(this::commonSetup);
-        // Register the Deferred Register to the mod event bus so tabs get registered
         CREATIVE_MODE_TABS.register(eventBus);
 
-        RegisterIndustryBlocks.register(eventBus);
-        RegisterBlockEntities.register(eventBus);
-        RegisterRecipeStuff.register(eventBus);
-        RegisterMaterials.register(eventBus);
-        RegisterLiquids.register(eventBus);
-        RegisterMenus.register(eventBus);
+        ModBlocks.register(eventBus);
+        ModBlockEntities.register(eventBus);
+        ModRecipes.register(eventBus);
+        ModItems.register(eventBus);
+        ModFluids.register(eventBus);
+        ModMenus.register(eventBus);
 
-        NeoForge.EVENT_BUS.register(this);
-
-        modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+        modContainer.registerConfig(ModConfig.Type.COMMON, HeatedConstructsConfig.SPEC);
     }
-
-    private void commonSetup(final FMLCommonSetupEvent event) {
-        // Some common setup code
-        LOGGER.info("HELLO FROM COMMON SETUP");
-
-        if (Config.excessiveDebugLogging) LOGGER.info("DIRT BLOCK >> {}", BuiltInRegistries.BLOCK.getKey(Blocks.DIRT));
-
-        LOGGER.info(Config.magicNumberIntroduction + Config.magicNumber);
-
-        Config.items.forEach((item) -> LOGGER.info("ITEM >> {}", item.toString()));
-    }
-
-    // You can use SubscribeEvent and let the Event Bus discover methods to call
-    @SubscribeEvent
-    public void onServerStarting(ServerStartingEvent event) {
-        // Do something when the server starts
-        LOGGER.info("HELLO from server starting");
-    }
-
-    // You can use EventBusSubscriber to automatically register all static methods in the class annotated with @SubscribeEvent
-    @EventBusSubscriber(modid = MODID, value = Dist.CLIENT)
-    public static class ClientModEvents {
-        @SubscribeEvent
-        public static void onClientSetup(FMLClientSetupEvent event) {
-            // Some client setup code
-            LOGGER.info("HELLO FROM CLIENT SETUP");
-            LOGGER.info("MINECRAFT NAME >> {}", Minecraft.getInstance().getUser().getName());
-        }
-    }
-
 }
