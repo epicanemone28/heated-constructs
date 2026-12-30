@@ -1,4 +1,5 @@
 package asof.heated_constructs.datagen;
+import asof.heated_constructs.datagen.client.model.BlockAssetsProvider;
 
 import asof.heated_constructs.network.heat.HeatLevel;
 import asof.heated_constructs.registry.ModBlocks;
@@ -17,7 +18,7 @@ import java.util.HashMap;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import static asof.heated_constructs.HeatedConstructs.MODID;
+import static asof.heated_constructs.HeatedConstructs.MOD_ID;
 import static asof.heated_constructs.registry.ModBlocks.HEAT_LEVEL;
 import static net.minecraft.world.level.block.RotatedPillarBlock.AXIS;
 
@@ -35,7 +36,7 @@ public class ModelGeneration extends BlockStateProvider {
      * @param existingFileHelper resolves existing base models
      */
     public ModelGeneration(PackOutput output, ExistingFileHelper existingFileHelper) {
-        super(output, MODID, existingFileHelper);
+        super(output, MOD_ID, existingFileHelper);
 
         fileHelper = existingFileHelper;
     }

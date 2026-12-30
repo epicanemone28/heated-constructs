@@ -1,5 +1,6 @@
-package asof.heated_constructs.datagen;
+package asof.heated_constructs.datagen.client.model;
 
+import asof.heated_constructs.datagen.common.JsonProvider;
 import com.google.gson.JsonObject;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
@@ -8,7 +9,7 @@ import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 import java.util.List;
 
-import static asof.heated_constructs.HeatedConstructs.MODID;
+import static asof.heated_constructs.HeatedConstructs.MOD_ID;
 
 /**
  * Builds blockstates and reusable block models. Composite models refer to the
@@ -31,7 +32,7 @@ public final class BlockAssetsProvider extends JsonProvider {
         super.add(path, json);
         // Only advertise models this provider actually emits to the item model generator.
         if (path.startsWith("models/")) {
-            var id = ResourceLocation.fromNamespaceAndPath(MODID, path.substring("models/".length()));
+            var id = ResourceLocation.fromNamespaceAndPath(MOD_ID, path.substring("models/".length()));
             files.trackGenerated(id, PackType.CLIENT_RESOURCES, ".json", "models");
         }
     }
@@ -71,7 +72,7 @@ public final class BlockAssetsProvider extends JsonProvider {
             bottomTop(name, BLOCK + name, BLOCK + "coal_generator_top", BLOCK + "coal_generator_top");
         }
         bottomTop("nuclear_cheat_quencher", BLOCK + "nuclear_cheat_quencher_side",
-                "minecraft:block/basalt", BLOCK + "nuclear_cheat_quencher");
+                "minecraft:block/basalt_top", BLOCK + "nuclear_cheat_quencher");
 
         for (String name : List.of("mixer", "pipeworks_tube", "pipeworks_tube_vertical")) {
             JsonObject children = object("base", object("parent", BLOCK + name + "_base"),

@@ -16,12 +16,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-import static asof.heated_constructs.HeatedConstructs.MODID;
+import static asof.heated_constructs.HeatedConstructs.MOD_ID;
 
 
 public class MixingEmiRecipe implements EmiRecipe {
-    static ResourceLocation OPEN_TANK = ResourceLocation.fromNamespaceAndPath(MODID,"textures/gui/sprites/widget/open_tank.png");
-    static ResourceLocation CURVED_ARROW = ResourceLocation.fromNamespaceAndPath(MODID,"textures/gui/sprites/widget/curved_arrow.png");
+    static ResourceLocation OPEN_TANK = ResourceLocation.fromNamespaceAndPath(MOD_ID,"textures/gui/sprites/widget/open_tank.png");
+    static ResourceLocation CURVED_ARROW = ResourceLocation.fromNamespaceAndPath(MOD_ID,"textures/gui/sprites/widget/curved_arrow.png");
 
     Fluid inputFluid;
     Fluid outputFluid;

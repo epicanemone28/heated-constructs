@@ -20,14 +20,14 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
-import static asof.heated_constructs.HeatedConstructs.MODID;
+import static asof.heated_constructs.HeatedConstructs.MOD_ID;
 
-@EventBusSubscriber(modid = MODID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
 public class ModFluids {
 
-    static DeferredRegister<Fluid> FLUIDS = DeferredRegister.create(Registries.FLUID,MODID);
-    static DeferredRegister<FluidType> FLUID_TYPES = DeferredRegister.create(NeoForgeRegistries.FLUID_TYPES,MODID);
-    static DeferredRegister.Items BUCKET_ITEMS = DeferredRegister.createItems(MODID);
+    static DeferredRegister<Fluid> FLUIDS = DeferredRegister.create(Registries.FLUID, MOD_ID);
+    static DeferredRegister<FluidType> FLUID_TYPES = DeferredRegister.create(NeoForgeRegistries.FLUID_TYPES, MOD_ID);
+    static DeferredRegister.Items BUCKET_ITEMS = DeferredRegister.createItems(MOD_ID);
 
     public static final DeferredHolder<FluidType, FluidType> HOTDOG_WATER_TYPE = FLUID_TYPES.register(
             // The registry name of the fluid type. Usually it makes sense to name it the same as the `Fluid`.

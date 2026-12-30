@@ -30,11 +30,11 @@ import snownee.jade.api.config.IPluginConfig;
 
 import java.util.List;
 
-import static asof.heated_constructs.HeatedConstructs.MODID;
+import static asof.heated_constructs.HeatedConstructs.MOD_ID;
 
 @WailaPlugin
 public final class HeatedConstructsJadePlugin implements IWailaPlugin {
-    private static final ResourceLocation STATUS = ResourceLocation.fromNamespaceAndPath(MODID, "status");
+    private static final ResourceLocation STATUS = ResourceLocation.fromNamespaceAndPath(MOD_ID, "status");
 
     @Override
     public void register(IWailaCommonRegistration registration) {
@@ -73,7 +73,7 @@ public final class HeatedConstructsJadePlugin implements IWailaPlugin {
                 status.putInt("fuel", generator.fuelLevel);
                 progress(status, generator.recipeProcessor);
             }
-            data.put(MODID, status);
+            data.put(MOD_ID, status);
         }
 
         private void progress(CompoundTag status, RecipeProcessor<?, ?> processor) {
@@ -94,7 +94,7 @@ public final class HeatedConstructsJadePlugin implements IWailaPlugin {
                 tooltip.add(Component.translatable("heated_constructs.jade.heat",
                         Component.translatable("heated_constructs.jade.heat." + heat)));
             }
-            var status = accessor.getServerData().getCompound(MODID);
+            var status = accessor.getServerData().getCompound(MOD_ID);
             if (status.contains("size")) {
                 tooltip.add(Component.translatable("heated_constructs.jade.network", status.getInt("size")));
             }

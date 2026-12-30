@@ -12,13 +12,13 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-import static asof.heated_constructs.HeatedConstructs.MODID;
+import static asof.heated_constructs.HeatedConstructs.MOD_ID;
 
 public class ModItems {
 
-    public static DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MODID);
-    public static DeferredRegister.Items BLOCK_ITEMS = DeferredRegister.createItems(MODID);
-    public static DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
+    public static DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MOD_ID);
+    public static DeferredRegister.Items BLOCK_ITEMS = DeferredRegister.createItems(MOD_ID);
+    public static DeferredRegister.Items ITEMS = DeferredRegister.createItems(MOD_ID);
 
     public static DeferredBlock<SimpleConductiveBlock> SCARMETAL_BLOOM_ORE = BLOCKS.registerBlock("scarmetal_bloom_ore",SimpleConductiveBlock::new);
     public static DeferredBlock<Block> FUEL_BLOCK = BLOCKS.registerBlock("fuel_block",Block::new);

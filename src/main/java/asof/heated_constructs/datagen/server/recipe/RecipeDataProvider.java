@@ -1,5 +1,6 @@
-package asof.heated_constructs.datagen;
+package asof.heated_constructs.datagen.server.recipe;
 
+import asof.heated_constructs.datagen.common.JsonProvider;
 import com.google.gson.JsonObject;
 import net.minecraft.data.PackOutput;
 

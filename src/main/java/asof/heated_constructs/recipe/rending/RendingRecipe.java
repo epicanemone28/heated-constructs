@@ -97,7 +97,7 @@ public class RendingRecipe implements Recipe<SingleRecipeInput> {
             ).forGetter(RendingRecipe::getOutputList)
         ).apply(instance,RendingRecipe::new));
 
-        public final StreamCodec<RegistryFriendlyByteBuf, RendingRecipe> STREAM_CODEC = StreamCodec.of(RendingRecipe.Serializer::toNetwork,RendingRecipe.Serializer::fromNetwork);
+        public final StreamCodec<RegistryFriendlyByteBuf, RendingRecipe> STREAM_CODEC = StreamCodec.of(Serializer::toNetwork, Serializer::fromNetwork);
 
         @Override
         public MapCodec<RendingRecipe> codec() {

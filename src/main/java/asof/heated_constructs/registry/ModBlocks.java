@@ -22,14 +22,14 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-import static asof.heated_constructs.HeatedConstructs.MODID;
+import static asof.heated_constructs.HeatedConstructs.MOD_ID;
 
 public class ModBlocks {
 
     public static EnumProperty<HeatLevel> HEAT_LEVEL = EnumProperty.create("heat",HeatLevel.class);
 
-    public static DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MODID);
-    public static DeferredRegister.Items BLOCK_ITEMS = DeferredRegister.createItems(MODID);
+    public static DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MOD_ID);
+    public static DeferredRegister.Items BLOCK_ITEMS = DeferredRegister.createItems(MOD_ID);
 
     static BlockBehaviour.Properties scarProps =
         BlockBehaviour.Properties.ofFullCopy(Blocks.CUT_COPPER)

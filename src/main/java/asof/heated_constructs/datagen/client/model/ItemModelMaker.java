@@ -1,4 +1,4 @@
-package asof.heated_constructs.datagen;
+package asof.heated_constructs.datagen.client.model;
 
 import asof.heated_constructs.registry.ModBlocks;
 import asof.heated_constructs.registry.ModFluids;

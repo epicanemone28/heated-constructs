@@ -20,10 +20,10 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.UUID;
 
-import static asof.heated_constructs.HeatedConstructs.MODID;
+import static asof.heated_constructs.HeatedConstructs.MOD_ID;
 import static asof.heated_constructs.registry.ModBlocks.HEAT_LEVEL;
 
-@EventBusSubscriber(modid = MODID)
+@EventBusSubscriber(modid = MOD_ID)
 public class ServerHeatNetwork implements HeatNetwork {
     HashSet<BlockPos> positions = new HashSet<>();
     UUID networkID;

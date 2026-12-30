@@ -34,9 +34,9 @@ import org.slf4j.Logger;
 import javax.annotation.Nullable;
 import java.util.*;
 
-import static asof.heated_constructs.HeatedConstructs.MODID;
+import static asof.heated_constructs.HeatedConstructs.MOD_ID;
 
-@EventBusSubscriber(modid = MODID)
+@EventBusSubscriber(modid = MOD_ID)
 public class FluidNetwork {
     Set<PipeNode> nodes = new HashSet<>();
     Set<PipeSpan> spans = new HashSet<>();

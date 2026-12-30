@@ -170,7 +170,7 @@ public class ForgingRecipe implements Recipe<RatioedRecipeInput> {
             ItemStack.CODEC.optionalFieldOf("waste").forGetter(ForgingRecipe::getRawWasteAsOptional)
         ).apply(instance, ForgingRecipe::new));
 
-        public final StreamCodec<RegistryFriendlyByteBuf, ForgingRecipe> STREAM_CODEC = StreamCodec.of(ForgingRecipe.Serializer::toNetwork, ForgingRecipe.Serializer::fromNetwork);
+        public final StreamCodec<RegistryFriendlyByteBuf, ForgingRecipe> STREAM_CODEC = StreamCodec.of(Serializer::toNetwork, Serializer::fromNetwork);
 
         @Override
         public MapCodec<ForgingRecipe> codec() {

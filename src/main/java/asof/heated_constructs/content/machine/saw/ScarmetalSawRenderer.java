@@ -28,7 +28,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.ArrayList;
 import java.util.Random;
 
-import static asof.heated_constructs.HeatedConstructs.MODID;
+import static asof.heated_constructs.HeatedConstructs.MOD_ID;
 import static asof.heated_constructs.registry.ModBlocks.HEAT_LEVEL;
 
 @ParametersAreNonnullByDefault
@@ -43,7 +43,7 @@ public class ScarmetalSawRenderer implements BlockEntityRenderer<ScarmetalSawBlo
         blockEntityRenderDispatcher = context.getBlockEntityRenderDispatcher();
     }
 
-    static ModelResourceLocation sawModelLocation = ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(MODID,"block/pieces/sawblade"));
+    static ModelResourceLocation sawModelLocation = ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(MOD_ID,"block/pieces/sawblade"));
     public static void collectModels(ArrayList<ModelResourceLocation> list){
         list.add(sawModelLocation);
     }

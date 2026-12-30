@@ -27,7 +27,7 @@ import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.ArrayList;
 import java.util.Random;
 
-import static asof.heated_constructs.HeatedConstructs.MODID;
+import static asof.heated_constructs.HeatedConstructs.MOD_ID;
 
 @ParametersAreNonnullByDefault
 public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntity> {
@@ -41,7 +41,7 @@ public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntity> {
         blockEntityRenderDispatcher = context.getBlockEntityRenderDispatcher();
     }
 
-    static ModelResourceLocation turbineModelLocation = ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(MODID,"block/pieces/small_turbine"));
+    static ModelResourceLocation turbineModelLocation = ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(MOD_ID,"block/pieces/small_turbine"));
     public static void collectModels(ArrayList<ModelResourceLocation> list){
         list.add(turbineModelLocation);
     }

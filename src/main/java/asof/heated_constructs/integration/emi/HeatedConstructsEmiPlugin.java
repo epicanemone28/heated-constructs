@@ -14,7 +14,7 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 
 import java.util.List;
 
-import static asof.heated_constructs.HeatedConstructs.MODID;
+import static asof.heated_constructs.HeatedConstructs.MOD_ID;
 import static asof.heated_constructs.registry.ModBlocks.*;
 import static asof.heated_constructs.registry.ModRecipes.*;
 
@@ -23,21 +23,21 @@ public final class HeatedConstructsEmiPlugin implements EmiPlugin {
 
     private static final EmiStack SAW_WORKSTATION = EmiStack.of(SCARMETAL_SAW.get());
     public static EmiRecipeCategory RENDING_CATEGORY  = new EmiRecipeCategory(
-            ResourceLocation.fromNamespaceAndPath(MODID,"rending"),
+            ResourceLocation.fromNamespaceAndPath(MOD_ID,"rending"),
             SAW_WORKSTATION,
             SAW_WORKSTATION
     );
 
     private static final EmiStack FORGE_WORKSTATION = EmiStack.of(BLAST_ALLOY_FORGE.get());
     public static EmiRecipeCategory FORGING_CATEGORY  = new EmiRecipeCategory(
-            ResourceLocation.fromNamespaceAndPath(MODID,"forging"),
+            ResourceLocation.fromNamespaceAndPath(MOD_ID,"forging"),
             FORGE_WORKSTATION,
             FORGE_WORKSTATION
     );
 
     private static final EmiStack MIXER_WORKSTATION = EmiStack.of(MIXER.get());
     public static EmiRecipeCategory MIXING_CATEGORY  = new EmiRecipeCategory(
-            ResourceLocation.fromNamespaceAndPath(MODID,"mixing"),
+            ResourceLocation.fromNamespaceAndPath(MOD_ID,"mixing"),
             MIXER_WORKSTATION,
             MIXER_WORKSTATION
     );

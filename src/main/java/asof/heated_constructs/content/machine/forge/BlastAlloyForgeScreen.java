@@ -1,10 +1,8 @@
 package asof.heated_constructs.content.machine.forge;
 
 import asof.heated_constructs.recipe.forging.ForgeRecipeMatch;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -17,12 +15,10 @@ import net.minecraft.world.item.crafting.RecipeManager;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 import java.text.DecimalFormat;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
-import java.util.stream.Collectors;
 
-import static asof.heated_constructs.HeatedConstructs.MODID;
+import static asof.heated_constructs.HeatedConstructs.MOD_ID;
 
 @ParametersAreNonnullByDefault
 public class BlastAlloyForgeScreen extends AbstractContainerScreen<BlastAlloyForgeMenu> {
@@ -32,7 +28,7 @@ public class BlastAlloyForgeScreen extends AbstractContainerScreen<BlastAlloyFor
 
 
     private static final DecimalFormat twoZeros = new DecimalFormat("00");
-    private static final Style percentFontStyle = Style.EMPTY.withFont(ResourceLocation.fromNamespaceAndPath(MODID,"percentage"));
+    private static final Style percentFontStyle = Style.EMPTY.withFont(ResourceLocation.fromNamespaceAndPath(MOD_ID,"percentage"));
 
     private static final int[] colors = new int[]{
             FastColor.ARGB32.opaque(0xff4040),
@@ -53,7 +49,7 @@ public class BlastAlloyForgeScreen extends AbstractContainerScreen<BlastAlloyFor
             items.add(menu.forgeSlots[i].getItem());
         }
 
-        ResourceLocation background = ResourceLocation.fromNamespaceAndPath(MODID,"textures/gui/container/blast_alloy_forge.png");
+        ResourceLocation background = ResourceLocation.fromNamespaceAndPath(MOD_ID,"textures/gui/container/blast_alloy_forge.png");
         guiGraphics.blit(background,
                 leftPos,topPos,
                 0,0,176,166

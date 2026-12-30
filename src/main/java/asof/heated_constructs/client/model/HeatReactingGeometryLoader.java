@@ -7,11 +7,11 @@ import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
 
-import static asof.heated_constructs.HeatedConstructs.MODID;
+import static asof.heated_constructs.HeatedConstructs.MOD_ID;
 
 public class HeatReactingGeometryLoader implements IGeometryLoader<MyGeometry> {
     public static final HeatReactingGeometryLoader INSTANCE = new HeatReactingGeometryLoader();
-    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(MODID,"heat_reacting");
+    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(MOD_ID,"heat_reacting");
 
     private HeatReactingGeometryLoader() {}
 

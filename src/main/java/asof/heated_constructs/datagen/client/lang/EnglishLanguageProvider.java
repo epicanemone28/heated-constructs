@@ -1,9 +1,9 @@
-package asof.heated_constructs.datagen;
+package asof.heated_constructs.datagen.client.lang;
 
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.LanguageProvider;
 
-import static asof.heated_constructs.HeatedConstructs.MODID;
+import static asof.heated_constructs.HeatedConstructs.MOD_ID;
 
 /**
  * Provides English names, tooltips and messages for the mod and its integrations.
@@ -13,7 +13,7 @@ public final class EnglishLanguageProvider extends LanguageProvider {
      * @param output shared pack output supplied by the data generator
      */
     public EnglishLanguageProvider(PackOutput output) {
-        super(output, MODID, "en_us");
+        super(output, MOD_ID, "en_us");
     }
 
     @Override

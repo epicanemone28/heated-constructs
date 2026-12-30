@@ -12,11 +12,11 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.function.Supplier;
 
-import static asof.heated_constructs.HeatedConstructs.MODID;
+import static asof.heated_constructs.HeatedConstructs.MOD_ID;
 
 public class ModRecipes {
-    public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, MODID);
-    public static final DeferredRegister<RecipeType<?>> RECIPE_TYPES = DeferredRegister.create(Registries.RECIPE_TYPE, MODID);
+    public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, MOD_ID);
+    public static final DeferredRegister<RecipeType<?>> RECIPE_TYPES = DeferredRegister.create(Registries.RECIPE_TYPE, MOD_ID);
 
     public static final Supplier<RecipeSerializer<?>> RENDING_RECIPE_SERIALIZER =
             RECIPE_SERIALIZERS.register("rending", RendingRecipe.Serializer::new);
@@ -36,7 +36,7 @@ public class ModRecipes {
         return new RecipeType<>()
         {
             public String toString() {
-                return MODID + ":" + identifier;
+                return MOD_ID + ":" + identifier;
             }
         };
     }

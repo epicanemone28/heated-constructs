@@ -1,4 +1,4 @@
-package asof.heated_constructs.datagen;
+package asof.heated_constructs.datagen.common;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -12,19 +12,19 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
-import static asof.heated_constructs.HeatedConstructs.MODID;
+import static asof.heated_constructs.HeatedConstructs.MOD_ID;
 
 /**
  * Collects JSON files for one pack type and writes them through Minecraft’s
  * data cache. Each output path must be unique within the provider.
  */
-abstract class JsonProvider implements DataProvider {
+public abstract class JsonProvider implements DataProvider {
     private static final Gson GSON = new Gson();
     private final Path root;
     private final Map<Path, JsonObject> files = new LinkedHashMap<>();
 
-    JsonProvider(PackOutput output, PackOutput.Target target) {
-        root = output.getOutputFolder(target);
+    protected JsonProvider(PackOutput output, PackOutput.Target target) {
+        root = output.getOutputFolder(target).toAbsolutePath().normalize();
     }
 
     /** Declares this run’s files through {@link #add(String, JsonObject)}. */
@@ -35,7 +35,7 @@ abstract class JsonProvider implements DataProvider {
      * @param json content to write
      */
     protected void add(String path, JsonObject json) {
-        add(MODID, path, json);
+        add(MOD_ID, path, json);
     }
 
     /**
@@ -58,6 +58,9 @@ abstract class JsonProvider implements DataProvider {
      * @throws IllegalArgumentException if a key occurs twice
      */
     protected static JsonObject object(Object... fields) {
+        if (fields.length % 2 != 0) {
+            throw new IllegalArgumentException("Expected key/value pairs");
+        }
         JsonObject json = new JsonObject();
         for (int i = 0; i < fields.length; i += 2) {
             String key = (String) fields[i];
@@ -73,13 +76,15 @@ abstract class JsonProvider implements DataProvider {
     public CompletableFuture<?> run(CachedOutput cache) {
         files.clear();
         generate();
-        return CompletableFuture.allOf(files.entrySet().stream()
+        var pending = new LinkedHashMap<>(files);
+        files.clear();
+        return CompletableFuture.allOf(pending.entrySet().stream()
                 .map(entry -> DataProvider.saveStable(cache, entry.getValue(), entry.getKey()))
                 .toArray(CompletableFuture[]::new));
     }
 
     @Override
     public String getName() {
-        return MODID + " / " + getClass().getSimpleName();
+        return MOD_ID + " / " + getClass().getSimpleName();
     }
 }

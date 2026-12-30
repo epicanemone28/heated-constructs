@@ -30,18 +30,18 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import static asof.heated_constructs.HeatedConstructs.MODID;
+import static asof.heated_constructs.HeatedConstructs.MOD_ID;
 
 /**
  * Derives one saw recipe per unambiguous log after the server has bound item tags.
  * The recipe manager owns the results and synchronizes them to both recipe viewers.
  * A new datapack load supplies a fresh manager without the previous derived recipes.
  */
-@EventBusSubscriber(modid = MODID)
+@EventBusSubscriber(modid = MOD_ID)
 public final class LogRendingRecipes {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final TagKey<Item> EXCLUDED_LOGS = TagKey.create(Registries.ITEM,
-            ResourceLocation.fromNamespaceAndPath(MODID, "excluded_log_rending"));
+            ResourceLocation.fromNamespaceAndPath(MOD_ID, "excluded_log_rending"));
 
     private LogRendingRecipes() {}
 
@@ -79,7 +79,7 @@ public final class LogRendingRecipes {
             }
 
             ResourceLocation logName = BuiltInRegistries.ITEM.getKey(log);
-            ResourceLocation recipeName = ResourceLocation.fromNamespaceAndPath(MODID,
+            ResourceLocation recipeName = ResourceLocation.fromNamespaceAndPath(MOD_ID,
                     "rending/logs/" + logName.getNamespace() + "/" + logName.getPath());
             if (manager.byKey(recipeName).isPresent()) {
                 return;

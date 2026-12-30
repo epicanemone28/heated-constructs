@@ -14,11 +14,11 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
-import static asof.heated_constructs.HeatedConstructs.MODID;
+import static asof.heated_constructs.HeatedConstructs.MOD_ID;
 
 
 public class RendingEmiRecipe implements EmiRecipe {
-    static ResourceLocation texture = ResourceLocation.fromNamespaceAndPath(MODID,"textures/gui/sprites/widget/rending_output_bg.png");
+    static ResourceLocation texture = ResourceLocation.fromNamespaceAndPath(MOD_ID,"textures/gui/sprites/widget/rending_output_bg.png");
 
     EmiIngredient input;
     List<EmiStack> outputs = new ArrayList<>();

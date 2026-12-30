@@ -15,20 +15,20 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.RecipeHolder;
 
-import static asof.heated_constructs.HeatedConstructs.MODID;
+import static asof.heated_constructs.HeatedConstructs.MOD_ID;
 
 @JeiPlugin
 public final class HeatedConstructsJeiPlugin implements IModPlugin {
     private static final RecipeType<RecipeHolder<ForgingRecipe>> FORGING =
-            RecipeType.createRecipeHolderType(ResourceLocation.fromNamespaceAndPath(MODID, "forging"));
+            RecipeType.createRecipeHolderType(ResourceLocation.fromNamespaceAndPath(MOD_ID, "forging"));
     private static final RecipeType<RecipeHolder<MixingRecipe>> MIXING =
-            RecipeType.createRecipeHolderType(ResourceLocation.fromNamespaceAndPath(MODID, "mixing"));
+            RecipeType.createRecipeHolderType(ResourceLocation.fromNamespaceAndPath(MOD_ID, "mixing"));
     private static final RecipeType<RecipeHolder<RendingRecipe>> RENDING =
-            RecipeType.createRecipeHolderType(ResourceLocation.fromNamespaceAndPath(MODID, "rending"));
+            RecipeType.createRecipeHolderType(ResourceLocation.fromNamespaceAndPath(MOD_ID, "rending"));
 
     @Override
     public ResourceLocation getPluginUid() {
-        return ResourceLocation.fromNamespaceAndPath(MODID, "jei");
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, "jei");
     }
 
     @Override
