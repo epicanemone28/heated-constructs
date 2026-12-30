@@ -17,8 +17,10 @@ import net.minecraft.world.item.crafting.RecipeManager;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 import java.text.DecimalFormat;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.stream.Collectors;
 
 import static asof.heated_constructs.HeatedConstructs.MODID;
 
@@ -74,15 +76,18 @@ public class BlastAlloyForgeScreen extends AbstractContainerScreen<BlastAlloyFor
 
             int color = colors[matchI];
 
-
+            List<ItemStack> inputItems = m.slots.stream().map(v->menu.forgeSlots[v].getItem()).toList();
+            double probability = m.recipe.probability(inputItems);
 
             MutableComponent recipeText = Component.empty();
             String id = m.id.toString();
 
-            recipeText.append(Component.literal("ABCDE".charAt(matchI)+" ").withStyle(percentFontStyle));
 
             // TODO: make recipe chance a thing and then display it here. also maybe fudge the numbers because people hate actual RNG
-            recipeText.append(Component.literal(twoZeros.format(random.nextInt(100))+"%").withStyle(percentFontStyle));
+            recipeText.append(Component.literal(twoZeros.format(probability*100)+"%").withStyle(percentFontStyle));
+
+            recipeText.append(Component.literal("ABCDE".charAt(matchI)+"?").withStyle(percentFontStyle));
+            recipeText.append(Component.literal(" +"));
 
             // TODO: replace with something in the recipe data itself..
             if(id.contains("alloy")){
@@ -112,7 +117,17 @@ public class BlastAlloyForgeScreen extends AbstractContainerScreen<BlastAlloyFor
             guiGraphics.setColor(1,1,1,1);
 
 
-            guiGraphics.drawString(minecraft.font,recipeText,leftPos+79,topPos+22+matchI*11,color);
+            guiGraphics.drawString(minecraft.font,recipeText,leftPos+79,topPos+21+matchI*11,color);
         }
+    }
+
+    @Override
+    public void render(GuiGraphics guiGraphics, int x, int y, float dt) {
+        super.render(guiGraphics, x, y, dt);
+    }
+
+    @Override
+    protected void renderTooltip(GuiGraphics guiGraphics, int x, int y) {
+        super.renderTooltip(guiGraphics, x, y);
     }
 }

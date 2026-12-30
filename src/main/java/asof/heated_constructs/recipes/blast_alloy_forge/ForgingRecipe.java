@@ -47,17 +47,12 @@ public class ForgingRecipe implements Recipe<RatioedRecipeInput> {
         return true;
     }
 
-    public List<ItemStack> process(List<ItemStack> items){
+    public double probability(List<ItemStack> items){
         double successChance = 1;
-        ItemStack waste = this.waste;
-        if(this.waste == null) waste = new ItemStack(Items.COBWEB);
-        NonNullList<ItemStack> outputs = NonNullList.withSize(items.size(),ItemStack.EMPTY);
-
         List<ItemStack> availableStacks = new ArrayList<>(items);
-
         HashMap<WeightedIngredient,Integer> tallies = new HashMap<>();
-        int totalItems = 0;
 
+        int totalItems = 0;
         for(ItemStack item : availableStacks) totalItems += item.getCount();
 
         for(WeightedIngredient ing : this.ingredientRatios){
@@ -70,12 +65,30 @@ public class ForgingRecipe implements Recipe<RatioedRecipeInput> {
                     iterator.remove();
                 }
             }
+            double fraction = (double) tally/totalItems;
+            if(fraction > ing.maxFraction) successChance *= 0.75/Math.pow(1+Math.abs(ing.maxFraction-fraction),15);
+            if(fraction < ing.minFraction) successChance *= 0.75/Math.pow(1+Math.abs(ing.minFraction-fraction),15);
             tallies.put(ing,tally);
         }
+
+        return successChance;
+    }
+
+    public List<ItemStack> process(List<ItemStack> items){
+        double successChance = probability(items);
+
+        ItemStack waste = this.waste;
+        if(this.waste == null) waste = new ItemStack(Items.COBWEB);
+        NonNullList<ItemStack> outputs = NonNullList.withSize(items.size(),ItemStack.EMPTY);
+
+        int totalItems = 0;
+
+        for(ItemStack item : items) totalItems += item.getCount();
 
         int resultItems = (int) (totalItems * this.outputMult);
 
         ItemStack result = this.result;
+        if(Math.random()>successChance) result = new ItemStack(Items.DIRT,1);
 
         int baseItemsPerSlot = Math.floorDiv(resultItems,items.size());
         int remainderItems = resultItems - baseItemsPerSlot*items.size();
