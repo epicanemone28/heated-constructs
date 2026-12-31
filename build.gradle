@@ -1,4 +1,6 @@
+//file:noinspection SpellCheckingInspection
 import java.time.Duration
+import net.neoforged.moddevgradle.dsl.ModModel
 
 plugins {
     id 'java-library'
@@ -10,8 +12,12 @@ plugins {
 group = mod_group_id
 version = mod_version
 
+final String modId = providers.gradleProperty('mod_id').get()
+final String projectDirectoryPath = layout.projectDirectory.asFile.absolutePath
+final SourceSet mainSourceSet = sourceSets.named('main').get()
+
 base {
-    archivesName.set(mod_id)
+    archivesName.set(modId)
 }
 
 // Feature configuration
@@ -24,21 +30,43 @@ def isFeatureEnabled = { String name, boolean fallback = false ->
 def enhanced = isFeatureEnabled('enhancedHotswap')
 def agent = isFeatureEnabled('withHotswapAgent')
 def live = isFeatureEnabled('liveDatagen')
+
 if ((agent && !enhanced) || (live && !agent)) {
     throw new GradleException('Debug Live Datagen needs HotswapAgent and the agent needs enhanced HotSwap.')
 }
+
 ['clientHeap', 'serverHeap', 'gameTestHeap', 'dataHeap'].each { key ->
-    if (!(providers.gradleProperty(key).get() ==~ /[1-9][0-9]*[mMgG]/)) throw new GradleException("Invalid $key")
+    if (!(providers.gradleProperty(key).get() ==~ /[1-9][0-9]*[mMgG]/)) {
+        throw new GradleException("Invalid $key")
+    }
 }
+
 ['debounceMs': 1..60000, 'timeoutSeconds': 1..3600, 'reloadRetries': 0..10].each { key, range ->
     if (!(providers.gradleProperty("live.$key").get().toInteger() in range)) {
         throw new GradleException("live.$key must be in $range")
     }
 }
 
+final Map<String, String> liveSystemProperties = [
+        'debounceMs',
+        'timeoutSeconds',
+        'reloadRetries',
+        'diagnostics'
+].collectEntries { String key ->
+    String propertyName = "heated_constructs.${key}".toString()
+    String propertyValue = providers.gradleProperty("live.${key}".toString()).get()
+
+    [(propertyName): propertyValue]
+}
+
 def liveStage = providers.gradleProperty('liveStage').getOrElse('none')
-if (liveStage != 'none') layout.buildDirectory.set(layout.projectDirectory.dir('build/live'))
+
+if (liveStage != 'none') {
+    layout.buildDirectory.set(layout.projectDirectory.dir('build/live'))
+}
+
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
 def debugLauncher = javaToolchains.launcherFor {
     languageVersion = JavaLanguageVersion.of(21)
     vendor = JvmVendorSpec.JETBRAINS
@@ -159,13 +187,13 @@ neoForge {
             disableIdeRun()
 
             systemProperty 'forge.logging.markers', 'REGISTRIES'
-            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+            systemProperty 'neoforge.enabledGameTestNamespaces', modId
 
             logLevel = org.slf4j.event.Level.DEBUG
         }
 
-        ['client', 'server'].each { side ->
-            [false, true].each { debug ->
+        ['client', 'server'].each { String side ->
+            [false, true].each { boolean debug ->
                 create(side + (debug ? 'Debug' : '')) {
                     if (side == 'client') {
                         client()
@@ -175,23 +203,34 @@ neoForge {
                         programArgument '--nogui'
                         gameDirectory.set(file('run/server'))
                     }
+
                     jvmArgument "-Xmx${providers.gradleProperty(side + 'Heap').get()}"
+
                     if (debug) {
                         int port = providers.gradleProperty(side + 'DebugPort').get().toInteger()
+
                         if (!(port in 1..65535) || clientDebugPort == serverDebugPort) {
                             throw new GradleException('Choose distinct client and server ports between 1 and 65535')
                         }
+
                         jvmArgument "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:$port"
+
                         if (isFeatureEnabled('live.profile')) {
                             jvmArgument '-XX:StartFlightRecording=settings=profile,maxage=10m,maxsize=256m,dumponexit=true,filename=live-debug.jfr'
                         }
-                        if (enhanced) jvmArgument '-XX:+AllowEnhancedClassRedefinition'
-                        if (agent) jvmArgument "-XX:HotswapAgent=${hotswapAgentMode}"
-                        systemProperty 'heated_constructs.liveDatagen', live.toString()
-                        systemProperty 'heated_constructs.projectDir', project.projectDir.absolutePath
-                        ['debounceMs', 'timeoutSeconds', 'reloadRetries', 'diagnostics'].each { key ->
-                            systemProperty "heated_constructs.$key", providers.gradleProperty("live.$key").get()
+
+                        if (enhanced) {
+                            jvmArgument '-XX:+AllowEnhancedClassRedefinition'
                         }
+
+                        if (agent) {
+                            jvmArgument "-XX:HotswapAgent=${hotswapAgentMode}"
+                        }
+
+                        systemProperty 'heated_constructs.liveDatagen', live.toString()
+                        systemProperty 'heated_constructs.projectDir', projectDirectoryPath
+
+                        systemProperties.putAll(liveSystemProperties)
                     }
                 }
             }
@@ -205,30 +244,38 @@ neoForge {
         }
 
         // Isolated data generation runs
-        [data      : '--all',
-         clientData: '--client',
-         serverData: '--server'
-        ].each { name, side ->
-            create(name) {
+        [
+                data      : '--all',
+                clientData: '--client',
+                serverData: '--server'
+        ].each { String runName, String dataSide ->
+            create(runName) {
                 data()
-                if (liveStage != 'none') logLevel = org.slf4j.event.Level.INFO
+
+                if (liveStage != 'none') {
+                    logLevel = org.slf4j.event.Level.INFO
+                }
+
                 jvmArgument "-Xmx$dataHeap"
 
-                gameDirectory.set(file("run/datagen/${name}"))
+                gameDirectory.set(file("run/datagen/${runName}"))
 
-                programArguments.addAll(
-                        '--mod', mod_id,
-                        side,
-                        '--output', file('src/generated/resources').absolutePath,
-                        '--existing', file('src/main/resources').absolutePath
-                )
+                programArguments.addAll([
+                        '--mod',
+                        modId,
+                        dataSide,
+                        '--output',
+                        file('src/generated/resources').absolutePath,
+                        '--existing',
+                        file('src/main/resources').absolutePath
+                ])
             }
         }
     }
 
     mods {
-        "${mod_id}" {
-            sourceSet(sourceSets.main)
+        register(modId) { ModModel mod ->
+            mod.sourceSet(mainSourceSet)
         }
     }
 }
@@ -237,14 +284,15 @@ neoForge {
 apply from: 'gradle/heat-textures.gradle'
 
 // Development helpers are compiled for IDE runs but never shipped.
-sourceSets.main.java.srcDir('src/development/java')
+mainSourceSet.java.srcDir('src/development/java')
+
 tasks.withType(Jar).configureEach {
     exclude('asof/heated_constructs/development/**')
 }
 
 // Generated resources
-sourceSets.main.resources.srcDir('src/generated/resources')
-sourceSets.main.resources.exclude('.cache/**')
+mainSourceSet.resources.srcDir('src/generated/resources')
+mainSourceSet.resources.exclude('.cache/**')
 
 // Mod metadata
 def metadataProperties = [
@@ -270,7 +318,7 @@ def generateModMetadata = tasks.register('generateModMetadata', ProcessResources
     expand(metadataProperties)
 }
 
-sourceSets.main.resources.srcDir(generateModMetadata)
+mainSourceSet.resources.srcDir(generateModMetadata)
 
 neoForge.ideSyncTask(generateModMetadata)
 
@@ -343,19 +391,23 @@ if (liveStage != 'none') {
     if (!(liveStage in ['runData', 'runClientData', 'runServerData', 'processResources'])) {
         throw new GradleException('Unknown liveStage')
     }
+
     tasks.register('stageLiveResources', Sync) {
         dependsOn(liveStage)
-        from(sourceSets.main.resources)
+        from(mainSourceSet.resources)
         into(layout.buildDirectory.dir('stage'))
         duplicatesStrategy = DuplicatesStrategy.FAIL
     }
 }
 
 // Maven publishing
+def javaComponentProvider = components.named('java')
+
 publishing {
     publications {
-        register('mavenJava', MavenPublication) {
-            from(components.java)
+        register('mavenJava', MavenPublication) { MavenPublication publication ->
+            SoftwareComponent javaComponent = javaComponentProvider.get()
+            publication.from(javaComponent)
         }
     }
 
@@ -375,17 +427,20 @@ idea {
     }
 }
 
-sourceSets.create('liveChecks') {
-    compileClasspath += sourceSets.main.output
-    runtimeClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
+def liveChecksSourceSet = sourceSets.register('liveChecks') { SourceSet checksSourceSet ->
+    checksSourceSet.compileClasspath += mainSourceSet.output
+    checksSourceSet.runtimeClasspath += mainSourceSet.output + mainSourceSet.compileClasspath
 }
 
 def liveChecks = tasks.register('liveChecks', JavaExec) {
     group = 'verification'
     workingDir = layout.buildDirectory.get().asFile
-    classpath = sourceSets.liveChecks.runtimeClasspath
+    classpath = liveChecksSourceSet.get().runtimeClasspath
     mainClass = 'asof.heated_constructs.development.LiveChecks'
     enableAssertions = true
     timeout = Duration.ofSeconds(45)
 }
-tasks.named('check') { dependsOn(liveChecks) }
+
+tasks.named('check') {
+    dependsOn(liveChecks)
+}
