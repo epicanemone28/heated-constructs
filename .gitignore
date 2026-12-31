@@ -120,3 +120,5 @@ runs/
 
 # NeoForge data generator output and provider caches
 /src/generated/
+/.run/Zip Project.run.xml
+/.run/Zip-Project.ps1
