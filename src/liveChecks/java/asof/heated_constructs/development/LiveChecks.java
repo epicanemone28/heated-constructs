@@ -1,92 +1,336 @@
 package asof.heated_constructs.development;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.Comparator;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import static asof.heated_constructs.development.SourceWatcher.Work.*;
 
 public final class LiveChecks {
+
+    private static final int WATCH_TIMEOUT = 100;
+
+    private static final String RELOAD_RETRIES_PROPERTY =
+            "heated_constructs.reloadRetries";
+
+    private LiveChecks() {
+    }
+
     public static void main(String[] args) throws Exception {
         Path root = Files.createTempDirectory("live-check");
-        try {
-            Path assets = Files.createDirectories(root.resolve("src/main/resources/assets/example"));
-            try (var watcher = new SourceWatcher(root)) {
-                Path file = assets.resolve("lang.json");
-                Files.writeString(file, "a");
-                assert watcher.next(100) == SYNC;
-                Files.writeString(file, "b");
-                assert watcher.next(100) == SYNC;
-                Path temp = Files.writeString(assets.resolve("edit.tmp"), "c");
-                Files.move(temp, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-                assert watcher.next(100) == SYNC;
-                Path renamed = Files.move(file, assets.resolve("new.json"));
-                assert watcher.next(100) == SYNC;
-                Files.delete(renamed);
-                assert watcher.next(100) == SYNC;
-                Files.writeString(assets.resolve("ignore.bak"), "test");
-                assert watcher.next(100) == NONE;
-                Path folder = Files.createDirectories(assets.resolve("new/models"));
-                assert watcher.next(100) == SYNC;
-                Files.writeString(folder.resolve("item.json"), "{}");
-                assert watcher.next(100) == SYNC;
-            }
-            assert CLIENT.merge(SERVER) == ALL;
-            assert SYNC.merge(CLIENT) == CLIENT;
-            assert SourceWatcher.classify("src/main/java/a/network/HeatNetwork.java") == NONE;
-            assert SourceWatcher.classify("src/main/java/a/network/HeatLevel.java") == ALL;
-            assert SourceWatcher.classify("src/main/java/a/datagen/client/Lang.java") == CLIENT;
-            assert SourceWatcher.classify("src/main/java/a/datagen/server/Recipe.java") == SERVER;
-            Path stage = Files.createDirectory(root.resolve("stage"));
-            Files.createDirectory(stage.resolve("META-INF"));
-            Path resource = Files.createDirectories(stage.resolve("assets/example")).resolve("item.json");
-            Files.writeString(resource, "1");
-            Path target = root.resolve("output");
-            ResourceSync sync = new ResourceSync(target);
-            var first = sync.publish(stage);
-            assert first.added().size() == 1 && !first.affects("data");
-            var stamp = Files.getLastModifiedTime(target.resolve(stage.relativize(resource)));
-            assert !sync.publish(stage).affects("assets");
-            assert stamp.equals(Files.getLastModifiedTime(target.resolve(stage.relativize(resource))));
-            Files.writeString(resource, "2");
-            assert sync.publish(stage).modified().size() == 1;
-            Files.delete(resource);
-            assert sync.publish(stage).removed().size() == 1;
 
-            var client = ReloadCoordinator.CLIENT;
-            var server = ReloadCoordinator.SERVER;
-            client.queue(first);
-            server.queue(new ResourceSync.Changes(Set.of(Path.of("data/test")), Set.of(), Set.of()));
-            var running = new CompletableFuture<Void>();
+        try {
+            checkSourceWatcher(root);
+            checkWorkMerging();
+            checkSourceClassification();
+
+            ResourceSync.Changes changes = checkResourceSync(root);
+
+            checkReloadCoordinator(changes);
+
+            System.out.println("All live checks passed.");
+        } finally {
+            deleteDirectory(root);
+        }
+    }
+
+    private static void checkSourceWatcher(Path root) throws Exception {
+        Path assets = Files.createDirectories(
+                root.resolve("src/main/resources/assets/example")
+        );
+
+        try (var watcher = new SourceWatcher(root)) {
+            Path file = assets.resolve("lang.json");
+
+            Files.writeString(file, "a");
+            expectWork(watcher, SourceWatcher.Work.SYNC, "Resource creation");
+
+            Files.writeString(file, "b");
+            expectWork(watcher, SourceWatcher.Work.SYNC, "Resource modification");
+
+            Path temporary = Files.writeString(
+                    assets.resolve("edit.tmp"),
+                    "c"
+            );
+
+            Files.move(
+                    temporary,
+                    file,
+                    StandardCopyOption.ATOMIC_MOVE,
+                    StandardCopyOption.REPLACE_EXISTING
+            );
+
+            expectWork(watcher, SourceWatcher.Work.SYNC, "Atomic resource replacement");
+
+            Path renamed = Files.move(
+                    file,
+                    assets.resolve("new.json")
+            );
+
+            expectWork(watcher, SourceWatcher.Work.SYNC, "Resource rename");
+
+            Files.delete(renamed);
+            expectWork(watcher, SourceWatcher.Work.SYNC, "Resource deletion");
+
+            Files.writeString(assets.resolve("ignore.bak"), "test");
+            expectWork(watcher, SourceWatcher.Work.NONE, "Backup file exclusion");
+
+            Path models = Files.createDirectories(
+                    assets.resolve("new/models")
+            );
+
+            expectWork(watcher, SourceWatcher.Work.SYNC, "Directory creation");
+
+            Files.writeString(models.resolve("item.json"), "{}");
+            expectWork(watcher, SourceWatcher.Work.SYNC, "Nested resource creation");
+        }
+    }
+
+    private static void checkWorkMerging() {
+        expectEquals(
+                SourceWatcher.Work.ALL,
+                SourceWatcher.Work.CLIENT.merge(SourceWatcher.Work.SERVER),
+                "Client and server work merging"
+        );
+
+        expectEquals(
+                SourceWatcher.Work.CLIENT,
+                SourceWatcher.Work.SYNC.merge(SourceWatcher.Work.CLIENT),
+                "Sync and client work merging"
+        );
+    }
+
+    private static void checkSourceClassification() {
+        expectEquals(
+                SourceWatcher.Work.NONE,
+                SourceWatcher.classify(
+                        "src/main/java/a/network/HeatNetwork.java"
+                ),
+                "Network source classification"
+        );
+
+        expectEquals(
+                SourceWatcher.Work.ALL,
+                SourceWatcher.classify(
+                        "src/main/java/a/network/HeatLevel.java"
+                ),
+                "Shared source classification"
+        );
+
+        expectEquals(
+                SourceWatcher.Work.CLIENT,
+                SourceWatcher.classify(
+                        "src/main/java/a/datagen/client/Lang.java"
+                ),
+                "Client datagen classification"
+        );
+
+        expectEquals(
+                SourceWatcher.Work.SERVER,
+                SourceWatcher.classify(
+                        "src/main/java/a/datagen/server/Recipe.java"
+                ),
+                "Server datagen classification"
+        );
+    }
+
+    private static ResourceSync.Changes checkResourceSync(
+            Path root
+    ) throws IOException {
+        Path stage = Files.createDirectory(root.resolve("stage"));
+        Path target = root.resolve("output");
+
+        Files.createDirectory(stage.resolve("META-INF"));
+
+        Path resource = Files.createDirectories(
+                stage.resolve("assets/example")
+        ).resolve("item.json");
+
+        Files.writeString(resource, "1");
+
+        var sync = new ResourceSync(target);
+        var first = sync.publish(stage);
+
+        expectEquals(1, first.added().size(), "Added resource count");
+
+        require(
+                !first.affects("data"),
+                "Asset publication must not affect server data"
+        );
+
+        Path published = target.resolve(stage.relativize(resource));
+        var originalTimestamp = Files.getLastModifiedTime(published);
+
+        var unchanged = sync.publish(stage);
+
+        require(
+                !unchanged.affects("assets"),
+                "Unchanged resources must not trigger asset updates"
+        );
+
+        expectEquals(
+                originalTimestamp,
+                Files.getLastModifiedTime(published),
+                "Unchanged resource timestamp"
+        );
+
+        Files.writeString(resource, "2");
+
+        expectEquals(
+                1,
+                sync.publish(stage).modified().size(),
+                "Modified resource count"
+        );
+
+        Files.delete(resource);
+
+        expectEquals(
+                1,
+                sync.publish(stage).removed().size(),
+                "Removed resource count"
+        );
+
+        return first;
+    }
+
+    private static void checkReloadCoordinator(
+            ResourceSync.Changes assetChanges
+    ) {
+        var client = ReloadCoordinator.CLIENT;
+        var server = ReloadCoordinator.SERVER;
+
+        var dataChanges = new ResourceSync.Changes(
+                Set.of(Path.of("data/test")),
+                Set.of(),
+                Set.of()
+        );
+
+        var running = new CompletableFuture<Void>();
+        var calls = new AtomicInteger();
+
+        String previousRetries = System.getProperty(
+                RELOAD_RETRIES_PROPERTY
+        );
+
+        try {
+            client.queue(assetChanges);
+            server.queue(dataChanges);
+
             client.tick(() -> running);
-            client.queue(first);
-            AtomicInteger calls = new AtomicInteger();
-            server.tick(() -> { throw new AssertionError(); });
+            client.queue(assetChanges);
+
+            server.tick(() -> unexpectedReload(
+                    "Server reload during active client reload"
+            ));
+
             running.complete(null);
+
             client.tick(() -> {
                 calls.incrementAndGet();
                 return CompletableFuture.completedFuture(null);
             });
-            assert calls.get() == 1;
-            client.tick(() -> { throw new AssertionError(); });
-            System.setProperty("heated_constructs.reloadRetries", "0");
-            server.queue(new ResourceSync.Changes(Set.of(Path.of("data/test")), Set.of(), Set.of()));
+
+            expectEquals(
+                    1,
+                    calls.get(),
+                    "Deferred client reload count"
+            );
+
+            client.tick(() -> unexpectedReload(
+                    "Redundant client reload"
+            ));
+
+            System.setProperty(RELOAD_RETRIES_PROPERTY, "0");
+
+            server.queue(dataChanges);
+
             server.tick(() -> {
                 calls.incrementAndGet();
-                return CompletableFuture.failedFuture(new IllegalStateException("expected test failure"));
+
+                return CompletableFuture.failedFuture(
+                        new IllegalStateException("Expected test failure")
+                );
             });
-            assert calls.get() == 2;
-            server.tick(() -> { throw new AssertionError(); });
-            server.queue(new ResourceSync.Changes(Set.of(Path.of("data/test")), Set.of(), Set.of()));
+
+            expectEquals(
+                    2,
+                    calls.get(),
+                    "Failed server reload count"
+            );
+
+            server.tick(() -> unexpectedReload(
+                    "Server reload retry when retries are disabled"
+            ));
+
+            server.queue(dataChanges);
             server.tick(() -> CompletableFuture.completedFuture(null));
+
             server.stopped();
-            server.tick(() -> { throw new AssertionError(); });
+
+            server.tick(() -> unexpectedReload(
+                    "Server reload after stopping"
+            ));
         } finally {
-            try (var paths = Files.walk(root)) {
-                for (Path path : paths.sorted(java.util.Comparator.reverseOrder()).toList()) Files.delete(path);
+            if (previousRetries == null) {
+                System.clearProperty(RELOAD_RETRIES_PROPERTY);
+            } else {
+                System.setProperty(
+                        RELOAD_RETRIES_PROPERTY,
+                        previousRetries
+                );
+            }
+        }
+    }
+
+    private static void expectWork(
+            SourceWatcher watcher,
+            SourceWatcher.Work expected,
+            String description
+    ) throws Exception {
+        expectEquals(
+                expected,
+                watcher.next(WATCH_TIMEOUT),
+                description
+        );
+    }
+
+    private static void expectEquals(
+            Object expected,
+            Object actual,
+            String description
+    ) {
+        if (!Objects.equals(expected, actual)) {
+            throw new AssertionError(
+                    "%s: expected <%s>, received <%s>"
+                            .formatted(description, expected, actual)
+            );
+        }
+    }
+
+    private static void require(
+            boolean condition,
+            String description
+    ) {
+        if (!condition) {
+            throw new AssertionError(description);
+        }
+    }
+
+    private static CompletableFuture<Void> unexpectedReload(
+            String description
+    ) {
+        throw new AssertionError(description);
+    }
+
+    private static void deleteDirectory(Path root) throws IOException {
+        try (var paths = Files.walk(root)) {
+            for (Path path : paths.sorted(Comparator.reverseOrder()).toList()) {
+                Files.deleteIfExists(path);
             }
         }
     }
