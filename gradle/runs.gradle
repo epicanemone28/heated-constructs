@@ -1,231 +1,131 @@
-//file:noinspection SpellCheckingInspection
+def enhancedHotswap = providers.gradleProperty('enhancedHotswap')
+        .getOrElse('false')
+        .toBoolean()
 
-// Configure NeoForge mappings, game runs and isolated data generation.
-
-
-final String modId = providers.gradleProperty('mod_id').get()
-
-final String projectDirectoryPath =
-        layout.projectDirectory.asFile.absolutePath
-
-final SourceSet mainSourceSet =
-        sourceSets.named('main').get()
-
-final boolean enhanced = ext.heatedEnhanced as boolean
-final boolean agent = ext.heatedAgent as boolean
-final boolean live = ext.heatedLive as boolean
-
-final String liveStage = ext.heatedStage as String
-
-final Map<String, String> liveSystemProperties =
-        ext.heatedLiveProperties as Map<String, String>
-
-final boolean profiling = providers
-        .gradleProperty('live.profile')
-        .map {
-            it.toBoolean()
-        }
-        .getOrElse(false)
-
-final String agentMode =
-        providers.gradleProperty('hotswapAgentMode').get()
-
-final int clientPort =
-        providers.gradleProperty('clientDebugPort').get().toInteger()
-
-final int serverPort =
-        providers.gradleProperty('serverDebugPort').get().toInteger()
-
-if (!(clientPort in 1..65535) ||
-        !(serverPort in 1..65535) ||
-        clientPort == serverPort) {
-    throw new GradleException(
-            'Choose distinct client and server ports between 1 and 65535.'
-    )
-}
-
-final Map<String, Integer> debugPorts = [
-        client: clientPort,
-        server: serverPort
+def heaps = [
+        client        : clientHeap,
+        server        : serverHeap,
+        gameTestServer: gameTestHeap
 ]
 
-final Map<String, String> heaps = [
-        client  : providers.gradleProperty('clientHeap').get(),
-        server  : providers.gradleProperty('serverHeap').get(),
-        gameTest: providers.gradleProperty('gameTestHeap').get(),
-        data    : providers.gradleProperty('dataHeap').get()
-]
-
-final File clientDirectory =
-        layout.projectDirectory.dir('run').asFile
-
-final File serverDirectory =
-        layout.projectDirectory.dir('run/server').asFile
-
-final File gameTestDirectory =
-        layout.projectDirectory.dir('run/gametest').asFile
-
-final String generatedResources =
-        layout.projectDirectory
-                .dir(liveStage == 'none' ? 'src/generated/resources' : 'build/live/generated/datagen')
-                .asFile.absolutePath
-
-final String existingResources =
-        layout.projectDirectory
-                .dir('src/main/resources')
-                .asFile.absolutePath
+def mainResources = layout.projectDirectory
+        .dir('src/main/resources')
+        .asFile
+        .absolutePath
 
 neoForge {
-    version = providers.gradleProperty('neo_version').get()
+    version = project.neo_version
 
     parchment {
-        enabled = true
-
-        minecraftVersion = providers
-                .gradleProperty('parchment_minecraft_version')
-                .get()
-
-        mappingsVersion = providers
-                .gradleProperty('parchment_mappings_version')
-                .get()
+        minecraftVersion = project.parchment_minecraft_version
+        mappingsVersion = project.parchment_mappings_version
     }
 
     runs {
-        configureEach { run ->
-            run.disableIdeRun()
-
-            run.systemProperty(
-                    'forge.logging.markers',
-                    'REGISTRIES'
-            )
-
-            run.systemProperty(
-                    'neoforge.enabledGameTestNamespaces',
-                    modId
-            )
-
-            // Resolve the enum from ModDevGradle without importing SLF4J.
-            run.logLevel.set(
-                    Enum.valueOf(run.logLevel.get().getDeclaringClass(), 'DEBUG')
-            )
+        configureEach {
+            disableIdeRun()
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
         }
 
-        // Normal and debug runs.
-        ['client', 'server'].each { String side ->
-            [false, true].each { boolean debug ->
-                String runName = side + (debug ? 'Debug' : '')
+        client {
+            client()
+            gameDirectory = layout.projectDirectory.dir('run').asFile
+        }
 
-                create(runName) { run ->
-                    if (side == 'client') {
-                        run.client()
-                        run.gameDirectory.set(clientDirectory)
-                    } else {
-                        run.server()
-                        run.programArgument('--nogui')
-                        run.gameDirectory.set(serverDirectory)
-                    }
+        server {
+            server()
+            gameDirectory = layout.projectDirectory.dir('run/server').asFile
+            programArgument '--nogui'
+        }
 
-                    run.jvmArgument(
-                            "-Xmx${heaps.get(side)}".toString()
-                    )
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = layout.projectDirectory.dir('run/gametest').asFile
+        }
 
-                    if (debug) {
-                        int port = debugPorts.get(side)
+        ['clientData': '--client', 'serverData': '--server'].each { name, side ->
+            create(name) {
+                data()
 
-                        run.jvmArgument(
-                                "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:${port}".toString()
-                        )
+                gameDirectory = layout.projectDirectory
+                        .dir("run/datagen/${name}")
+                        .asFile
 
-                        if (profiling) {
-                            run.jvmArgument(
-                                    '-XX:StartFlightRecording=settings=profile,maxage=10m,maxsize=256m,dumponexit=true,filename=live-debug.jfr'
-                            )
-                        }
+                programArguments.addAll([
+                        '--mod', mod_id,
+                        side,
+                        '--output',
+                        layout.projectDirectory
+                                .dir("src/generated/${name}")
+                                .asFile
+                                .absolutePath,
+                        '--existing', mainResources
+                ])
 
-                        if (enhanced) {
-                            run.jvmArgument(
-                                    '-XX:+AllowEnhancedClassRedefinition'
-                            )
-                        }
-
-                        if (agent) {
-                            run.jvmArgument('-Dhotswapagent.disablePlugin=WatchResources,Log4j2,Hotswapper')
-                            run.jvmArgument(
-                                    "-XX:HotswapAgent=${agentMode}".toString()
-                            )
-                        }
-
-                        run.systemProperty(
-                                'heated_constructs.liveDatagen',
-                                live.toString()
-                        )
-
-                        run.systemProperty(
-                                'heated_constructs.projectDir',
-                                projectDirectoryPath
-                        )
-
-                        run.systemProperties.putAll(
-                                liveSystemProperties
-                        )
-                    }
-                }
+                jvmArgument "-Xmx${dataHeap}".toString()
             }
         }
 
-        // GameTest server.
-        create('gameTestServer') { run ->
-            run.type.set('gameTestServer')
+        heaps.each { name, heap ->
+            named(name) {
+                jvmArgument "-Xmx${heap}".toString()
 
-            run.jvmArgument(
-                    "-Xmx${heaps.get('gameTest')}".toString()
-            )
-
-            run.gameDirectory.set(gameTestDirectory)
-        }
-
-        // Isolated data generation runs.
-        [
-                data      : '--all',
-                clientData: '--client',
-                serverData: '--server'
-        ].each { String runName, String dataSide ->
-
-            File dataDirectory = layout.projectDirectory
-                    .dir("run/datagen/${runName}")
-                    .asFile
-
-            create(runName) { run ->
-                run.data()
-
-                if (liveStage != 'none') {
-                    run.logLevel.set(
-                            Enum.valueOf(run.logLevel.get().getDeclaringClass(), 'INFO')
-                    )
+                if (name != 'gameTestServer' && enhancedHotswap) {
+                    jvmArgument '-XX:+AllowEnhancedClassRedefinition'
                 }
-
-                run.jvmArgument(
-                        "-Xmx${heaps.get('data')}".toString()
-                )
-
-                run.gameDirectory.set(dataDirectory)
-
-                run.programArguments.addAll([
-                        '--mod',
-                        modId,
-                        dataSide,
-                        '--output',
-                        generatedResources,
-                        '--existing',
-                        existingResources
-                ])
             }
         }
     }
 
     mods {
-        register(modId) { mod ->
-            mod.sourceSet(mainSourceSet)
+        register(mod_id) {
+            sourceSet(sourceSets.main)
         }
     }
+}
+
+tasks.register('runData') {
+    group = 'mod development'
+    description = 'Runs both NeoForge data generators.'
+    dependsOn 'runClientData', 'runServerData'
+}
+
+tasks.named('runServerData') {
+    mustRunAfter 'runClientData'
+}
+
+def managed = [
+        'emi-*.jar',
+        'jei-*.jar',
+        'jade-*.jar',
+        'ferrite-core-*.jar',
+        'ferritecore-*.jar',
+        'sodium-*.jar',
+        'sodium-extra-*.jar',
+        'sodium_extra-*.jar',
+        'reeses-sodium-options-*.jar',
+        'reeses_sodium_options-*.jar'
+]
+
+['Client': 'run/mods', 'Server': 'run/server/mods'].each { side, directory ->
+    def install = tasks.register("install${side}Mods", Sync) {
+        from configurations.commonRuntimeMods
+
+        if (side == 'Client') {
+            from configurations.clientRuntimeMods
+            from configurations.sodiumMods
+        }
+
+        into layout.projectDirectory.dir(directory)
+
+        preserve {
+            exclude managed
+        }
+    }
+
+    tasks.named("run${side}") {
+        dependsOn install
+    }
+
+    neoForge.ideSyncTask(install)
 }

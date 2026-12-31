@@ -111,22 +111,3 @@ dependencies {
 }
 
 
-// Test dependencies are resolved from Maven Central.
-repositories {
-    mavenCentral()
-}
-dependencies {
-    testImplementation platform('org.junit:junit-bom:5.11.4')
-    testImplementation 'org.junit.jupiter:junit-jupiter'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
-}
-if (providers.gradleProperty('lockDependencies').getOrElse('false').toBoolean()) {
-    dependencyLocking {
-        lockAllConfigurations()
-    }
-}
-tasks.register('verifyDependencies') {
-    group = 'verification'
-    inputs.files(clientRuntimeMods, commonRuntimeMods, sodiumMods)
-    doLast { inputs.files.files.each { logger.lifecycle(it.name) } }
-}

@@ -27,31 +27,15 @@ public final class ModDataGenerators {
         PackOutput output = generator.getPackOutput();
         ExistingFileHelper fileHelper = event.getExistingFileHelper();
 
-        // Server data
-        generator.addProvider(
-                event.includeServer(),
-                new TagsAndFuelsProvider(output)
-        );
+        if (event.includeServer()) {
+            generator.addProvider(true, new TagsAndFuelsProvider(output));
+            generator.addProvider(true, new RecipeDataProvider(output));
+        }
 
-        generator.addProvider(
-                event.includeServer(),
-                new RecipeDataProvider(output)
-        );
-
-        // Client assets
-        generator.addProvider(
-                event.includeClient(),
-                new EnglishLanguageProvider(output)
-        );
-
-        generator.addProvider(
-                event.includeClient(),
-                new BlockAssetsProvider(output, fileHelper)
-        );
-
-        generator.addProvider(
-                event.includeClient(),
-                new ItemModelMaker(output, MOD_ID, fileHelper)
-        );
+        if (event.includeClient()) {
+            generator.addProvider(true, new EnglishLanguageProvider(output));
+            generator.addProvider(true, new BlockAssetsProvider(output, fileHelper));
+            generator.addProvider(true, new ItemModelMaker(output, MOD_ID, fileHelper));
+        }
     }
 }

@@ -1,9 +1,0 @@
-//file:noinspection SpellCheckingInspection
-
-// Select JetBrains Runtime for enhanced HotSwap debug sessions.
-
-def debugLauncher = javaToolchains.launcherFor {
-    languageVersion = JavaLanguageVersion.of(21)
-    vendor = JvmVendorSpec.JETBRAINS
-}
-ext.heatedDebugLauncher = debugLauncher

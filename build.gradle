@@ -1,45 +1,31 @@
-//file:noinspection SpellCheckingInspection
-
 plugins {
     id 'java-library'
-    id 'maven-publish'
     id 'idea'
     id 'net.neoforged.moddev' version '2.0.151'
 }
 
 group = mod_group_id
 version = mod_version
+base { archivesName = mod_id }
 
-final String modId = providers.gradleProperty('mod_id').get()
-
-base {
-    archivesName.set(modId)
-}
-
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
-
-// Apply modules in dependency order; validation exports shared settings first.
-[
-        'validation',
-        'optimization',
-        'dependencies',
-        'hotswap',
-        'runs',
-        'development',
-        'heat-textures',
-        'resources',
-        'live-datagen',
-        'verification',
-        'release',
-        'publishing',
-        'diagnostics'
-].each { String name ->
-    apply from: "gradle/${name}.gradle"
-}
-// IntelliJ IDEA configuration
-idea {
-    module {
-        downloadSources = true
-        downloadJavadoc = true
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+        if (providers.gradleProperty('enhancedHotswap').getOrElse('true').toBoolean()) {
+            vendor = JvmVendorSpec.JETBRAINS
+        }
     }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+apply from: 'gradle/dependencies.gradle'
+apply from: 'gradle/runs.gradle'
+apply from: 'gradle/heat-textures.gradle'
+apply from: 'gradle/resources.gradle'
+
+idea {
+    module { downloadSources = true; downloadJavadoc = true }
 }
