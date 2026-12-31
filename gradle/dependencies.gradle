@@ -1,0 +1,132 @@
+//file:noinspection SpellCheckingInspection
+
+// Resolve integration APIs and optional development runtime mods.
+
+def isFeatureEnabled = { String name, boolean fallback = false ->
+    providers.gradleProperty(name)
+            .map {
+                it.toBoolean()
+            }
+            .getOrElse(fallback)
+}
+
+// Dependency repositories
+repositories {
+    mavenLocal()
+
+    maven {
+        name = 'BlameJared'
+        url = uri('https://maven.blamejared.com')
+
+        content {
+            includeGroup 'mezz.jei'
+            includeGroup 'net.mezzdev.config'
+        }
+    }
+
+    maven {
+        name = 'Modrinth'
+        url = uri('https://api.modrinth.com/maven')
+
+        content {
+            [
+                    'jade',
+                    'sodium',
+                    'reeses-sodium-options',
+                    'sodium-extra',
+                    'ferrite-core'
+            ].each {
+                includeModule 'maven.modrinth', it
+            }
+        }
+    }
+
+    maven {
+        name = 'SleepingTown'
+        url = uri('https://repo.sleeping.town/')
+
+        content {
+            includeGroup 'dev.emi'
+        }
+    }
+}
+
+// Optional runtime configurations
+def clientRuntimeMods = configurations.register('clientRuntimeMods') {
+    canBeConsumed = false
+    canBeResolved = true
+    transitive = false
+}
+
+def commonRuntimeMods = configurations.register('commonRuntimeMods') {
+    canBeConsumed = false
+    canBeResolved = true
+    transitive = false
+}
+
+def sodiumMods = configurations.register('sodiumMods') {
+    canBeConsumed = false
+    canBeResolved = true
+    transitive = false
+}
+
+// Dependencies
+dependencies {
+    // Compile-time integration APIs
+    compileOnly "dev.emi:emi-neoforge:${emi_version}:api"
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    compileOnly "maven.modrinth:jade:${jade_version}"
+
+    // Optional client integrations
+    if (isFeatureEnabled('withEmi', true)) {
+        add('clientRuntimeMods', "dev.emi:emi-neoforge:${emi_version}")
+    }
+
+    if (isFeatureEnabled('withJei')) {
+        add('clientRuntimeMods', "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}")
+    }
+
+    // Optional common integrations
+    if (isFeatureEnabled('withJade')) {
+        add('commonRuntimeMods', "maven.modrinth:jade:${jade_version}")
+    }
+
+    if (isFeatureEnabled('withFerriteCore', true)) {
+        add('commonRuntimeMods', "maven.modrinth:ferrite-core:${ferritecore_version}")
+    }
+
+    // Optional rendering mods
+    if (isFeatureEnabled('withSodium')) {
+        add('sodiumMods', "maven.modrinth:sodium:${sodium_version}")
+
+        if (isFeatureEnabled('withReesesSodiumOptions')) {
+            add('sodiumMods', "maven.modrinth:reeses-sodium-options:${reeses_sodium_options_version}")
+        }
+
+        if (isFeatureEnabled('withSodiumExtra')) {
+            add('sodiumMods', "maven.modrinth:sodium-extra:${sodium_extra_version}")
+        }
+    }
+}
+
+
+// Test dependencies are resolved from Maven Central.
+repositories {
+    mavenCentral()
+}
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+if (providers.gradleProperty('lockDependencies').getOrElse('false').toBoolean()) {
+    dependencyLocking {
+        lockAllConfigurations()
+    }
+}
+tasks.register('verifyDependencies') {
+    group = 'verification'
+    inputs.files(clientRuntimeMods, commonRuntimeMods, sodiumMods)
+    doLast { inputs.files.files.each { logger.lifecycle(it.name) } }
+}

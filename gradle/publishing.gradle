@@ -1,0 +1,22 @@
+//file:noinspection SpellCheckingInspection
+
+// Publish the Java component to the local project Maven repository.
+
+// Maven publishing
+def javaComponentProvider = components.named('java')
+
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) { MavenPublication publication ->
+            SoftwareComponent javaComponent = javaComponentProvider.get()
+            publication.from(javaComponent)
+        }
+    }
+
+    repositories {
+        maven {
+            name = 'LocalProjectRepository'
+            url = uri(layout.projectDirectory.dir('repo'))
+        }
+    }
+}

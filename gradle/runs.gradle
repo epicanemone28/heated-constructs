@@ -1,0 +1,230 @@
+//file:noinspection SpellCheckingInspection
+
+// Configure NeoForge mappings, game runs and isolated data generation.
+
+
+final String modId = providers.gradleProperty('mod_id').get()
+
+final String projectDirectoryPath =
+        layout.projectDirectory.asFile.absolutePath
+
+final SourceSet mainSourceSet =
+        sourceSets.named('main').get()
+
+final boolean enhanced = ext.heatedEnhanced as boolean
+final boolean agent = ext.heatedAgent as boolean
+final boolean live = ext.heatedLive as boolean
+
+final String liveStage = ext.heatedStage as String
+
+final Map<String, String> liveSystemProperties =
+        ext.heatedLiveProperties as Map<String, String>
+
+final boolean profiling = providers
+        .gradleProperty('live.profile')
+        .map {
+            it.toBoolean()
+        }
+        .getOrElse(false)
+
+final String agentMode =
+        providers.gradleProperty('hotswapAgentMode').get()
+
+final int clientPort =
+        providers.gradleProperty('clientDebugPort').get().toInteger()
+
+final int serverPort =
+        providers.gradleProperty('serverDebugPort').get().toInteger()
+
+if (!(clientPort in 1..65535) ||
+        !(serverPort in 1..65535) ||
+        clientPort == serverPort) {
+    throw new GradleException(
+            'Choose distinct client and server ports between 1 and 65535.'
+    )
+}
+
+final Map<String, Integer> debugPorts = [
+        client: clientPort,
+        server: serverPort
+]
+
+final Map<String, String> heaps = [
+        client  : providers.gradleProperty('clientHeap').get(),
+        server  : providers.gradleProperty('serverHeap').get(),
+        gameTest: providers.gradleProperty('gameTestHeap').get(),
+        data    : providers.gradleProperty('dataHeap').get()
+]
+
+final File clientDirectory =
+        layout.projectDirectory.dir('run').asFile
+
+final File serverDirectory =
+        layout.projectDirectory.dir('run/server').asFile
+
+final File gameTestDirectory =
+        layout.projectDirectory.dir('run/gametest').asFile
+
+final String generatedResources =
+        layout.projectDirectory
+                .dir('src/generated/resources')
+                .asFile.absolutePath
+
+final String existingResources =
+        layout.projectDirectory
+                .dir('src/main/resources')
+                .asFile.absolutePath
+
+neoForge {
+    version = providers.gradleProperty('neo_version').get()
+
+    parchment {
+        enabled = true
+
+        minecraftVersion = providers
+                .gradleProperty('parchment_minecraft_version')
+                .get()
+
+        mappingsVersion = providers
+                .gradleProperty('parchment_mappings_version')
+                .get()
+    }
+
+    runs {
+        configureEach { run ->
+            run.disableIdeRun()
+
+            run.systemProperty(
+                    'forge.logging.markers',
+                    'REGISTRIES'
+            )
+
+            run.systemProperty(
+                    'neoforge.enabledGameTestNamespaces',
+                    modId
+            )
+
+            // Resolve the enum from ModDevGradle without importing SLF4J.
+            run.logLevel.set(
+                    Enum.valueOf(run.logLevel.get().getDeclaringClass(), 'DEBUG')
+            )
+        }
+
+        // Normal and debug runs.
+        ['client', 'server'].each { String side ->
+            [false, true].each { boolean debug ->
+                String runName = side + (debug ? 'Debug' : '')
+
+                create(runName) { run ->
+                    if (side == 'client') {
+                        run.client()
+                        run.gameDirectory.set(clientDirectory)
+                    } else {
+                        run.server()
+                        run.programArgument('--nogui')
+                        run.gameDirectory.set(serverDirectory)
+                    }
+
+                    run.jvmArgument(
+                            "-Xmx${heaps.get(side)}".toString()
+                    )
+
+                    if (debug) {
+                        int port = debugPorts.get(side)
+
+                        run.jvmArgument(
+                                "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=127.0.0.1:${port}".toString()
+                        )
+
+                        if (profiling) {
+                            run.jvmArgument(
+                                    '-XX:StartFlightRecording=settings=profile,maxage=10m,maxsize=256m,dumponexit=true,filename=live-debug.jfr'
+                            )
+                        }
+
+                        if (enhanced) {
+                            run.jvmArgument(
+                                    '-XX:+AllowEnhancedClassRedefinition'
+                            )
+                        }
+
+                        if (agent) {
+                            run.jvmArgument(
+                                    "-XX:HotswapAgent=${agentMode}".toString()
+                            )
+                        }
+
+                        run.systemProperty(
+                                'heated_constructs.liveDatagen',
+                                live.toString()
+                        )
+
+                        run.systemProperty(
+                                'heated_constructs.projectDir',
+                                projectDirectoryPath
+                        )
+
+                        run.systemProperties.putAll(
+                                liveSystemProperties
+                        )
+                    }
+                }
+            }
+        }
+
+        // GameTest server.
+        create('gameTestServer') { run ->
+            run.type.set('gameTestServer')
+
+            run.jvmArgument(
+                    "-Xmx${heaps.get('gameTest')}".toString()
+            )
+
+            run.gameDirectory.set(gameTestDirectory)
+        }
+
+        // Isolated data generation runs.
+        [
+                data      : '--all',
+                clientData: '--client',
+                serverData: '--server'
+        ].each { String runName, String dataSide ->
+
+            File dataDirectory = layout.projectDirectory
+                    .dir("run/datagen/${runName}")
+                    .asFile
+
+            create(runName) { run ->
+                run.data()
+
+                if (liveStage != 'none') {
+                    run.logLevel.set(
+                            Enum.valueOf(run.logLevel.get().getDeclaringClass(), 'INFO')
+                    )
+                }
+
+                run.jvmArgument(
+                        "-Xmx${heaps.get('data')}".toString()
+                )
+
+                run.gameDirectory.set(dataDirectory)
+
+                run.programArguments.addAll([
+                        '--mod',
+                        modId,
+                        dataSide,
+                        '--output',
+                        generatedResources,
+                        '--existing',
+                        existingResources
+                ])
+            }
+        }
+    }
+
+    mods {
+        register(modId) { mod ->
+            mod.sourceSet(mainSourceSet)
+        }
+    }
+}

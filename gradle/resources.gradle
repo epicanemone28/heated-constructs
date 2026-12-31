@@ -1,0 +1,34 @@
+//file:noinspection SpellCheckingInspection
+final SourceSet mainSourceSet = sourceSets.named('main').get()
+// Generated resources
+mainSourceSet.resources.srcDir('src/generated/resources')
+mainSourceSet.resources.exclude('.cache/**')
+
+// Mod metadata
+def metadataProperties = [
+        'minecraft_version',
+        'minecraft_version_range',
+        'neo_version',
+        'neo_version_range',
+        'loader_version_range',
+        'mod_id',
+        'mod_name',
+        'mod_license',
+        'mod_version',
+        'mod_authors',
+        'mod_description'
+].collectEntries {
+    [(it): providers.gradleProperty(it).get()]
+}
+
+def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    inputs.properties(metadataProperties)
+    from('src/main/templates')
+    into(layout.buildDirectory.dir('generated/sources/modMetadata'))
+    expand(metadataProperties)
+}
+
+mainSourceSet.resources.srcDir(generateModMetadata)
+
+neoForge.ideSyncTask(generateModMetadata)
+

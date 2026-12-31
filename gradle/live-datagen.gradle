@@ -1,0 +1,28 @@
+//file:noinspection SpellCheckingInspection
+
+// Stage resources for the existing live datagen publication workflow.
+
+def liveStage = ext.heatedStage
+final SourceSet mainSourceSet = sourceSets.named('main').get()
+// Datagen already depends on processResources. Stage its final output separately.
+if (liveStage != 'none') {
+    if (!(liveStage in ['runData', 'runClientData', 'runServerData', 'processResources'])) {
+        throw new GradleException('Unknown liveStage')
+    }
+
+    tasks.register('stageLiveResources', Sync) {
+        dependsOn(liveStage)
+        from(mainSourceSet.resources)
+        into(layout.buildDirectory.dir('stage'))
+        duplicatesStrategy = DuplicatesStrategy.FAIL
+    }
+}
+tasks.register('generateAllResources') {
+    dependsOn('runData', 'generateHeatTextures')
+}
+tasks.register('cleanLiveStage', Delete) {
+    delete(layout.projectDirectory.dir('build/live/stage'))
+}
+tasks.register('cleanDatagenCache', Delete) {
+    delete(layout.projectDirectory.dir('src/generated/resources/.cache'))
+}

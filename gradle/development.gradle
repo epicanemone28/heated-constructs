@@ -1,0 +1,82 @@
+//file:noinspection SpellCheckingInspection
+
+// Include development helpers and synchronize optional runtime mods.
+
+def clientRuntimeMods = configurations.named('clientRuntimeMods')
+def commonRuntimeMods = configurations.named('commonRuntimeMods')
+def sodiumMods = configurations.named('sodiumMods')
+def debugLauncher = ext.heatedDebugLauncher
+final SourceSet mainSourceSet = sourceSets.named('main').get()
+// Development helpers are compiled for IDE runs but never shipped.
+mainSourceSet.java.srcDir('src/development/java')
+
+tasks.withType(Jar).configureEach {
+    exclude('asof/heated_constructs/development/**')
+}
+// Managed development mods
+def managedModPatterns = [
+        'emi-*.jar',
+        'jei-*.jar',
+        'jade-*.jar',
+        'ferrite-core-*.jar',
+        'ferritecore-*.jar',
+        'sodium-*.jar',
+        'sodium-extra-*.jar',
+        'sodium_extra-*.jar',
+        'reeses-sodium-options-*.jar',
+        'reeses_sodium_options-*.jar'
+]
+
+// Synchronize client development mods
+def installClientMods = tasks.register('installClientMods', Sync) {
+    group = 'development'
+    description = 'Synchronizes optional client development mods.'
+
+    from(clientRuntimeMods)
+    from(commonRuntimeMods)
+    from(sodiumMods)
+
+    into(layout.projectDirectory.dir('run/mods'))
+
+    preserve {
+        exclude(managedModPatterns)
+    }
+
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+}
+
+// Synchronize dedicated server development mods
+def installServerMods = tasks.register('installServerMods', Sync) {
+    group = 'development'
+    description = 'Synchronizes optional server development mods.'
+
+    from(commonRuntimeMods)
+
+    into(layout.projectDirectory.dir('run/server/mods'))
+
+    preserve {
+        exclude(managedModPatterns)
+    }
+
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+}
+
+// Development task integration
+tasks.named('runClient') {
+    dependsOn(installClientMods)
+}
+
+tasks.named('runServer') {
+    dependsOn(installServerMods)
+}
+
+['Client': installClientMods, 'Server': installServerMods].each { side, modsTask ->
+    tasks.named("run${side}Debug", JavaExec) {
+        dependsOn(modsTask)
+        javaLauncher.set(debugLauncher)
+    }
+}
+
+tasks.register('installDevelopmentMods') {
+    dependsOn(installClientMods, installServerMods)
+}
