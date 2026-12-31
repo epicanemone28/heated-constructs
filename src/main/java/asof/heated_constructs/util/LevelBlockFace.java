@@ -7,7 +7,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 // stores a blockpos and a direction, for keeping track of a specific face of a block
-// implements hashing and equals and stuff for use in sets..
+// implements hashing and equals and stuff for use in sets.
 public class LevelBlockFace {
     Level level;
     BlockPos pos;
