@@ -67,7 +67,7 @@ final File gameTestDirectory =
 
 final String generatedResources =
         layout.projectDirectory
-                .dir('src/generated/resources')
+                .dir(liveStage == 'none' ? 'src/generated/resources' : 'build/live/generated/datagen')
                 .asFile.absolutePath
 
 final String existingResources =
@@ -149,6 +149,7 @@ neoForge {
                         }
 
                         if (agent) {
+                            run.jvmArgument('-Dhotswapagent.disablePlugin=WatchResources,Log4j2,Hotswapper')
                             run.jvmArgument(
                                     "-XX:HotswapAgent=${agentMode}".toString()
                             )

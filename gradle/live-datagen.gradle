@@ -10,9 +10,32 @@ if (liveStage != 'none') {
         throw new GradleException('Unknown liveStage')
     }
 
+    def isolated = layout.buildDirectory.dir('generated/datagen')
+    def stable = layout.buildDirectory.dir('generated/last-good-datagen')
+    def normal = layout.projectDirectory.dir('src/generated/resources')
+    def generation = liveStage != 'processResources'
+    if (generation) {
+        tasks.register('retainLiveDatagen', Sync) {
+            dependsOn('runData')
+            from(isolated)
+            exclude('.cache/**')
+            into(stable)
+            doFirst {
+                for (String side : ['assets', 'data']) {
+                    if (!new File(isolated.get().asFile, side).isDirectory()) {
+                        throw new GradleException("Incomplete live datagen: missing ${side}")
+                    }
+                }
+            }
+        }
+    }
     tasks.register('stageLiveResources', Sync) {
-        dependsOn(liveStage == 'processResources' ? 'processResources' : 'runData')
-        from(mainSourceSet.resources)
+        dependsOn(generation ? 'retainLiveDatagen' : 'processResources')
+        dependsOn('generateModMetadata', 'generateHeatTextures')
+        from(layout.projectDirectory.dir('src/main/resources'))
+        from(layout.buildDirectory.dir('generated/sources/modMetadata'))
+        from(layout.buildDirectory.dir('generated/resources/heat'))
+        from(generation || stable.get().asFile.isDirectory() ? stable : normal)
         exclude('.cache/**')
         into(layout.buildDirectory.dir('stage'))
         duplicatesStrategy = DuplicatesStrategy.FAIL
