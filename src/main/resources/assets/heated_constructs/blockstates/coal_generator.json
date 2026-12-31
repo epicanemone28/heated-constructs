@@ -1,6 +1,0 @@
-{
-  "variants": {
-    "lit=false": {"model": "heated_constructs:block/coal_generator"},
-    "lit=true": {"model": "heated_constructs:block/coal_generator_on"}
-  }
-}

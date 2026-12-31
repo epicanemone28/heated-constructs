@@ -1,8 +1,0 @@
-{
-  "type": "heated_constructs:forging",
-  "ingredients": [
-    {"item": "minecraft:raw_copper"}
-  ],
-  "result": {"id": "minecraft:copper_ingot"},
-  "waste": {"id": "minecraft:gravel"}
-}

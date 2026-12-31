@@ -1,8 +1,0 @@
-{
-	"parent": "heated_constructs:block/pipeworks_tube_base",
-  "loader": "neoforge:composite",
-  "children": {
-    "base": {"parent":"heated_constructs:block/pipeworks_tube_base"},
-    "glass": {"parent":"heated_constructs:block/pipeworks_tube_glass"}
-  }
-}

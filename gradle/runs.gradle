@@ -1,0 +1,131 @@
+def enhancedHotswap = providers.gradleProperty('enhancedHotswap')
+        .getOrElse('false')
+        .toBoolean()
+
+def heaps = [
+        client        : clientHeap,
+        server        : serverHeap,
+        gameTestServer: gameTestHeap
+]
+
+def mainResources = layout.projectDirectory
+        .dir('src/main/resources')
+        .asFile
+        .absolutePath
+
+neoForge {
+    version = project.neo_version
+
+    parchment {
+        minecraftVersion = project.parchment_minecraft_version
+        mappingsVersion = project.parchment_mappings_version
+    }
+
+    runs {
+        configureEach {
+            disableIdeRun()
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+        }
+
+        client {
+            client()
+            gameDirectory = layout.projectDirectory.dir('run').asFile
+        }
+
+        server {
+            server()
+            gameDirectory = layout.projectDirectory.dir('run/server').asFile
+            programArgument '--nogui'
+        }
+
+        gameTestServer {
+            type = 'gameTestServer'
+            gameDirectory = layout.projectDirectory.dir('run/gametest').asFile
+        }
+
+        ['clientData': '--client', 'serverData': '--server'].each { name, side ->
+            create(name) {
+                data()
+
+                gameDirectory = layout.projectDirectory
+                        .dir("run/datagen/${name}")
+                        .asFile
+
+                programArguments.addAll([
+                        '--mod', mod_id,
+                        side,
+                        '--output',
+                        layout.projectDirectory
+                                .dir("src/generated/${name}")
+                                .asFile
+                                .absolutePath,
+                        '--existing', mainResources
+                ])
+
+                jvmArgument "-Xmx${dataHeap}".toString()
+            }
+        }
+
+        heaps.each { name, heap ->
+            named(name) {
+                jvmArgument "-Xmx${heap}".toString()
+
+                if (name != 'gameTestServer' && enhancedHotswap) {
+                    jvmArgument '-XX:+AllowEnhancedClassRedefinition'
+                }
+            }
+        }
+    }
+
+    mods {
+        register(mod_id) {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+tasks.register('runData') {
+    group = 'mod development'
+    description = 'Runs both NeoForge data generators.'
+    dependsOn 'runClientData', 'runServerData'
+}
+
+tasks.named('runServerData') {
+    mustRunAfter 'runClientData'
+}
+
+def managed = [
+        'emi-*.jar',
+        'jei-*.jar',
+        'jade-*.jar',
+        'ferrite-core-*.jar',
+        'ferritecore-*.jar',
+        'sodium-*.jar',
+        'sodium-extra-*.jar',
+        'sodium_extra-*.jar',
+        'reeses-sodium-options-*.jar',
+        'reeses_sodium_options-*.jar'
+]
+
+['Client': 'run/mods', 'Server': 'run/server/mods'].each { side, directory ->
+    def install = tasks.register("install${side}Mods", Sync) {
+        from configurations.commonRuntimeMods
+
+        if (side == 'Client') {
+            from configurations.clientRuntimeMods
+            from configurations.sodiumMods
+        }
+
+        into layout.projectDirectory.dir(directory)
+
+        preserve {
+            exclude managed
+        }
+    }
+
+    tasks.named("run${side}") {
+        dependsOn install
+    }
+
+    neoForge.ideSyncTask(install)
+}

@@ -1,10 +1,9 @@
 package asof.heated_constructs.client;
 
-import asof.heated_constructs.blocks.machines.mixer.MixerBER;
-import asof.heated_constructs.blocks.machines.scarmetal_saw.ScarmetalSawBER;
-import asof.heated_constructs.blocks.machines.shunt_depot.ShuntDepotBER;
-import asof.heated_constructs.blocks.visible_fluid_tube.VisibleFluidTubeBER;
-import asof.heated_constructs.client.models.HeatReactingGeometryLoader;
+import asof.heated_constructs.content.machine.mixer.MixerRenderer;
+import asof.heated_constructs.content.machine.saw.ScarmetalSawRenderer;
+import asof.heated_constructs.content.machine.depot.ShuntDepotRenderer;
+import asof.heated_constructs.client.model.HeatReactingGeometryLoader;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -13,18 +12,18 @@ import net.neoforged.neoforge.client.event.ModelEvent;
 
 import java.util.ArrayList;
 
-import static asof.heated_constructs.HeatedConstructs.MODID;
+import static asof.heated_constructs.HeatedConstructs.MOD_ID;
 
-@EventBusSubscriber(modid = MODID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
 public class ModClientEvents {
 
     @SubscribeEvent
     public static void registerModels(ModelEvent.RegisterAdditional event){
         ArrayList<ModelResourceLocation> modelResourceLocations = new ArrayList<>();
 
-        ScarmetalSawBER.collectModels(modelResourceLocations);
-        MixerBER.collectModels(modelResourceLocations);
-        ShuntDepotBER.collectModels(modelResourceLocations);
+        ScarmetalSawRenderer.collectModels(modelResourceLocations);
+        MixerRenderer.collectModels(modelResourceLocations);
+        ShuntDepotRenderer.collectModels(modelResourceLocations);
 
         for(ModelResourceLocation location : modelResourceLocations){
             event.register(location);
