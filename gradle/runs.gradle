@@ -101,6 +101,8 @@ def managed = [
         'ferrite-core-*.jar',
         'ferritecore-*.jar',
         'sodium-*.jar',
+        'chloride-*.jar',
+        // Remove incompatible add-ons left by previous client installs.
         'sodium-extra-*.jar',
         'sodium_extra-*.jar',
         'reeses-sodium-options-*.jar',

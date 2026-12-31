@@ -32,8 +32,7 @@ repositories {
             [
                     'jade',
                     'sodium',
-                    'reeses-sodium-options',
-                    'sodium-extra',
+                    'chloride',
                     'ferrite-core'
             ].each {
                 includeModule 'maven.modrinth', it
@@ -100,12 +99,8 @@ dependencies {
     if (isFeatureEnabled('withSodium')) {
         add('sodiumMods', "maven.modrinth:sodium:${sodium_version}")
 
-        if (isFeatureEnabled('withReesesSodiumOptions')) {
-            add('sodiumMods', "maven.modrinth:reeses-sodium-options:${reeses_sodium_options_version}")
-        }
-
-        if (isFeatureEnabled('withSodiumExtra')) {
-            add('sodiumMods', "maven.modrinth:sodium-extra:${sodium_extra_version}")
+        if (isFeatureEnabled('withChloride')) {
+            add('sodiumMods', "maven.modrinth:chloride:${chloride_version}")
         }
     }
 }
