@@ -102,6 +102,11 @@ public class MixerBlock extends Block implements HeatConductingBlock, EntityBloc
     }
 
     @Override
+    public boolean acceptsConnection(BlockState state, Direction face) {
+        return face == Direction.DOWN || face == state.getValue(FACING).getOpposite();
+    }
+
+    @Override
     public PipeNodeEndpoint getNode(LevelBlockFace face) {
         if(face.getBlockEntity() instanceof MixerBlockEntity be){
             if(face.getBlockState().getValue(FACING).getOpposite() == face.getFace()) {

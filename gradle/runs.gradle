@@ -56,7 +56,7 @@ neoForge {
                         side,
                         '--output',
                         layout.projectDirectory
-                                .dir("src/generated/${name}")
+                                .dir('src/generated/resources')
                                 .asFile
                                 .absolutePath,
                         '--existing', mainResources

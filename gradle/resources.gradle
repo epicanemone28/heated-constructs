@@ -1,7 +1,7 @@
 //file:noinspection SpellCheckingInspection
 final SourceSet mainSourceSet = sourceSets.named('main').get()
 // Generated resources
-mainSourceSet.resources.srcDirs('src/generated/clientData', 'src/generated/serverData')
+mainSourceSet.resources.srcDir('src/generated/resources')
 mainSourceSet.resources.exclude('.cache/**')
 
 // Mod metadata

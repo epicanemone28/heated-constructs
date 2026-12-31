@@ -1,58 +1,73 @@
 package asof.heated_constructs.content.block.pipe;
 
+import asof.heated_constructs.content.block.pipe.visible.VisibleFluidTubeBlock;
 import asof.heated_constructs.network.fluid.connection.FluidNetworkBlob;
+import asof.heated_constructs.network.fluid.connection.FluidNetworkTarget;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
-// import net.minecraft.core.BlockPos;
-// import net.minecraft.core.Direction;
-// import net.minecraft.world.item.context.BlockPlaceContext;
-// import net.minecraft.world.level.LevelAccessor;
-// import net.minecraft.world.level.block.SimpleWaterloggedBlock;
-// import net.minecraft.world.level.block.state.BlockState;
-// import net.minecraft.world.level.block.state.StateDefinition;
-// import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-// import net.minecraft.world.level.block.state.properties.BooleanProperty;
-// import net.minecraft.world.level.material.FluidState;
-// import net.minecraft.world.level.material.Fluids;
-// import org.jetbrains.annotations.NotNull;
+import java.util.Map;
 
-public class OmniPipeBlock extends Block implements FluidNetworkBlob /*, SimpleWaterloggedBlock */ {
+public class OmniPipeBlock extends Block implements FluidNetworkBlob {
+    public static final BooleanProperty NORTH = BlockStateProperties.NORTH;
+    public static final BooleanProperty SOUTH = BlockStateProperties.SOUTH;
+    public static final BooleanProperty EAST = BlockStateProperties.EAST;
+    public static final BooleanProperty WEST = BlockStateProperties.WEST;
+    public static final BooleanProperty UP = BlockStateProperties.UP;
+    public static final BooleanProperty DOWN = BlockStateProperties.DOWN;
 
-
-    // public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+    public static final Map<Direction, BooleanProperty> CONNECTIONS = Map.of(
+            Direction.NORTH, NORTH,
+            Direction.SOUTH, SOUTH,
+            Direction.EAST, EAST,
+            Direction.WEST, WEST,
+            Direction.UP, UP,
+            Direction.DOWN, DOWN
+    );
 
     public OmniPipeBlock(Properties properties) {
         super(properties);
-
-        //registerDefaultState(defaultBlockState().setValue(WATERLOGGED, false));
+        BlockState state = defaultBlockState();
+        for (BooleanProperty connection : CONNECTIONS.values()) {
+            state = state.setValue(connection, false);
+        }
+        registerDefaultState(state);
     }
 
-    /*
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(WATERLOGGED);
+        builder.add(NORTH, SOUTH, EAST, WEST, UP, DOWN);
+    }
+
+    private static boolean connects(BlockState neighbor, Direction direction) {
+        Block block = neighbor.getBlock();
+        return block instanceof OmniPipeBlock || VisibleFluidTubeBlock.isAligned(neighbor, direction.getAxis())
+                || (block instanceof FluidNetworkTarget target
+                    && target.acceptsConnection(neighbor, direction.getOpposite()));
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        FluidState fluid = context.getLevel().getFluidState(context.getClickedPos());
-
-        return defaultBlockState().setValue(WATERLOGGED, fluid.getType() == Fluids.WATER);
-    }
-
-    @Override
-    protected @NotNull FluidState getFluidState(BlockState state) {
-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
-    }
-
-    @Override
-    protected @NotNull BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
-        if (state.getValue(WATERLOGGED)) {
-            level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+        BlockState state = defaultBlockState();
+        for (var entry : CONNECTIONS.entrySet()) {
+            Direction direction = entry.getKey();
+            BlockState neighbor = context.getLevel().getBlockState(context.getClickedPos().relative(direction));
+            state = state.setValue(entry.getValue(), connects(neighbor, direction));
         }
-
-        return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
+        return state;
     }
-    */
+
+    @Override
+    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighbor,
+                                     LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+        return state.setValue(CONNECTIONS.get(direction), connects(neighbor, direction));
+    }
 }

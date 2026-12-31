@@ -126,7 +126,7 @@ public class FluidNetwork {
         while(!toCheck.isEmpty()){
             checkedPositionCount++;
             BlockPos pos = toCheck.removeFirst();
-            blobNodePosMap.put(pos,node);
+            if (blobNodePosMap.putIfAbsent(pos, node) != null) continue;
 
             for (Direction dir : Direction.values()) {
                 BlockPos relPos = pos.relative(dir);
@@ -198,12 +198,12 @@ public class FluidNetwork {
         Direction positive = Direction.fromAxisAndDirection(axis, Direction.AxisDirection.POSITIVE);
 
         int i = 0;
-        while(i<999 && level.getBlockState(pos.relative(negative,i+1)).getBlock() instanceof VisibleFluidTubeBlock) i++;
+        while(i<999 && VisibleFluidTubeBlock.isAligned(level.getBlockState(pos.relative(negative,i+1)), axis)) i++;
 
         LevelBlockFace face = new LevelBlockFace(level,pos.relative(negative,i+1),positive);
 
         int i2 = 0;
-        while(i2<999 && face.getOpposite(i2).getBlockState().getBlock() instanceof VisibleFluidTubeBlock) i2++;
+        while(i2<999 && VisibleFluidTubeBlock.isAligned(face.getOpposite(i2).getBlockState(), axis)) i2++;
 
         PipeNode node = parseConnection(face,i2);
         if(HeatedConstructsConfig.excessiveDebugLogging) {
@@ -373,7 +373,7 @@ public class FluidNetwork {
 
     public PipeNode parseConnection(LevelBlockFace face, int pipeLength){
 
-        if((face.getBlockState().getBlock() instanceof OmniPipeBlock)){
+        if(face.getBlockState().getBlock() instanceof OmniPipeBlock){
             return blobNode(face.getLevel(),face.getPos(), face);
         }
 
@@ -414,10 +414,7 @@ public class FluidNetwork {
 
         while(checkDist<999){
             BlockState state = face.getRelative(checkDist).getBlockState();
-            if(!(state.getBlock() instanceof VisibleFluidTubeBlock tubeBlock)) {
-                break;
-            }
-            if(state.getValue(BlockStateProperties.AXIS) != axis) {
+            if (!VisibleFluidTubeBlock.isAligned(state, axis)) {
                 break;
             }
 
@@ -457,7 +454,7 @@ public class FluidNetwork {
                 network.initFromProducer(new LevelBlockFace(level, pos, direction));
                 network.updateAllSpans();
             }
-        } else if (block instanceof OmniPipeBlock omniPipeBlock) {
+        } else if (block instanceof OmniPipeBlock) {
             FluidNetwork network = new FluidNetwork();
             network.initFromBlob(level, pos);
             network.updateAllSpans();
