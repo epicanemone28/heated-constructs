@@ -11,8 +11,9 @@ if (liveStage != 'none') {
     }
 
     tasks.register('stageLiveResources', Sync) {
-        dependsOn(liveStage)
+        dependsOn(liveStage == 'processResources' ? 'processResources' : 'runData')
         from(mainSourceSet.resources)
+        exclude('.cache/**')
         into(layout.buildDirectory.dir('stage'))
         duplicatesStrategy = DuplicatesStrategy.FAIL
     }

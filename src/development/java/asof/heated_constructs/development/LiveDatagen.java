@@ -118,10 +118,11 @@ final class LiveDatagen {
 
         while (!Thread.currentThread().isInterrupted()) {
             SourceWatcher.Work work = watcher.next(
-                    Long.getLong(DEBOUNCE_PROPERTY, 500L)
+                    Long.getLong(DEBOUNCE_PROPERTY, 500L),
+                    pending == SourceWatcher.Work.NONE ? 0L : 5000L
             );
 
-            if (work == SourceWatcher.Work.NONE) {
+            if (work == SourceWatcher.Work.NONE && pending == SourceWatcher.Work.NONE) {
                 continue;
             }
 
@@ -135,7 +136,7 @@ final class LiveDatagen {
                 pending = SourceWatcher.Work.NONE;
             } catch (IOException e) {
                 LOGGER.error(
-                        "Live {} pending until next change. See run/live-datagen.log",
+                        "Live {} pending; retrying automatically. See run/live-datagen.log",
                         task,
                         e
                 );
@@ -145,8 +146,7 @@ final class LiveDatagen {
 
     private static String resolveTask(SourceWatcher.Work work) {
         return switch (work) {
-            case CLIENT -> "runClientData";
-            case SERVER -> "runServerData";
+            case CLIENT, SERVER -> "runData";
             case SYNC -> "processResources";
             default -> "runData";
         };

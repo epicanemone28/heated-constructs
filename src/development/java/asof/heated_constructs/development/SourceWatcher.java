@@ -293,9 +293,16 @@ final class SourceWatcher implements AutoCloseable {
     }
 
     Work next(long delay) throws IOException, InterruptedException {
+        return next(delay, 0L);
+    }
+
+    Work next(long delay, long timeout) throws IOException, InterruptedException {
         Work work = Work.NONE;
 
-        WatchKey key = service.take();
+        WatchKey key = timeout <= 0 ? service.take() : service.poll(timeout, TimeUnit.MILLISECONDS);
+        if (key == null) {
+            return Work.NONE;
+        }
 
         do {
             work = work.merge(processKey(key));

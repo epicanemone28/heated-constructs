@@ -187,6 +187,8 @@ public final class LiveChecks {
                 "Modified resource count"
         );
 
+        Files.writeString(resource.resolveSibling("keep.json"), "{}");
+        sync.publish(stage);
         Files.delete(resource);
 
         expectEquals(

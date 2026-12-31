@@ -85,7 +85,21 @@ final class ResourceSync {
         Map<Path, String> next = inventory(stage);
         Map<Path, String> current = inventory(target);
 
-        Changes changes = compare(previous, next);
+        // Reject a stage that unexpectedly loses an entire resource side.
+        for (String side : RESOURCE_SIDES) {
+            if (previous.keySet().stream().anyMatch(path -> path.startsWith(side))
+                    && next.keySet().stream().noneMatch(path -> path.startsWith(side))) {
+                throw new IOException("Incomplete stage: missing " + side);
+            }
+        }
+
+        Changes logical = compare(previous, next);
+        Changes repaired = compare(current, next);
+        Changes changes = new Changes(
+                union(logical.added(), repaired.added()),
+                union(logical.modified(), repaired.modified()),
+                union(logical.removed(), repaired.removed())
+        );
 
         publishResources(stage, next, current);
         removeObsoleteResources(next, current);
@@ -93,6 +107,12 @@ final class ResourceSync {
         previous = next;
 
         return changes;
+    }
+
+    private static Set<Path> union(Set<Path> first, Set<Path> second) {
+        Set<Path> result = new HashSet<>(first);
+        result.addAll(second);
+        return result;
     }
 
     private static void validateStage(Path stage) throws IOException {
