@@ -8,10 +8,14 @@ def heaps = [
         gameTestServer: gameTestHeap
 ]
 
-def mainResources = layout.projectDirectory
-        .dir('src/main/resources')
-        .asFile
-        .absolutePath
+def mainResources = file('src/main/resources').absolutePath
+def generatedResources = file('src/generated/resources').absolutePath
+
+def dataRuns = [
+        data      : '--all',
+        clientData: '--client',
+        serverData: '--server'
+]
 
 neoForge {
     version = project.neo_version
@@ -43,22 +47,19 @@ neoForge {
             gameDirectory = layout.projectDirectory.dir('run/gametest').asFile
         }
 
-        ['clientData': '--client', 'serverData': '--server'].each { name, side ->
+        dataRuns.each { name, mode ->
             create(name) {
                 data()
 
-                gameDirectory = layout.projectDirectory
-                        .dir("run/datagen/${name}")
+                gameDirectory = layout.buildDirectory
+                        .dir("datagen/${name}")
+                        .get()
                         .asFile
 
                 programArguments.addAll([
                         '--mod', mod_id,
-                        side,
-                        '--output',
-                        layout.projectDirectory
-                                .dir('src/generated/resources')
-                                .asFile
-                                .absolutePath,
+                        mode,
+                        '--output', generatedResources,
                         '--existing', mainResources
                 ])
 
@@ -84,16 +85,6 @@ neoForge {
     }
 }
 
-tasks.register('runData') {
-    group = 'mod development'
-    description = 'Runs both NeoForge data generators.'
-    dependsOn 'runClientData', 'runServerData'
-}
-
-tasks.named('runServerData') {
-    mustRunAfter 'runClientData'
-}
-
 def managed = [
         'emi-*.jar',
         'jei-*.jar',
@@ -101,12 +92,7 @@ def managed = [
         'ferrite-core-*.jar',
         'ferritecore-*.jar',
         'sodium-*.jar',
-        'chloride-*.jar',
-        // Remove incompatible add-ons left by previous client installs.
-        'sodium-extra-*.jar',
-        'sodium_extra-*.jar',
-        'reeses-sodium-options-*.jar',
-        'reeses_sodium_options-*.jar'
+        'chloride-*.jar'
 ]
 
 ['Client': 'run/mods', 'Server': 'run/server/mods'].each { side, directory ->
