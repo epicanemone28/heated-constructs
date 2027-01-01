@@ -7,12 +7,15 @@ import javax.annotation.Nullable;
 
 public interface HeatNetworkMember {
 
-    void leftNetwork(@Nullable HeatNetwork network);
-    void joinedNewNetwork(HeatNetwork network);
-    HeatNetwork getCurrentNetwork();
+	void leftNetwork(@Nullable HeatNetwork network);
 
-    void onNetworkChanged();
+	void joinedNewNetwork(HeatNetwork network);
 
-    int getDrain();
-    int getProduction();
+	HeatNetwork getCurrentNetwork();
+
+	void onNetworkChanged();
+
+	int getDrain();
+
+	int getProduction();
 }
