@@ -8,5 +8,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
-public record ItemInteractionWrapper(ItemStack item, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+public record ItemInteractionWrapper(ItemStack item, BlockState state, Level level, BlockPos pos, Player player,
+                                     InteractionHand hand, BlockHitResult hitResult) {
 }

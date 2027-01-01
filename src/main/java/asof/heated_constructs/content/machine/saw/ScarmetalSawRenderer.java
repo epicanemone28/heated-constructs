@@ -35,110 +35,110 @@ import static asof.heated_constructs.registry.ModBlocks.HEAT_LEVEL;
 public class ScarmetalSawRenderer implements BlockEntityRenderer<ScarmetalSawBlockEntity> {
 
 
-    private final ItemRenderer itemRenderer;
-    private final BlockEntityRenderDispatcher blockEntityRenderDispatcher;
+	static ModelResourceLocation sawModelLocation = ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(MOD_ID, "block/pieces/sawblade"));
+	private final ItemRenderer itemRenderer;
+	private final BlockEntityRenderDispatcher blockEntityRenderDispatcher;
 
-    public ScarmetalSawRenderer(BlockEntityRendererProvider.Context context) {
-        itemRenderer = context.getItemRenderer();
-        blockEntityRenderDispatcher = context.getBlockEntityRenderDispatcher();
-    }
+	public ScarmetalSawRenderer(BlockEntityRendererProvider.Context context) {
+		itemRenderer = context.getItemRenderer();
+		blockEntityRenderDispatcher = context.getBlockEntityRenderDispatcher();
+	}
 
-    static ModelResourceLocation sawModelLocation = ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(MOD_ID,"block/pieces/sawblade"));
-    public static void collectModels(ArrayList<ModelResourceLocation> list){
-        list.add(sawModelLocation);
-    }
+	public static void collectModels(ArrayList<ModelResourceLocation> list) {
+		list.add(sawModelLocation);
+	}
 
-    @Override
-    public void render(ScarmetalSawBlockEntity entity, float v, PoseStack pose, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
-        Minecraft mc = Minecraft.getInstance();
+	@Override
+	public void render(ScarmetalSawBlockEntity entity, float v, PoseStack pose, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+		Minecraft mc = Minecraft.getInstance();
 
-        HeatLevel heatLevel = entity.getBlockState().getValue(HEAT_LEVEL);
-        BakedModel saw = mc.getModelManager().getModel(sawModelLocation);
+		HeatLevel heatLevel = entity.getBlockState().getValue(HEAT_LEVEL);
+		BakedModel saw = mc.getModelManager().getModel(sawModelLocation);
 
-        Level level = entity.getLevel();
-        BlockPos pos = entity.getBlockPos();
-        Vec3 flingDir = entity.getFlingDirection();
-        ItemStack item = entity.items.get(0);
+		Level level = entity.getLevel();
+		BlockPos pos = entity.getBlockPos();
+		Vec3 flingDir = entity.getFlingDirection();
+		ItemStack item = entity.items.get(0);
 
-        int speedMult = switch(heatLevel){
-            case FROZEN -> 2;
-            case CHILLED -> 1;
-            case UNHEATED -> 0;
-            case HEATED -> 2;
-            case SMOLDERING -> 6;
-            case GLOWING -> 16;
-        };
+		int speedMult = switch (heatLevel) {
+			case FROZEN -> 2;
+			case CHILLED -> 1;
+			case UNHEATED -> 0;
+			case HEATED -> 2;
+			case SMOLDERING -> 6;
+			case GLOWING -> 16;
+		};
 
-        pose.pushPose();
+		pose.pushPose();
 
-        float f = 1.0f;
-        pose.pushPose();
-        pose.translate(0,0,0);
+		float f = 1.0f;
+		pose.pushPose();
+		pose.translate(0, 0, 0);
 
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.CUTOUT);
-
-
-        pose.popPose();
-
-        pose.translate(0.5, 0.5, 0.5);
-        pose.translate(0.0, 5f/16f, 0.0);
-
-        pose.mulPose(Axis.YP.rotationDegrees(switch (entity.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING)){
-            case NORTH ->0;
-            case WEST -> 90;
-            case SOUTH -> 180;
-            case EAST -> 270;
-            default -> 45;
-        }));
-        pose.mulPose(Axis.XP.rotationDegrees(entity.getLevel().getGameTime() * speedMult));
-        pose.translate(-0.5, -0.5, -0.5);
-
-        mc.getBlockRenderer().getModelRenderer().renderModel(
-                pose.last(),vertexConsumer,entity.getBlockState(),saw,
-                f,f,f,
-                packedLight,packedOverlay, ModelData.EMPTY, RenderType.CUTOUT
-        );
+		VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.CUTOUT);
 
 
-        pose.popPose();
+		pose.popPose();
 
-        Random random = new Random();
-        random.setSeed(entity.getBlockPos().asLong());
+		pose.translate(0.5, 0.5, 0.5);
+		pose.translate(0.0, 5f / 16f, 0.0);
 
-        pose.pushPose();
+		pose.mulPose(Axis.YP.rotationDegrees(switch (entity.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING)) {
+			case NORTH -> 0;
+			case WEST -> 90;
+			case SOUTH -> 180;
+			case EAST -> 270;
+			default -> 45;
+		}));
+		pose.mulPose(Axis.XP.rotationDegrees(entity.getLevel().getGameTime() * speedMult));
+		pose.translate(-0.5, -0.5, -0.5);
 
-        pose.translate(0.5, 13.5/16, 0.5);
-
-        pose.pushPose();
-        pose.translate(0.25,0,0.25);
-        RenderHelpers.RenderItemPile(itemRenderer,random,item,item.getCount() - (entity.recipeProcessor.isProcessing()?1:0),pose,bufferSource,packedLight,packedOverlay);
-        pose.popPose();
-
-        if(entity.recipeProcessor.isProcessing()){
-            Vec3 offset = entity.getFlingDirection().scale(entity.recipeProcessor.getProgress()-0.5);
-            pose.translate(offset.x,0,offset.z);
-
-            RenderHelpers.RenderItemPile(itemRenderer,random,item,1,pose,bufferSource,packedLight,packedOverlay);
-        }
+		mc.getBlockRenderer().getModelRenderer().renderModel(
+				pose.last(), vertexConsumer, entity.getBlockState(), saw,
+				f, f, f,
+				packedLight, packedOverlay, ModelData.EMPTY, RenderType.CUTOUT
+		);
 
 
-        pose.popPose();
+		pose.popPose();
 
-        pose.pushPose();
-        pose.translate(0.5, 2, 0.5);
+		Random random = new Random();
+		random.setSeed(entity.getBlockPos().asLong());
 
-        pose.mulPose(this.blockEntityRenderDispatcher.camera.rotation());
-        pose.scale(0.025F, -0.025F, 0.025F);
-        String text = "hi:";
-        if(entity.network != null){
-            text += entity.network.getSize();
-        }
-        Font font = mc.font;
+		pose.pushPose();
 
-        font.drawInBatch(
-                text,-font.width(text)/2,0,
-                FastColor.ARGB32.color(255,0,0), // probably color?
-                false, pose.last().pose(),bufferSource,Font.DisplayMode.SEE_THROUGH,packedLight,15728880);
-        pose.popPose();
-    }
+		pose.translate(0.5, 13.5 / 16, 0.5);
+
+		pose.pushPose();
+		pose.translate(0.25, 0, 0.25);
+		RenderHelpers.RenderItemPile(itemRenderer, random, item, item.getCount() - (entity.recipeProcessor.isProcessing() ? 1 : 0), pose, bufferSource, packedLight, packedOverlay);
+		pose.popPose();
+
+		if (entity.recipeProcessor.isProcessing()) {
+			Vec3 offset = entity.getFlingDirection().scale(entity.recipeProcessor.getProgress() - 0.5);
+			pose.translate(offset.x, 0, offset.z);
+
+			RenderHelpers.RenderItemPile(itemRenderer, random, item, 1, pose, bufferSource, packedLight, packedOverlay);
+		}
+
+
+		pose.popPose();
+
+		pose.pushPose();
+		pose.translate(0.5, 2, 0.5);
+
+		pose.mulPose(this.blockEntityRenderDispatcher.camera.rotation());
+		pose.scale(0.025F, -0.025F, 0.025F);
+		String text = "hi:";
+		if (entity.network != null) {
+			text += entity.network.getSize();
+		}
+		Font font = mc.font;
+
+		font.drawInBatch(
+				text, -font.width(text) / 2, 0,
+				FastColor.ARGB32.color(255, 0, 0), // probably color?
+				false, pose.last().pose(), bufferSource, Font.DisplayMode.SEE_THROUGH, packedLight, 15728880);
+		pose.popPose();
+	}
 }

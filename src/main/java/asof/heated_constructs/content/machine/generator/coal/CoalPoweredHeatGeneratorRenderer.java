@@ -17,35 +17,36 @@ import java.util.Random;
 public class CoalPoweredHeatGeneratorRenderer implements BlockEntityRenderer<CoalPoweredHeatGeneratorBlockEntity> {
 
 
-    private final ItemRenderer itemRenderer;
-    public CoalPoweredHeatGeneratorRenderer(BlockEntityRendererProvider.Context context) {
-        itemRenderer = context.getItemRenderer();
-    }
+	private final ItemRenderer itemRenderer;
 
-    @Override
-    public void render(CoalPoweredHeatGeneratorBlockEntity entity, float v, PoseStack pose, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
+	public CoalPoweredHeatGeneratorRenderer(BlockEntityRendererProvider.Context context) {
+		itemRenderer = context.getItemRenderer();
+	}
 
-        pose.pushPose();
+	@Override
+	public void render(CoalPoweredHeatGeneratorBlockEntity entity, float v, PoseStack pose, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
 
-        pose.translate(0.5, 16.5/16.0, 0.5);
-        pose.scale(0.5F,0.5F,0.5F);
-        pose.mulPose(Axis.XP.rotationDegrees(-90));
+		pose.pushPose();
 
-        Random random = new Random();
-        random.setSeed(entity.getBlockPos().asLong());
+		pose.translate(0.5, 16.5 / 16.0, 0.5);
+		pose.scale(0.5F, 0.5F, 0.5F);
+		pose.mulPose(Axis.XP.rotationDegrees(-90));
 
-        int packedLightAbove = LevelRenderer.getLightColor(entity.getLevel(),entity.getBlockPos().above());
-        ItemStack item = entity.items.get(CoalPoweredHeatGeneratorBlockEntity.cookingSlot);
-        for (int i = 0; i < item.getCount(); i++) {
-            itemRenderer.renderStatic(
-                    item,ItemDisplayContext.FIXED,packedLightAbove,packedOverlay,
-                    pose,bufferSource,null,-1
-            );
-            pose.translate(0, 0, 0.0625);
-            pose.mulPose(Axis.ZP.rotationDegrees(random.nextFloat(360f)));
-        }
+		Random random = new Random();
+		random.setSeed(entity.getBlockPos().asLong());
+
+		int packedLightAbove = LevelRenderer.getLightColor(entity.getLevel(), entity.getBlockPos().above());
+		ItemStack item = entity.items.get(CoalPoweredHeatGeneratorBlockEntity.cookingSlot);
+		for (int i = 0; i < item.getCount(); i++) {
+			itemRenderer.renderStatic(
+					item, ItemDisplayContext.FIXED, packedLightAbove, packedOverlay,
+					pose, bufferSource, null, -1
+			);
+			pose.translate(0, 0, 0.0625);
+			pose.mulPose(Axis.ZP.rotationDegrees(random.nextFloat(360f)));
+		}
 
 
-        pose.popPose();
-    }
+		pose.popPose();
+	}
 }
