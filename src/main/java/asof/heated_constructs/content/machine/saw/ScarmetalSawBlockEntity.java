@@ -9,7 +9,6 @@ import asof.heated_constructs.content.machine.component.RecipeProcessor;
 import asof.heated_constructs.network.heat.HeatLevel;
 import asof.heated_constructs.network.heat.ServerHeatNetwork;
 import asof.heated_constructs.recipe.rending.RendingRecipe;
-import asof.heated_constructs.content.machine.base.MachineMenu;
 import asof.heated_constructs.util.ItemInteractionWrapper;
 
 import net.minecraft.core.BlockPos;
@@ -141,9 +140,6 @@ public class ScarmetalSawBlockEntity extends AbstractHeatMachineBlockEntity {
     }
 
     public ItemInteractionResult click(ItemInteractionWrapper event) {
-        if (MachineMenu.open(this, event)) {
-            return ItemInteractionResult.sidedSuccess(event.level().isClientSide);
-        }
         BlockPos blockPosition = event.pos();
         ItemStack item = event.item();
 

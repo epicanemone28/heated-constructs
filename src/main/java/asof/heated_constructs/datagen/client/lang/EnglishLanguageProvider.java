@@ -29,13 +29,6 @@ public final class EnglishLanguageProvider extends LanguageProvider {
         add("heated_constructs.dev.world.create", "Create a creative flat world with Heated Constructs test builds.");
         add("heated_constructs.dev.world.load", "Load your test world. Hold Shift to regenerate it.");
         add("heated_constructs.dev.world.reset", "Shift-click to move the current test world to backups and create a fresh one.");
-        add("heated_constructs.machine.open", "Shift-right-click with an empty hand to open");
-        add("heated_constructs.machine.idle", "Idle");
-        add("heated_constructs.machine.fuel", "Fuel");
-        add("heated_constructs.machine.grill", "Grill");
-        add("heated_constructs.machine.items", "Items");
-        add("heated_constructs.machine.input", "Input");
-
 
         add("itemGroup.heated_constructs", "Heated Constructs");
 

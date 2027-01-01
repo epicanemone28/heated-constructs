@@ -11,7 +11,6 @@ import asof.heated_constructs.network.fluid.graph.node.PipeNodeOutputListening;
 import asof.heated_constructs.network.heat.ServerHeatNetwork;
 import asof.heated_constructs.recipe.mixing.DampRecipeInput;
 import asof.heated_constructs.recipe.mixing.MixingRecipe;
-import asof.heated_constructs.content.machine.base.MachineMenu;
 import asof.heated_constructs.util.ItemInteractionWrapper;
 import asof.heated_constructs.util.ItemUtils;
 
@@ -120,9 +119,6 @@ public class MixerBlockEntity extends AbstractHeatMachineBlockEntity {
     }
 
     public ItemInteractionResult click(ItemInteractionWrapper event) {
-        if (MachineMenu.open(this, event)) {
-            return ItemInteractionResult.sidedSuccess(event.level().isClientSide);
-        }
         BlockPos blockPosition = event.pos();
         ItemStack item = event.item();
 

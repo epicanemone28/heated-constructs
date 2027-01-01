@@ -5,7 +5,6 @@ import static asof.heated_constructs.registry.ModBlockEntities.COAL_GENERATOR_BL
 import asof.heated_constructs.content.machine.base.AbstractHeatMachineBlockEntity;
 import asof.heated_constructs.content.machine.component.RecipeProcessor;
 import asof.heated_constructs.network.heat.ServerHeatNetwork;
-import asof.heated_constructs.content.machine.base.MachineMenu;
 import asof.heated_constructs.util.ItemInteractionWrapper;
 import asof.heated_constructs.util.ItemUtils;
 
@@ -68,9 +67,6 @@ public class CoalPoweredHeatGeneratorBlockEntity extends AbstractHeatMachineBloc
     }
 
     public ItemInteractionResult click(ItemInteractionWrapper event) {
-        if (MachineMenu.open(this, event)) {
-            return ItemInteractionResult.sidedSuccess(event.level().isClientSide);
-        }
 
         BlockPos blockPosition = event.pos();
         ItemStack item = event.item();
