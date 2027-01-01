@@ -4,30 +4,31 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
 
-// inputs don't need to do much thankfully besides exist and be connected to a network
-
+/** Producer port whose rate describes offered supply in b/h. */
 public class PipeNodeInput extends PipeNodeEndpoint {
 
-    public double flowRate;
-    public Fluid fluid;
+	public double flowRate;
+	public Fluid fluid;
 
-    public PipeNodeInput(BlockPos actorPosition, Level level, Fluid fluid, double flowRate) {
-        super(actorPosition, level);
-        this.fluid = fluid;
-        this.flowRate = flowRate;
-    }
+	public PipeNodeInput(BlockPos actorPosition, Level level, Fluid fluid, double flowRate) {
+		super(actorPosition, level);
+		this.fluid = fluid;
+		this.flowRate = flowRate;
+	}
 
-    @Override
-    protected boolean isDisabled() {
-        return false;
-    }
+	@Override
+	protected boolean isDisabled() {
+		return super.isDisabled();
+	}
 
-    public void setFluidAndNotify(Fluid fluid, double flowRate){
-        this.fluid = fluid;
-        this.flowRate = flowRate;
-        if(this.getNetwork() != null) {
-            this.getNetwork().inputChanged(this);
-        }
+	/** Updates the attached graph only when the fluid or offered rate changes. */
+	public void setFluidAndNotify(Fluid fluid, double flowRate) {
+		if (this.fluid == fluid && this.flowRate == flowRate) return;
+		this.fluid = fluid;
+		this.flowRate = flowRate;
+		if (this.getNetwork() != null) {
+			this.getNetwork().inputChanged(this);
+		}
 
-    }
+	}
 }

@@ -1,90 +1,145 @@
 package asof.heated_constructs.registry;
 
-import asof.heated_constructs.network.heat.HeatLevel;
-import asof.heated_constructs.content.block.pipe.OmniPipeBlock;
 import asof.heated_constructs.content.block.conductive.SimpleConductiveBlock;
 import asof.heated_constructs.content.block.conductive.SimpleConductiveTubeBlock;
+import asof.heated_constructs.content.block.pipe.PipeJunctionBlock;
+import asof.heated_constructs.content.block.pipe.visible.VisibleFluidTubeBlock;
+import asof.heated_constructs.content.machine.depot.ShuntDepotBlock;
 import asof.heated_constructs.content.machine.forge.BlastAlloyForgeBlock;
 import asof.heated_constructs.content.machine.generator.coal.CoalPoweredHeatGeneratorBlock;
 import asof.heated_constructs.content.machine.mixer.MixerBlock;
 import asof.heated_constructs.content.machine.nuclear.heater.CheatHeaterBlock;
 import asof.heated_constructs.content.machine.nuclear.quencher.NuclearCheatQuencherBlock;
 import asof.heated_constructs.content.machine.saw.ScarmetalSawBlock;
-import asof.heated_constructs.content.machine.depot.ShuntDepotBlock;
-import asof.heated_constructs.content.block.pipe.visible.VisibleFluidTubeBlock;
+import asof.heated_constructs.network.heat.HeatLevel;
+
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
+
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
-import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+
+import java.util.function.Function;
 
 import static asof.heated_constructs.HeatedConstructs.MOD_ID;
 
-public class ModBlocks {
+public final class ModBlocks {
 
-    public static EnumProperty<HeatLevel> HEAT_LEVEL = EnumProperty.create("heat",HeatLevel.class);
+	public static final DeferredRegister.Blocks BLOCKS =
+			DeferredRegister.createBlocks(MOD_ID);
 
-    public static DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MOD_ID);
-    public static DeferredRegister.Items BLOCK_ITEMS = DeferredRegister.createItems(MOD_ID);
+	public static final EnumProperty<HeatLevel> HEAT_LEVEL =
+			EnumProperty.create("heat", HeatLevel.class);
 
-    static BlockBehaviour.Properties scarProps =
-        BlockBehaviour.Properties.ofFullCopy(Blocks.CUT_COPPER)
-            .destroyTime(2)
-            .explosionResistance(20)
-            .instrument(NoteBlockInstrument.DIDGERIDOO)
-    ;
-    static BlockBehaviour.Properties transparantScarmetal =
-        BlockBehaviour.Properties.ofFullCopy(Blocks.COPPER_GRATE)
-            .destroyTime(2)
-            .explosionResistance(20)
-            .instrument(NoteBlockInstrument.DIDGERIDOO)
-    ;
+	// Resource blocks
 
-    public static DeferredBlock<Block> HYPERDUCTILE_GLASS = BLOCKS.registerBlock("hyperductile_glass",Block::new,
-            BlockBehaviour.Properties.ofFullCopy(Blocks.WHITE_STAINED_GLASS).destroyTime(0.75f).explosionResistance(10)
-    );
+	public static final DeferredBlock<SimpleConductiveBlock> SCARMETAL_BLOOM_ORE =
+			register("scarmetal_bloom_ore", SimpleConductiveBlock::new,
+					BlockBehaviour.Properties.of());
 
-    public static DeferredBlock<Block> PIPEWORKS_BLOCK = BLOCKS.registerBlock("pipeworks", OmniPipeBlock::new,scarProps);
-    public static DeferredBlock<VisibleFluidTubeBlock> PIPEWORKS_TUBE_BLOCK = BLOCKS.registerBlock("pipeworks_tube", VisibleFluidTubeBlock::new, scarProps);
-    public static DeferredBlock<Block> PIPEWORK_BRICK_BLOCK = BLOCKS.registerBlock("pipework_bricks", Block::new, scarProps);
-    public static DeferredBlock<Block> PIPEWORK_CRATE_BLOCK = BLOCKS.registerBlock("pipework_crate", Block::new, scarProps);
+	public static final DeferredBlock<Block> FUEL_BLOCK =
+			register("fuel_block", Block::new,
+					BlockBehaviour.Properties.of());
 
-    public static DeferredBlock<CheatHeaterBlock> CHEAT_HEATER =
-            BLOCKS.registerBlock("nuclear_cheat_heater", CheatHeaterBlock::new, scarProps);
-    public static DeferredBlock<NuclearCheatQuencherBlock> CHEAT_QUENCHER =
-            BLOCKS.registerBlock("nuclear_cheat_quencher", NuclearCheatQuencherBlock::new, scarProps);
+	// Building blocks
 
-    public static DeferredBlock<MixerBlock> MIXER =
-            BLOCKS.registerBlock("mixer", MixerBlock::new, scarProps);
+	public static final DeferredBlock<Block> HYPERDUCTILE_GLASS =
+			register("hyperductile_glass", Block::new,
+					BlockBehaviour.Properties.ofFullCopy(Blocks.WHITE_STAINED_GLASS)
+							.strength(0.75F, 10.0F));
 
+	public static final DeferredBlock<Block> PIPEWORK_BRICK_BLOCK =
+			register("pipework_bricks", Block::new);
 
-    public static DeferredBlock<CoalPoweredHeatGeneratorBlock> COAL_GENERATOR =
-            BLOCKS.registerBlock("coal_generator", CoalPoweredHeatGeneratorBlock::new, scarProps);
-    public static DeferredBlock<ScarmetalSawBlock> SCARMETAL_SAW =
-            BLOCKS.registerBlock("scarmetal_saw", ScarmetalSawBlock::new, scarProps);
-    public static DeferredBlock<ShuntDepotBlock> SHUNT_DEPOT =
-            BLOCKS.registerBlock("shunt_depot", ShuntDepotBlock::new, scarProps);
-    public static DeferredBlock<BlastAlloyForgeBlock> BLAST_ALLOY_FORGE =
-            BLOCKS.registerBlock("blast_alloy_forge", BlastAlloyForgeBlock::new, scarProps);
+	public static final DeferredBlock<Block> PIPEWORK_CRATE_BLOCK =
+			register("pipework_crate", Block::new);
 
+	// Pipeworks
 
-    public static DeferredBlock<SimpleConductiveBlock> SCARMETAL_BLOCK = BLOCKS.registerBlock("scarmetal_block",SimpleConductiveBlock::new,scarProps);
-    public static DeferredBlock<SimpleConductiveBlock> SCARMETAL_STRUCTS = BLOCKS.registerBlock("scarmetal_structs",SimpleConductiveBlock::new, transparantScarmetal);
-    public static DeferredBlock<SimpleConductiveBlock> SCARMETAL_PLATING = BLOCKS.registerBlock("scarmetal_plating",SimpleConductiveBlock::new,scarProps);
-    public static DeferredBlock<SimpleConductiveTubeBlock> SCARMETAL_HEAT_CABLE = BLOCKS.registerBlock("scarmetal_heat_cable", SimpleConductiveTubeBlock::new,scarProps);
+	public static final DeferredBlock<PipeJunctionBlock> PIPE_JUNCTION =
+			register("pipeworks", PipeJunctionBlock::new);
 
-    static {
-        for(DeferredHolder<Block, ? extends Block> block : BLOCKS.getEntries()){
-            BLOCK_ITEMS.registerSimpleBlockItem(block);
-        }
-    }
+	public static final DeferredBlock<VisibleFluidTubeBlock> PIPEWORKS_TUBE_BLOCK =
+			register("pipeworks_tube", VisibleFluidTubeBlock::new);
 
-    public static void register(IEventBus eventBus){
-        BLOCKS.register(eventBus);
-        BLOCK_ITEMS.register(eventBus);
-    }
+	// Conductive blocks
+
+	public static final DeferredBlock<SimpleConductiveBlock> SCARMETAL_BLOCK =
+			register("scarmetal_block", SimpleConductiveBlock::new);
+
+	public static final DeferredBlock<SimpleConductiveBlock> SCARMETAL_PLATING =
+			register("scarmetal_plating", SimpleConductiveBlock::new);
+
+	public static final DeferredBlock<SimpleConductiveTubeBlock> SCARMETAL_HEAT_CABLE =
+			register("scarmetal_heat_cable", SimpleConductiveTubeBlock::new);
+
+	public static final DeferredBlock<SimpleConductiveBlock> SCARMETAL_STRUCTS =
+			register("scarmetal_structs", SimpleConductiveBlock::new,
+					transparentScarmetalProperties());
+
+	// Machines
+
+	public static final DeferredBlock<MixerBlock> MIXER =
+			register("mixer", MixerBlock::new);
+
+	public static final DeferredBlock<CoalPoweredHeatGeneratorBlock> COAL_GENERATOR =
+			register("coal_generator", CoalPoweredHeatGeneratorBlock::new);
+
+	public static final DeferredBlock<ScarmetalSawBlock> SCARMETAL_SAW =
+			register("scarmetal_saw", ScarmetalSawBlock::new);
+
+	public static final DeferredBlock<ShuntDepotBlock> SHUNT_DEPOT =
+			register("shunt_depot", ShuntDepotBlock::new);
+
+	public static final DeferredBlock<BlastAlloyForgeBlock> BLAST_ALLOY_FORGE =
+			register("blast_alloy_forge", BlastAlloyForgeBlock::new);
+
+	// Nuclear machines
+
+	public static final DeferredBlock<CheatHeaterBlock> CHEAT_HEATER =
+			register("nuclear_cheat_heater", CheatHeaterBlock::new);
+
+	public static final DeferredBlock<NuclearCheatQuencherBlock> CHEAT_QUENCHER =
+			register("nuclear_cheat_quencher", NuclearCheatQuencherBlock::new);
+
+	private ModBlocks() {
+	}
+
+	private static <T extends Block> DeferredBlock<T> register(
+			String name,
+			Function<BlockBehaviour.Properties, T> factory
+	) {
+		return register(name, factory, scarmetalProperties());
+	}
+
+	private static <T extends Block> DeferredBlock<T> register(
+			String name,
+			Function<BlockBehaviour.Properties, T> factory,
+			BlockBehaviour.Properties properties
+	) {
+		DeferredBlock<T> block = BLOCKS.registerBlock(name, factory, properties);
+		ModItems.ITEMS.registerSimpleBlockItem(block);
+
+		return block;
+	}
+
+	private static BlockBehaviour.Properties scarmetalProperties() {
+		return BlockBehaviour.Properties.ofFullCopy(Blocks.CUT_COPPER)
+				.strength(2.0F, 20.0F)
+				.instrument(NoteBlockInstrument.DIDGERIDOO);
+	}
+
+	private static BlockBehaviour.Properties transparentScarmetalProperties() {
+		return BlockBehaviour.Properties.ofFullCopy(Blocks.COPPER_GRATE)
+				.strength(2.0F, 20.0F)
+				.instrument(NoteBlockInstrument.DIDGERIDOO);
+	}
+
+	public static void register(IEventBus eventBus) {
+		BLOCKS.register(eventBus);
+	}
 }
