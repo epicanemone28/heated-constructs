@@ -28,7 +28,9 @@ public final class EnglishLanguageProvider extends LanguageProvider {
         add("heated_constructs.dev.world.button", "Test World");
         add("heated_constructs.dev.world.create", "Create a creative flat world with Heated Constructs test builds.");
         add("heated_constructs.dev.world.load", "Load your test world. Hold Shift to regenerate it.");
-        add("heated_constructs.dev.world.reset", "Shift-click to move the current test world to backups and create a fresh one.");
+        add(
+                "heated_constructs.dev.world.reset",
+                "Shift-click to permanently delete and regenerate the test world without a backup.");
 
         add("itemGroup.heated_constructs", "Heated Constructs");
 
@@ -53,7 +55,7 @@ public final class EnglishLanguageProvider extends LanguageProvider {
 
         // JEI
         add("heated_constructs.jei.chance", "Chance: %s%%");
-        add("heated_constructs.jei.yield", "Yield: %sÃ— total input");
+        add("heated_constructs.jei.yield", "Yield: %s× total input");
         add("heated_constructs.jei.duration", "Mixing time: %s s");
         add("heated_constructs.jei.saw", "Requires heat");
     }
