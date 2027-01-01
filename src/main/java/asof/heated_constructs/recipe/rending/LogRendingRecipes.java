@@ -62,24 +62,20 @@ public final class LogRendingRecipes {
 	private static void addRecipes(MinecraftServer server) {
 		var manager = server.getRecipeManager();
 		var explicitRecipes = manager.getAllRecipesFor(ModRecipes.RENDING_RECIPE_TYPE.get());
-		Map<Item, ItemStack> planksByLog = new LinkedHashMap<>();
+		Map<Item, List<Item>> logsByPlank = new LinkedHashMap<>();
 		for (var holder : manager.getAllRecipesFor(RecipeType.CRAFTING)) {
 			try {
-				collectPlanks(holder.value(), server, planksByLog);
+				collectPlanks(holder.value(), server, logsByPlank);
 			} catch (RuntimeException exception) {
 				LOGGER.warn("Could not inspect crafting recipe {} for log rending", holder.id(), exception);
 			}
 		}
 
 		List<RecipeHolder<?>> additions = new ArrayList<>();
-		planksByLog.forEach((log, planks) -> {
-			ItemStack input = log.getDefaultInstance();
-			if (planks.isEmpty() || explicitRecipes.stream().anyMatch(holder ->
-					holder.value().getIngredient().ingredient().test(input))) {
-				return;
-			}
+		logsByPlank.forEach((planksOutput, logs) -> {
+			List<Item> items = List.copyOf(logs);
 
-			ResourceLocation logName = BuiltInRegistries.ITEM.getKey(log);
+			ResourceLocation logName = BuiltInRegistries.ITEM.getKey(logs.getFirst());
 			ResourceLocation recipeName = ResourceLocation.fromNamespaceAndPath(MOD_ID,
 					"rending/logs/" + logName.getNamespace() + "/" + logName.getPath());
 			if (manager.byKey(recipeName).isPresent()) {
@@ -88,10 +84,10 @@ public final class LogRendingRecipes {
 
 			// Match the oak recipe's independent rolls, regardless of the crafting yield.
 			var outputs = NonNullList.of(ChancedOutput.EMPTY,
-					new ChancedOutput(planks.copyWithCount(3), 1.0F),
-					new ChancedOutput(planks.copyWithCount(1), 0.5F),
+					new ChancedOutput(new ItemStack(planksOutput, 3), 1.0F),
+					new ChancedOutput(new ItemStack(planksOutput, 1), 0.5F),
 					new ChancedOutput(new ItemStack(Items.STICK), 0.25F));
-			additions.add(new RecipeHolder<>(recipeName, new RendingRecipe(SizedIngredient.of(log, 1), outputs)));
+			additions.add(new RecipeHolder<>(recipeName, new RendingRecipe(new SizedIngredient(Ingredient.of(items.toArray(Item[]::new)), 1), outputs)));
 		});
 
 		if (!additions.isEmpty()) {
@@ -102,7 +98,7 @@ public final class LogRendingRecipes {
 	}
 
 	private static void collectPlanks(CraftingRecipe recipe, MinecraftServer server,
-	                                  Map<Item, ItemStack> planksByLog) {
+									  Map<Item, List<Item>> logsByPlank) {
 		if (recipe.isSpecial() || !recipe.canCraftInDimensions(1, 1)) {
 			return;
 		}
@@ -111,10 +107,12 @@ public final class LogRendingRecipes {
 			return;
 		}
 		Ingredient ingredient = ingredients.getFirst();
+
 		for (ItemStack candidate : ingredient.getItems()) {
 			if (!candidate.is(ItemTags.LOGS) || candidate.is(EXCLUDED_LOGS)) {
 				continue;
 			}
+
 			ItemStack log = candidate.getItem().getDefaultInstance();
 			CraftingInput input = CraftingInput.of(1, 1, List.of(log));
 			if (!recipe.matches(input, server.overworld())) {
@@ -124,9 +122,12 @@ public final class LogRendingRecipes {
 			if (planks.isEmpty() || !planks.is(ItemTags.PLANKS)) {
 				continue;
 			}
-			// Different plank outputs for the same log require an explicit pack choice.
-			planksByLog.merge(candidate.getItem(), planks, (first, next) ->
-					ItemStack.isSameItemSameComponents(first, next) ? first : ItemStack.EMPTY);
+
+			List<Item> logs = logsByPlank.getOrDefault(planks.getItem(),new ArrayList<>());
+			logs.add(log.getItem());
+			logsByPlank.put(planks.getItem(),logs);
 		}
+
+
 	}
 }

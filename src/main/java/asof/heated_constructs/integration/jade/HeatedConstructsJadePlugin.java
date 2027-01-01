@@ -61,7 +61,6 @@ public final class HeatedConstructsJadePlugin implements IWailaPlugin {
 	private static final String TRANSLATION_PREFIX =
 			MOD_ID + ".jade.";
 
-
 	@Override
 	public void register(IWailaCommonRegistration registration) {
 		registration.registerBlockDataProvider(

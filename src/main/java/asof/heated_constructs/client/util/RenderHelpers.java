@@ -116,6 +116,7 @@ public class RenderHelpers {
 	}
 
 
+	// TODO: reimplement awesome billboarded fluids!! they already worked and it looked nice.. i think there's something you could do with the glass to improve visibility tbh
 	public static void drawFluidTube(VertexConsumer builder, PoseStack pose, int overlay, int light, BlockEntity entity, Fluid fluid, FlowDirection flowDirection, float radius) {
 		if (fluid == Fluids.EMPTY) {
 			return;

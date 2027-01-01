@@ -73,7 +73,8 @@ public class RendingEmiRecipe implements EmiRecipe {
 		widgets.addSlot(this.input, 2, getDisplayHeight() / 2 - 13).large(true);
 
 		for (int i = 0; i < outputs.size(); i++) {
-			widgets.addSlot(outputs.get(i), 32 + i % 3 * 18, i / 3 * 18).recipeContext(this);
+			int rowOffset =  ((i>2 && outputs.size()<6) ? 9 : 0);
+			widgets.addSlot(outputs.get(i), 32 + i % 3 * 18 + rowOffset, i / 3 * 18).recipeContext(this);
 		}
 	}
 }
