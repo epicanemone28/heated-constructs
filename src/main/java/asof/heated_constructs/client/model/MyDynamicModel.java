@@ -16,82 +16,75 @@ import net.neoforged.neoforge.client.model.IDynamicBakedModel;
 import net.neoforged.neoforge.client.model.data.ModelData;
 
 import javax.annotation.Nullable;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 import static asof.heated_constructs.registry.ModBlocks.HEAT_LEVEL;
 
+/** Selects a baked heat variant at render time and uses unheated geometry for items. */
 public class MyDynamicModel implements IDynamicBakedModel {
-    private final BakedModel base;
+	private final BakedModel base;
 
-    private final Map<HeatLevel,BakedModel> models;
-    // other fields here
+	private final Map<HeatLevel, BakedModel> models;
 
-    public MyDynamicModel(Map<HeatLevel,BakedModel> models) {
-        this.models = models;
-        this.base = models.get(HeatLevel.UNHEATED);
-        // set other fields here
-    }
+	public MyDynamicModel(Map<HeatLevel, BakedModel> models) {
+		this.models = models;
+		this.base = models.get(HeatLevel.UNHEATED);
+	}
 
-    // other override methods here
+	@Override
+	public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource rand, ModelData extraData, @Nullable RenderType renderType) {
+		BakedModel model = state != null && state.hasProperty(HEAT_LEVEL)
+				? models.getOrDefault(state.getValue(HEAT_LEVEL), base) : base;
+		return model.getQuads(state, side, rand, extraData, renderType);
+	}
 
-    @Override
-    public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource rand, ModelData extraData, @Nullable RenderType renderType) {
-        List<BakedQuad> quads = new ArrayList<>();
-        BakedModel model = state != null ? models.get(state.getValue(HEAT_LEVEL)) : base;
+	@Override
+	public BakedModel applyTransform(ItemDisplayContext transformType, PoseStack poseStack, boolean applyLeftHandTransform) {
+		return base.applyTransform(transformType, poseStack, applyLeftHandTransform);
+	}
 
-        // Add the base model's quads. Can also do something different with the quads here, depending on what you need.
-        quads.addAll(model.getQuads(state, side, rand, extraData, renderType));
-        // add other elements to the quads list as needed here
-        return quads;
-    }
+	@Override
+	public boolean useAmbientOcclusion() {
+		return true;
+	}
 
-    // Apply the base model's transforms to our model as well.
-    @Override
-    public BakedModel applyTransform(ItemDisplayContext transformType, PoseStack poseStack, boolean applyLeftHandTransform) {
-        return base.applyTransform(transformType, poseStack, applyLeftHandTransform);
-    }
+	@Override
+	public boolean isGui3d() {
+		return false;
+	}
 
-    @Override
-    public boolean useAmbientOcclusion() {
-        return true;
-    }
+	@Override
+	public boolean usesBlockLight() {
+		return false;
+	}
 
-    @Override
-    public boolean isGui3d() {
-        return false;
-    }
+	@Override
+	public boolean isCustomRenderer() {
+		return false;
+	}
 
-    @Override
-    public boolean usesBlockLight() {
-        return false;
-    }
+	@Override
+	public TextureAtlasSprite getParticleIcon(ModelData modelData) {
+		return this.base.getParticleIcon(modelData);
+	}
 
-    @Override
-    public boolean isCustomRenderer() {
-        return false;
-    }
+	/**
+	 * @deprecated Minecraft 1.21.1 requires this bridge. Use {@link #getParticleIcon(ModelData)}.
+	 */
+	@Deprecated
+	@Override
+	public TextureAtlasSprite getParticleIcon() {
+		return getParticleIcon(ModelData.EMPTY);
+	}
 
-    @Override
-    public TextureAtlasSprite getParticleIcon(ModelData modelData) {
-        return this.base.getParticleIcon(modelData);
-    }
+	@Override
+	public ItemOverrides getOverrides() {
+		return ItemOverrides.EMPTY;
+	}
 
-    /** @deprecated Minecraft 1.21.1 requires this bridge. Use {@link #getParticleIcon(ModelData)}. */
-    @Deprecated
-    @Override
-    public TextureAtlasSprite getParticleIcon() {
-        return getParticleIcon(ModelData.EMPTY);
-    }
-
-    @Override
-    public ItemOverrides getOverrides() {
-        return ItemOverrides.EMPTY;
-    }
-
-    @Override
-    public ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource rand, ModelData data) {
-        return this.base.getRenderTypes(state,rand,data);
-    }
+	@Override
+	public ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource rand, ModelData data) {
+		return this.base.getRenderTypes(state, rand, data);
+	}
 }

@@ -10,18 +10,17 @@ import net.neoforged.neoforge.client.model.geometry.IGeometryLoader;
 import static asof.heated_constructs.HeatedConstructs.MOD_ID;
 
 public class HeatReactingGeometryLoader implements IGeometryLoader<MyGeometry> {
-    public static final HeatReactingGeometryLoader INSTANCE = new HeatReactingGeometryLoader();
-    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(MOD_ID,"heat_reacting");
+	public static final HeatReactingGeometryLoader INSTANCE = new HeatReactingGeometryLoader();
+	public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(MOD_ID, "heat_reacting");
 
-    private HeatReactingGeometryLoader() {}
+	private HeatReactingGeometryLoader() {
+	}
 
-    @Override
-    public MyGeometry read(JsonObject jsonObject, JsonDeserializationContext context) throws JsonParseException {
-        // Trick the deserializer into thinking this is a normal model by removing the loader field and then passing it back into the deserializer.
-        jsonObject.remove("loader");
-        BlockModel base = context.deserialize(jsonObject, BlockModel.class);
-        // other stuff here if needed
-        return new MyGeometry(base);
-    }
+	@Override
+	public MyGeometry read(JsonObject jsonObject, JsonDeserializationContext context) throws JsonParseException {
+		// Delegate to the vanilla deserializer without recursively invoking this loader.
+		jsonObject.remove("loader");
+		return new MyGeometry(context.deserialize(jsonObject, BlockModel.class));
+	}
 }
 

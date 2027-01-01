@@ -15,66 +15,66 @@ import java.util.Map;
 import java.util.function.Function;
 
 @ParametersAreNonnullByDefault
+/** Bakes one model per heat level while sharing materials outside the heated texture directory. */
 public class MyGeometry implements IUnbakedGeometry<MyGeometry> {
-    private final BlockModel base;
-    private final Map<Material, Map<HeatLevel,Material>> materialReplacements = new HashMap<>();
+	private final BlockModel base;
+	private final Map<Material, Map<HeatLevel, Material>> materialReplacements = new HashMap<>();
 
-    private Material getHeatedMaterial(HeatLevel level, ResourceLocation resourceLocation, Material baseMaterial){
-        if(level == HeatLevel.UNHEATED) {
-            return baseMaterial;
-        }
+	public MyGeometry(BlockModel base) {
+		this.base = base;
 
-        if(!resourceLocation.getPath().contains("block/heated/")) {
-            return baseMaterial;
-        }
+		base.textureMap.forEach((string, tex) -> {
+			if (tex.left().isEmpty()) {
+				return;
+			}
 
-        return new Material(
-                baseMaterial.atlasLocation(),
-                resourceLocation
-                .withPath(resourceLocation.getPath().replace("block/heated/", "block/heated/v/"))
-                .withSuffix("_" + level.getSerializedName())
-        );
-    }
+			Material oldMaterial = tex.left().get();
 
-    // Store the block model for usage below.
-    public MyGeometry(BlockModel base) {
-        this.base = base;
+			ResourceLocation resourceLocation = oldMaterial.texture();
+			Map<HeatLevel, Material> thisTexHeatMap = new HashMap<>();
 
-        base.textureMap.forEach((string,tex)->{
-            if(tex.left().isEmpty()) {
-                return;
-            }
+			for (HeatLevel level : HeatLevel.values()) {
+				thisTexHeatMap.put(level, getHeatedMaterial(level, resourceLocation, oldMaterial));
+			}
+			this.materialReplacements.put(oldMaterial, thisTexHeatMap);
+		});
+	}
 
-            Material oldMaterial = tex.left().get();
+	private Material getHeatedMaterial(HeatLevel level, ResourceLocation resourceLocation, Material baseMaterial) {
+		if (level == HeatLevel.UNHEATED) {
+			return baseMaterial;
+		}
 
-            ResourceLocation resourceLocation = oldMaterial.texture();
-            Map<HeatLevel,Material> thisTexHeatMap = new HashMap<>();
+		if (!resourceLocation.getPath().contains("block/heated/")) {
+			return baseMaterial;
+		}
 
-            for(HeatLevel level : HeatLevel.values()){
-                thisTexHeatMap.put(level,getHeatedMaterial(level, resourceLocation, oldMaterial));
-            }
-            this.materialReplacements.put(oldMaterial,thisTexHeatMap);
-        });
-    }
+		return new Material(
+				baseMaterial.atlasLocation(),
+				resourceLocation
+						.withPath(resourceLocation.getPath().replace("block/heated/", "block/heated/v/"))
+						.withSuffix("_" + level.getSerializedName())
+		);
+	}
 
-    @Override
-    public BakedModel bake(IGeometryBakingContext context, ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelState, ItemOverrides overrides) {
-        Map<HeatLevel,BakedModel> bakedModelMap = new HashMap<>();
+	@Override
+	public BakedModel bake(IGeometryBakingContext context, ModelBaker baker, Function<Material, TextureAtlasSprite> spriteGetter, ModelState modelState, ItemOverrides overrides) {
+		Map<HeatLevel, BakedModel> bakedModelMap = new HashMap<>();
 
-        for(HeatLevel level : HeatLevel.values()){
-            BakedModel bakedBase = base.bake(baker, material -> {
-                Map<HeatLevel, Material> replacements = this.materialReplacements.get(material);
-                return spriteGetter.apply(replacements != null ? replacements.get(level) : material);
-            }, modelState);
+		for (HeatLevel level : HeatLevel.values()) {
+			BakedModel bakedBase = base.bake(baker, material -> {
+				Map<HeatLevel, Material> replacements = this.materialReplacements.get(material);
+				return spriteGetter.apply(replacements != null ? replacements.get(level) : material);
+			}, modelState);
 
-            bakedModelMap.put(level,bakedBase);
-        }
-        return new MyDynamicModel(bakedModelMap);
-    }
+			bakedModelMap.put(level, bakedBase);
+		}
+		return new MyDynamicModel(bakedModelMap);
+	}
 
-    @Override
-    public void resolveParents(Function<ResourceLocation, UnbakedModel> modelGetter, IGeometryBakingContext context) {
-        base.resolveParents(modelGetter);
-    }
+	@Override
+	public void resolveParents(Function<ResourceLocation, UnbakedModel> modelGetter, IGeometryBakingContext context) {
+		base.resolveParents(modelGetter);
+	}
 
 }

@@ -2,7 +2,6 @@
 
 // Generate heat-state textures and animation metadata from sprite sheets.
 
-
 import groovy.transform.CompileStatic
 
 import javax.imageio.ImageIO
@@ -24,10 +23,7 @@ abstract class GenerateHeatTextures extends DefaultTask {
     @TaskAction
     void generate() {
         // Stage all slices before modifying the previous output.
-        File staged = Files.createTempDirectory(
-                temporaryDir.toPath(),
-                'slices'
-        ).toFile()
+        File staged = Files.createTempDirectory(temporaryDir.toPath(), 'slices').toFile()
 
         try {
             Files.createDirectories(new File(staged, 'v').toPath())
@@ -35,14 +31,11 @@ abstract class GenerateHeatTextures extends DefaultTask {
             File[] spriteFiles = sheets.get().asFile.listFiles()
 
             if (spriteFiles == null) {
-                throw new GradleException(
-                        'Could not list scarmetal sprite sheets.'
-                )
+                throw new GradleException('Could not list scarmetal sprite sheets.')
             }
 
             for (File file : spriteFiles) {
-                if (file.isFile() &&
-                        file.name.toLowerCase(Locale.ROOT).endsWith('.png')) {
+                if (file.isFile() && file.name.toLowerCase(Locale.ROOT).endsWith('.png')) {
                     slice(file, staged)
                 }
             }
@@ -59,9 +52,7 @@ abstract class GenerateHeatTextures extends DefaultTask {
                 File[] generatedFiles = source.listFiles()
 
                 if (generatedFiles == null) {
-                    throw new GradleException(
-                            "Could not list generated textures: $source"
-                    )
+                    throw new GradleException("Could not list generated textures: $source")
                 }
 
                 for (File file : generatedFiles) {
@@ -77,9 +68,7 @@ abstract class GenerateHeatTextures extends DefaultTask {
                 File[] existingFiles = destinationDir.listFiles()
 
                 if (existingFiles == null) {
-                    throw new GradleException(
-                            "Could not list destination textures: $destinationDir"
-                    )
+                    throw new GradleException("Could not list destination textures: $destinationDir")
                 }
 
                 for (File file : existingFiles) {
@@ -87,12 +76,9 @@ abstract class GenerateHeatTextures extends DefaultTask {
                         continue
                     }
 
-                    boolean generatedTexture =
-                            file.name.endsWith('.png') ||
-                                    file.name.endsWith('.png.mcmeta')
+                    boolean generatedTexture = file.name.endsWith('.png') || file.name.endsWith('.png.mcmeta')
 
-                    if (generatedTexture &&
-                            !new File(source, file.name).exists()) {
+                    if (generatedTexture && !new File(source, file.name).exists()) {
                         Files.delete(file.toPath())
                     }
                 }
@@ -104,61 +90,35 @@ abstract class GenerateHeatTextures extends DefaultTask {
 
     private static void slice(File file, File output) {
         if (!(file.name ==~ /[a-z0-9_-]+\.png/)) {
-            throw new GradleException(
-                    "Invalid Minecraft sprite filename: $file"
-            )
+            throw new GradleException("Invalid Minecraft sprite filename: $file")
         }
 
         BufferedImage sheet = ImageIO.read(file)
 
-        if (sheet == null ||
-                sheet.width != 16 ||
-                sheet.height != 112) {
-            throw new GradleException(
-                    "Expected seven stacked 16x16 frames in $file (16x112 PNG)"
-            )
+        if (sheet == null || sheet.width != 16 || sheet.height != 240) {
+            throw new GradleException("Expected 15 stacked 16x16 frames in $file (16x240 PNG)")
         }
 
-        String name = file.name.substring(
-                0,
-                file.name.length() - 4
-        )
+        String name = file.name.substring(0, file.name.length() - 4)
 
-        write(sheet, output, "v/${name}_frozen".toString(), 0, 1)
-        write(sheet, output, "v/${name}_chilled".toString(), 1, 1)
-        write(sheet, output, name, 2, 1)
-
-        // Heated and smoldering deliberately share frame 4.
-        write(sheet, output, "v/${name}_heated".toString(), 3, 2)
-        write(sheet, output, "v/${name}_smoldering".toString(), 4, 2)
-        write(sheet, output, "v/${name}_glowing".toString(), 6, 1)
+        // Each sheet contains three static tiles followed by three four-frame animations.
+        write(sheet, output, "v/${name}_frozen".toString(), 0, 1, 0)
+        write(sheet, output, "v/${name}_chilled".toString(), 1, 1, 0)
+        write(sheet, output, name, 2, 1, 0)
+        write(sheet, output, "v/${name}_heated".toString(), 3, 4, 24)
+        write(sheet, output, "v/${name}_smoldering".toString(), 7, 4, 17)
+        write(sheet, output, "v/${name}_glowing".toString(), 11, 4, 12)
     }
 
-    private static void write(
-            BufferedImage sheet,
-            File output,
-            String path,
-            int first,
-            int frames
-    ) {
+    private static void write(BufferedImage sheet, File output, String path, int first, int frames, int ticks) {
+        BufferedImage texture = sheet.getSubimage(0, first * 16, 16, frames * 16)
         File png = new File(output, path + '.png')
-
-        BufferedImage texture = sheet.getSubimage(
-                0,
-                first * 16,
-                16,
-                frames * 16
-        )
-
         if (!ImageIO.write(texture, 'png', png)) {
             throw new GradleException("Could not encode $png")
         }
 
-        if (frames > 1) {
-            new File(output, path + '.png.mcmeta').setText(
-                    '{"animation":{"frametime":120,"interpolate":true}}',
-                    'UTF-8'
-            )
+        if (ticks > 0) {
+            new File(output, path + '.png.mcmeta').setText('{"animation":{"frametime":' + ticks + ',"interpolate":true}}', 'UTF-8')
         }
     }
 }
@@ -173,19 +133,14 @@ final Directory spriteDirectory =
 
 final Provider<Directory> heatDestination =
         heatResources.map { Directory directory ->
-            directory.dir(
-                    "assets/${modId}/textures/block/heated".toString()
-            )
+            directory.dir("assets/${modId}/textures/block/heated".toString())
         }
 
 final TaskProvider<GenerateHeatTextures> heatTextures =
         tasks.register('generateHeatTextures', GenerateHeatTextures) {
             GenerateHeatTextures task ->
-
                 task.group = 'build'
-                task.description =
-                        'Split scarmetal sprite sheets into heat variants and animation metadata.'
-
+                task.description = 'Split scarmetal sprite sheets into heat variants and animation metadata.'
                 task.sheets.set(spriteDirectory)
                 task.destination.set(heatDestination)
         }
