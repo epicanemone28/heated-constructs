@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","pattern":["LLL","ICI"],"key":{"L":{"item":"minecraft:leather"},"I":{"item":"minecraft:iron_ingot"},"C":{"item":"minecraft:copper_ingot"}},"result":{"id":"heated_constructs:conveyor_belt","count":8}}
