@@ -1,12 +1,17 @@
 package asof.heated_constructs.content.machine.saw;
 
-import asof.heated_constructs.network.heat.HeatLevel;
+import static asof.heated_constructs.registry.ModBlockEntities.SCARMETAL_SAW_BLOCK_ENTITY;
+import static asof.heated_constructs.registry.ModBlocks.HEAT_LEVEL;
+import static asof.heated_constructs.registry.ModRecipes.RENDING_RECIPE_TYPE;
+
 import asof.heated_constructs.content.machine.base.AbstractHeatMachineBlockEntity;
 import asof.heated_constructs.content.machine.component.RecipeProcessor;
+import asof.heated_constructs.network.heat.HeatLevel;
 import asof.heated_constructs.network.heat.ServerHeatNetwork;
-import asof.heated_constructs.util.ItemInteractionWrapper;
-import asof.heated_constructs.content.machine.base.MachineMenu;
 import asof.heated_constructs.recipe.rending.RendingRecipe;
+import asof.heated_constructs.content.machine.base.MachineMenu;
+import asof.heated_constructs.util.ItemInteractionWrapper;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -30,193 +35,225 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.Vec3;
+
 import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import static asof.heated_constructs.registry.ModBlockEntities.SCARMETAL_SAW_BLOCK_ENTITY;
-import static asof.heated_constructs.registry.ModBlocks.HEAT_LEVEL;
-import static asof.heated_constructs.registry.ModRecipes.RENDING_RECIPE_TYPE;
-
 @ParametersAreNonnullByDefault
 public class ScarmetalSawBlockEntity extends AbstractHeatMachineBlockEntity {
-	public static int inputSlot = 0;
-	public RecipeProcessor<RendingRecipe, SingleRecipeInput> recipeProcessor = new RecipeProcessor<>(
-			RENDING_RECIPE_TYPE.get(),
-			(r) -> {
-			},
-			this::recipeFinished,
-			r -> 100,
-			this::getInput
-	);
+    public static int inputSlot = 0;
+    public RecipeProcessor<RendingRecipe, SingleRecipeInput> recipeProcessor =
+            new RecipeProcessor<>(
+                    RENDING_RECIPE_TYPE.get(),
+                    (recipe) -> {},
+                    this::recipeFinished,
+                    recipe -> 100,
+                    this::getInput);
 
-	public ScarmetalSawBlockEntity(BlockPos pos, BlockState blockState) {
-		super(SCARMETAL_SAW_BLOCK_ENTITY.get(), pos, blockState);
-		items = NonNullList.withSize(1, ItemStack.EMPTY);
-	}
+    public ScarmetalSawBlockEntity(
+            BlockPos blockPosition,
+            BlockState blockState
+    ) {
+        super(SCARMETAL_SAW_BLOCK_ENTITY.get(), blockPosition, blockState);
+        items = NonNullList.withSize(1, ItemStack.EMPTY);
+    }
 
-	private static double getRandomInRange(RandomSource random, double range) {
-		return random.nextDouble() * 2 * range - range;
-	}
+    private static double getRandomInRange(
+            RandomSource random,
+            double range
+    ) {
+        return random.nextDouble() * 2 * range - range;
+    }
 
-	private SingleRecipeInput getInput() {
-		return new SingleRecipeInput(items.get(inputSlot));
-	}
+    private SingleRecipeInput getInput() {
+        return new SingleRecipeInput(items.get(inputSlot));
+    }
 
-	public Vec3 getFlingDirection() {
-		Direction dir = this.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
-		return new Vec3(dir.getStepX(), 0, dir.getStepZ());
-	}
+    public Vec3 getFlingDirection() {
+        Direction direction = this.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
+        return new Vec3(direction.getStepX(), 0, direction.getStepZ());
+    }
 
-	public int getSpeedModifier(HeatLevel level) {
-		return switch (level) {
-			case FROZEN -> 0;
-			case CHILLED -> 0;
-			case UNHEATED -> 0;
-			case HEATED -> 1;
-			case SMOLDERING -> 2;
-			case GLOWING -> 3;
-		};
-	}
+    public int getSpeedModifier(HeatLevel level) {
+        return switch (level) {
+            case FROZEN -> 0;
+            case CHILLED -> 0;
+            case UNHEATED -> 0;
+            case HEATED -> 1;
+            case SMOLDERING -> 2;
+            case GLOWING -> 3;
+        };
+    }
 
-	@Override
-	public void onNetworkChanged() {
-		super.onNetworkChanged();
-		recipeProcessor.speed = getSpeedModifier(getBlockState().getValue(HEAT_LEVEL));
-		setChanged();
-	}
+    @Override
+    public void onNetworkChanged() {
+        super.onNetworkChanged();
+        recipeProcessor.speed = getSpeedModifier(getBlockState().getValue(HEAT_LEVEL));
+        setChanged();
+    }
 
-	private void recipeFinished(RendingRecipe recipe) {
-		BlockPos pos = getBlockPos();
-		ItemStack inputItem = items.get(inputSlot);
-		inputItem.shrink(1);
-		if (inputItem.getCount() == 0) {
-			items.set(inputSlot, ItemStack.EMPTY);
-		}
+    private void recipeFinished(RendingRecipe recipe) {
+        BlockPos blockPosition = getBlockPos();
+        ItemStack inputItem = items.get(inputSlot);
+        inputItem.shrink(1);
+        if (inputItem.getCount() == 0) {
+            items.set(inputSlot, ItemStack.EMPTY);
+        }
 
-		NonNullList<ItemStack> outputs = recipe.getRandomOutputs();
-		Vec3 flingDir = this.getFlingDirection();
-		for (ItemStack output : outputs) {
-			double motionX = getRandomInRange(level.random, 0.125) + flingDir.x * 0.5;
-			double motionY = getRandomInRange(level.random, 0.125) + 0.2;
-			double motionZ = getRandomInRange(level.random, 0.125) + flingDir.z * 0.5;
-			ItemEntity itemEntity = new ItemEntity(level,
-					pos.getX() + 0.5 + flingDir.x, pos.getY() + 1, pos.getZ() + 0.5 + flingDir.z,
-					output,
-					motionX, motionY, motionZ
-			);
-			level.addFreshEntity(itemEntity);
-		}
+        NonNullList<ItemStack> outputs = recipe.getRandomOutputs();
+        Vec3 flingDir = this.getFlingDirection();
+        for (ItemStack output : outputs) {
+            if (routeOutput(output)) {
+                continue;
+            }
+            double motionX = getRandomInRange(level.random, 0.125) + flingDir.x * 0.5;
+            double motionY = getRandomInRange(level.random, 0.125) + 0.2;
+            double motionZ = getRandomInRange(level.random, 0.125) + flingDir.z * 0.5;
+            ItemEntity itemEntity =
+                    new ItemEntity(
+                            level,
+                            blockPosition.getX() + 0.5 + flingDir.x,
+                            blockPosition.getY() + 1,
+                            blockPosition.getZ() + 0.5 + flingDir.z,
+                            output,
+                            motionX,
+                            motionY,
+                            motionZ);
+            level.addFreshEntity(itemEntity);
+        }
 
-		level.playSound(null, pos, SoundEvents.UI_STONECUTTER_TAKE_RESULT, SoundSource.BLOCKS, 1, (float) (0.95 + Math.random() * 0.1));
+        level.playSound(
+                null,
+                blockPosition,
+                SoundEvents.UI_STONECUTTER_TAKE_RESULT,
+                SoundSource.BLOCKS,
+                1,
+                (float) (0.95 + Math.random() * 0.1));
 
-		networkCircumstancesChanged();
-		updateStuff();
-	}
+        networkCircumstancesChanged();
+        updateStuff();
+    }
 
-	@Override
-	public int getDrain() {
-		return this.items.get(inputSlot).getCount() > 0 ? 4 : 1;
-	}
+    @Override
+    public int getDrain() {
+        return this.items.get(inputSlot).getCount() > 0 ? 4 : 1;
+    }
 
-	public ItemInteractionResult click(ItemInteractionWrapper event) {
-		if (MachineMenu.open(this, event)) return ItemInteractionResult.sidedSuccess(event.level().isClientSide);
-		BlockPos pos = event.pos();
-		ItemStack item = event.item();
+    public ItemInteractionResult click(ItemInteractionWrapper event) {
+        if (MachineMenu.open(this, event)) {
+            return ItemInteractionResult.sidedSuccess(event.level().isClientSide);
+        }
+        BlockPos blockPosition = event.pos();
+        ItemStack item = event.item();
 
+        ItemStack currentInput = this.items.get(inputSlot);
+        if (currentInput.isEmpty() && item.isEmpty()) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
 
-		ItemStack currentInput = this.items.get(inputSlot);
-		if (currentInput.isEmpty() && item.isEmpty()) {
-			return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-		}
+        event.player().swing(event.hand());
 
-		event.player().swing(event.hand());
+        if (!currentInput.isEmpty()) {
+            Block.popResourceFromFace(event.level(), blockPosition, Direction.UP, currentInput.copyAndClear());
+        }
 
-		if (!currentInput.isEmpty()) {
-			Block.popResourceFromFace(event.level(), pos, Direction.UP, currentInput.copyAndClear());
-		}
+        this.items.set(inputSlot, item.copyAndClear());
 
-		this.items.set(inputSlot, item.copyAndClear());
+        networkCircumstancesChanged();
+        updateStuff();
+        return ItemInteractionResult.CONSUME;
+    }
 
-		networkCircumstancesChanged();
-		updateStuff();
-		return ItemInteractionResult.CONSUME;
-	}
+    public void tick() {
+        if (outputBlocked()) {
+            return;
+        }
+        if (network == null) {
+            return;
+        }
 
+        RecipeManager manager = level.getRecipeManager();
+        ItemStack inputItem = items.get(inputSlot);
 
-	public void tick() {
-		if (network == null) {
-			return;
-		}
+        if (!inputItem.isEmpty()) {
+            recipeProcessor.tick(manager, level);
+        }
 
-		RecipeManager manager = level.getRecipeManager();
-		ItemStack inputItem = items.get(inputSlot);
+        if (level != null
+                && level.isClientSide
+                && recipeProcessor.isProcessing()
+                && !inputItem.isEmpty()) {
 
-		if (!inputItem.isEmpty()) {
-			recipeProcessor.tick(manager, level);
-		}
+            BlockPos blockPosition = getBlockPos();
+            Vec3 flingDir = getFlingDirection();
+            ItemParticleOption particleOption = new ItemParticleOption(ParticleTypes.ITEM, inputItem);
 
-		if (level != null && level.isClientSide && recipeProcessor.isProcessing() && !inputItem.isEmpty()) {
+            int speed = getSpeedModifier(getBlockState().getValue(HEAT_LEVEL));
+            int particles = speed * 5;
 
-			BlockPos pos = getBlockPos();
-			Vec3 flingDir = getFlingDirection();
-			ItemParticleOption particleOption = new ItemParticleOption(ParticleTypes.ITEM, inputItem);
+            for (int l = 0; l < particles; l++) {
+                Double recipe = level.random.nextDouble() / 2 + (1 - recipeProcessor.getProgress()) / 2;
+                Vec3 particleOffset = flingDir.scale(0.5 - recipe); // r*r will bias towards zero because 0<=r<1
 
+                level.addParticle(
+                        particleOption,
+                        blockPosition.getX() + 0.5 + particleOffset.x,
+                        blockPosition.getY() + 1,
+                        blockPosition.getZ() + 0.5 + particleOffset.z,
+                        0 + flingDir.x * 0.15 * speed + level.random.nextDouble() * 0.1 - 0.05,
+                        level.random.nextDouble() * 0.3 + 0.1,
+                        0 + flingDir.z * 0.15 * speed + level.random.nextDouble() * 0.1 - 0.05);
+            }
+        }
+    }
 
-			int speed = getSpeedModifier(getBlockState().getValue(HEAT_LEVEL));
-			int particles = speed * 5;
+    @Override
+    protected void loadAdditional(
+            CompoundTag tag,
+            HolderLookup.Provider registries
+    ) {
+        super.loadAdditional(tag, registries);
 
-			for (int l = 0; l < particles; l++) {
-				Double r = level.random.nextDouble() / 2 + (1 - recipeProcessor.getProgress()) / 2;
-				Vec3 particleOffset = flingDir.scale(0.5 - r); // r*r will bias towards zero because 0<=r<1
+        this.items.clear();
+        ContainerHelper.loadAllItems(tag, this.items, registries);
+        ServerHeatNetwork.readNetworkData(this, level, worldPosition, tag);
 
-				level.addParticle(particleOption,
-						pos.getX() + 0.5 + particleOffset.x, pos.getY() + 1, pos.getZ() + 0.5 + particleOffset.z,
-						0 + flingDir.x * 0.15 * speed + level.random.nextDouble() * 0.1 - 0.05,
-						level.random.nextDouble() * 0.3 + 0.1,
-						0 + flingDir.z * 0.15 * speed + level.random.nextDouble() * 0.1 - 0.05
-				);
-			}
-		}
-	}
+        if (tag.contains("recipeProcessor")) {
+            recipeProcessor.fromTag(tag.getCompound("recipeProcessor"));
+        }
+    }
 
-	@Override
-	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-		super.loadAdditional(tag, registries);
+    @Override
+    protected void saveAdditional(
+            CompoundTag tag,
+            HolderLookup.Provider registries
+    ) {
+        super.saveAdditional(tag, registries);
+        ContainerHelper.saveAllItems(tag, this.items, registries);
+        ServerHeatNetwork.writeNetworkData(this, tag);
 
-		this.items.clear();
-		ContainerHelper.loadAllItems(tag, this.items, registries);
-		ServerHeatNetwork.readNetworkData(this, level, worldPosition, tag);
+        tag.put("recipeProcessor", recipeProcessor.toTag());
+    }
 
-		if (tag.contains("recipeProcessor")) {
-			recipeProcessor.fromTag(tag.getCompound("recipeProcessor"));
-		}
-	}
+    // Create an update tag here, like above.
+    @Override
+    public @NotNull CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = new CompoundTag();
+        saveAdditional(tag, registries);
+        return tag;
+    }
 
-	@Override
-	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-		super.saveAdditional(tag, registries);
-		ContainerHelper.saveAllItems(tag, this.items, registries);
-		ServerHeatNetwork.writeNetworkData(this, tag);
+    @Override
+    public void handleUpdateTag(
+            CompoundTag tag,
+            HolderLookup.Provider lookupProvider
+    ) {
+        super.handleUpdateTag(tag, lookupProvider);
+    }
 
-		tag.put("recipeProcessor", recipeProcessor.toTag());
-	}
-
-	// Create an update tag here, like above.
-	@Override
-	public @NotNull CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-		CompoundTag tag = new CompoundTag();
-		saveAdditional(tag, registries);
-		return tag;
-	}
-
-	@Override
-	public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider lookupProvider) {
-		super.handleUpdateTag(tag, lookupProvider);
-	}
-
-	@Override
-	public Packet<ClientGamePacketListener> getUpdatePacket() {
-		return ClientboundBlockEntityDataPacket.create(this);
-	}
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
 }

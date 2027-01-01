@@ -1,12 +1,16 @@
 package asof.heated_constructs.content.machine.forge;
 
+import static asof.heated_constructs.registry.ModBlockEntities.BLAST_ALLOY_FORGE_BLOCK_ENTITY;
+import static asof.heated_constructs.registry.ModBlocks.HEAT_LEVEL;
+
 import asof.heated_constructs.content.machine.base.AbstractHeatMachineBlockEntity;
-import asof.heated_constructs.network.heat.connection.HeatNetworkMember;
 import asof.heated_constructs.network.heat.ServerHeatNetwork;
-import asof.heated_constructs.util.ItemInteractionWrapper;
+import asof.heated_constructs.network.heat.connection.HeatNetworkMember;
 import asof.heated_constructs.recipe.forging.ForgeRecipeMatch;
 import asof.heated_constructs.recipe.forging.ForgingRecipe;
 import asof.heated_constructs.recipe.forging.RatioedRecipeInput;
+import asof.heated_constructs.util.ItemInteractionWrapper;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -32,140 +36,164 @@ import net.neoforged.neoforge.items.IItemHandler;
 import java.util.ArrayList;
 import java.util.List;
 
-import static asof.heated_constructs.registry.ModBlockEntities.BLAST_ALLOY_FORGE_BLOCK_ENTITY;
-import static asof.heated_constructs.registry.ModBlocks.HEAT_LEVEL;
+public class BlastAlloyForgeBlockEntity extends AbstractHeatMachineBlockEntity
+        implements HeatNetworkMember, IItemHandler {
 
-public class BlastAlloyForgeBlockEntity extends AbstractHeatMachineBlockEntity implements HeatNetworkMember, IItemHandler {
+    public static BooleanProperty OPEN = BlockStateProperties.OPEN;
+    public List<ForgeRecipeMatch> currentRecipes = new ArrayList<>();
+    public int cookingTime = 0;
 
-	public static BooleanProperty OPEN = BlockStateProperties.OPEN;
-	public List<ForgeRecipeMatch> currentRecipes = new ArrayList<>();
-	public int cookingTime = 0;
+    public BlastAlloyForgeBlockEntity(
+            BlockPos blockPosition,
+            BlockState blockState
+    ) {
+        super(BLAST_ALLOY_FORGE_BLOCK_ENTITY.get(), blockPosition, blockState);
+        items = NonNullList.withSize(9, ItemStack.EMPTY);
+    }
 
-	public BlastAlloyForgeBlockEntity(BlockPos pos, BlockState blockState) {
-		super(BLAST_ALLOY_FORGE_BLOCK_ENTITY.get(), pos, blockState);
-		items = NonNullList.withSize(9, ItemStack.EMPTY);
-	}
+    public RatioedRecipeInput getInput() {
+        return new RatioedRecipeInput(this.items);
+    }
 
-	public RatioedRecipeInput getInput() {
-		return new RatioedRecipeInput(this.items);
-	}
+    public void recipeChanged(ForgingRecipe recipe) {}
 
-	public void recipeChanged(ForgingRecipe recipe) {
+    public void recipeFinished(ForgingRecipe recipe) {}
 
-	}
+    @Override
+    public int getDrain() {
+        return 16;
+    }
 
-	public void recipeFinished(ForgingRecipe recipe) {
+    void processInputs() {
+        List<ForgeRecipeMatch> matches = ForgeRecipeMatch.getAllRecipes(level.getRecipeManager(), level, items);
 
-	}
+        for (ForgeRecipeMatch match : matches) {
+            List<ItemStack> inputItems = match.slots.stream().map(slotIndex -> this.items.get(slotIndex)).toList();
+            List<ItemStack> stacks = match.recipe.process(inputItems);
+            for (int i = 0; i < match.slots.size(); i++) {
+                ItemStack result = stacks.get(i);
+                this.items.set(match.slots.get(i), routeOutput(result) ? ItemStack.EMPTY : result);
+            }
+        }
+    }
 
-	@Override
-	public int getDrain() {
-		return 16;
-	}
+    public boolean doorClosed() {
+        return !getBlockState().getValue(OPEN);
+    }
 
-	void processInputs() {
-		List<ForgeRecipeMatch> matches = ForgeRecipeMatch.getAllRecipes(level.getRecipeManager(), level, items);
+    public ItemInteractionResult click(ItemInteractionWrapper event) {
+        BlockPos blockPosition = event.pos();
+        BlockState state = getBlockState();
+        Player player = event.player();
 
-		for (ForgeRecipeMatch match : matches) {
-			List<ItemStack> inputItems = match.slots.stream().map(v -> this.items.get(v)).toList();
-			List<ItemStack> stacks = match.recipe.process(inputItems);
-			for (int i = 0; i < match.slots.size(); i++) {
-				this.items.set(match.slots.get(i), stacks.get(i));
-			}
-		}
-	}
+        boolean open = state.getValue(OPEN);
 
-	public boolean doorClosed() {
-		return !getBlockState().getValue(OPEN);
-	}
+        Direction face = event.hitResult().getDirection();
+        if (event.player().isShiftKeyDown() && event.hand() != InteractionHand.OFF_HAND) {
 
-	public ItemInteractionResult click(ItemInteractionWrapper event) {
-		BlockPos pos = event.pos();
-		BlockState state = getBlockState();
-		Player player = event.player();
+            if (open) {
+                currentRecipes = ForgeRecipeMatch.getAllRecipes(level.getRecipeManager(), level, items);
+            } else {
+                currentRecipes.clear();
+            }
 
-		boolean open = state.getValue(OPEN);
+            level.playSound(
+                    null,
+                    blockPosition,
+                    open ? SoundEvents.IRON_DOOR_CLOSE : SoundEvents.IRON_DOOR_OPEN,
+                    SoundSource.BLOCKS,
+                    1,
+                    1);
 
-		Direction face = event.hitResult().getDirection();
-		if (event.player().isShiftKeyDown() && event.hand() != InteractionHand.OFF_HAND) {
+            level.setBlock(blockPosition, state.setValue(OPEN, !open), Block.UPDATE_ALL);
+            return ItemInteractionResult.CONSUME;
+        } else {
+            if (face == state.getValue(BlockStateProperties.HORIZONTAL_FACING)) {
+                if (open) {
+                    event.player().openMenu(state.getMenuProvider(level, blockPosition));
+                } else {
+                    player.displayClientMessage(
+                            Component.translatable(
+                                    "heated_constructs.message.blast_alloy_forge.menu_inaccessible_hatch"),
+                            true);
+                }
+            }
+        }
 
-			if (open) {
-				currentRecipes = ForgeRecipeMatch.getAllRecipes(level.getRecipeManager(), level, items);
-			} else {
-				currentRecipes.clear();
-			}
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    }
 
-			level.playSound(
-					null, pos,
-					open ? SoundEvents.IRON_DOOR_CLOSE : SoundEvents.IRON_DOOR_OPEN,
-					SoundSource.BLOCKS, 1, 1
-			);
+    public void tick() {
+        if (outputBlocked()) {
+            return;
+        }
+        if (doorClosed()
+                && getBlockState().getValue(HEAT_LEVEL).getHeatValue() > 0
+                && !this.currentRecipes.isEmpty()) {
+            this.cookingTime++;
+            if (this.cookingTime >= 100) {
+                if (!level.isClientSide) {
+                    this.processInputs();
+                    updateStuff();
+                }
+                this.currentRecipes.clear();
 
-			level.setBlock(pos, state.setValue(OPEN, !open), Block.UPDATE_ALL);
-			return ItemInteractionResult.CONSUME;
-		} else {
-			if (face == state.getValue(BlockStateProperties.HORIZONTAL_FACING)) {
-				if (open) {
-					event.player().openMenu(state.getMenuProvider(level, pos));
-				} else {
-					player.displayClientMessage(Component.translatable("heated_constructs.message.blast_alloy_forge.menu_inaccessible_hatch"), true);
-				}
-			}
-		}
+                level.playSound(null, getBlockPos(), SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.BLOCKS, 1, 1);
+            } else {
+                if (cookingTime % 10 == 0) {
+                    level.playSound(
+                            null,
+                            getBlockPos(),
+                            SoundEvents.NOTE_BLOCK_SNARE.value(),
+                            SoundSource.BLOCKS,
+                            0.6f,
+                            0.1f + (float) this.cookingTime / 100);
+                }
+            }
+        } else {
+            this.cookingTime = 0;
+        }
+    }
 
+    @Override
+    protected AbstractContainerMenu createMenu(
+            int containerId,
+            Inventory inventory
+    ) {
+        return new BlastAlloyForgeMenu(containerId, inventory, this, ContainerLevelAccess.create(level, worldPosition));
+    }
 
-		return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-	}
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveWithoutMetadata(registries);
+    }
 
-	public void tick() {
-		if (doorClosed() && getBlockState().getValue(HEAT_LEVEL).getHeatValue() > 0 && !this.currentRecipes.isEmpty()) {
-			this.cookingTime++;
-			if (this.cookingTime >= 100) {
-				this.processInputs();
-				this.currentRecipes.clear();
+    @Override
+    public net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket getUpdatePacket() {
+        return net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket.create(this);
+    }
 
-				level.playSound(
-						null, getBlockPos(),
-						SoundEvents.NOTE_BLOCK_CHIME.value(),
-						SoundSource.BLOCKS, 1, 1
-				);
-			} else {
-				if (cookingTime % 10 == 0) {
-					level.playSound(
-							null, getBlockPos(),
-							SoundEvents.NOTE_BLOCK_SNARE.value(),
-							SoundSource.BLOCKS, 0.6f, 0.1f + (float) this.cookingTime / 100
-					);
-				}
-			}
-		} else {
-			this.cookingTime = 0;
-		}
-	}
+    @Override
+    protected void loadAdditional(
+            CompoundTag tag,
+            HolderLookup.Provider registries
+    ) {
+        super.loadAdditional(tag, registries);
+        this.cookingTime = tag.getInt("cooking_time");
+        this.items.clear();
+        ContainerHelper.loadAllItems(tag, this.items, registries);
+        ServerHeatNetwork.readNetworkData(this, level, worldPosition, tag);
+    }
 
-	@Override
-	protected AbstractContainerMenu createMenu(int containerId, Inventory inventory) {
-		return new BlastAlloyForgeMenu(containerId, inventory, this, ContainerLevelAccess.create(level, worldPosition));
-	}
+    @Override
+    protected void saveAdditional(
+            CompoundTag tag,
+            HolderLookup.Provider registries
+    ) {
+        super.saveAdditional(tag, registries);
+        ContainerHelper.saveAllItems(tag, this.items, registries);
+        ServerHeatNetwork.writeNetworkData(this, tag);
 
-	@Override
-	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-		super.loadAdditional(tag, registries);
-		this.cookingTime = tag.getInt("cooking_time");
-		this.items.clear();
-		ContainerHelper.loadAllItems(tag, this.items, registries);
-		ServerHeatNetwork.readNetworkData(this, level, worldPosition, tag);
-
-	}
-
-	@Override
-	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-		super.saveAdditional(tag, registries);
-		ContainerHelper.saveAllItems(tag, this.items, registries);
-		ServerHeatNetwork.writeNetworkData(this, tag);
-
-		tag.putInt("cooking_time", this.cookingTime);
-
-
-	}
+        tag.putInt("cooking_time", this.cookingTime);
+    }
 }

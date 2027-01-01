@@ -1,11 +1,13 @@
 package asof.heated_constructs.content.machine.generator.coal;
 
-import asof.heated_constructs.content.machine.depot.ShuntDepotBlockEntity;
+import static asof.heated_constructs.registry.ModBlockEntities.COAL_GENERATOR_BLOCK_ENTITY;
+
+import asof.heated_constructs.content.machine.base.AbstractHeatMachineBlockEntity;
 import asof.heated_constructs.network.heat.connection.HeatConductingBlock;
 import asof.heated_constructs.util.ItemInteractionWrapper;
 import asof.heated_constructs.util.Utils;
+
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -20,60 +22,81 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
+
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import javax.annotation.ParametersAreNonnullByDefault;
 
-import static asof.heated_constructs.registry.ModBlockEntities.COAL_GENERATOR_BLOCK_ENTITY;
-import static asof.heated_constructs.registry.ModBlockEntities.SHUNT_DEPOT_BLOCK_ENTITY;
-
 @ParametersAreNonnullByDefault
-public class CoalPoweredHeatGeneratorBlock extends Block implements HeatConductingBlock, EntityBlock {
+public class CoalPoweredHeatGeneratorBlock extends Block
+        implements HeatConductingBlock, EntityBlock {
 
+    public CoalPoweredHeatGeneratorBlock(Properties properties) {
+        super(properties);
+        this.registerDefaultState(getStateDefinition().any().setValue(BlockStateProperties.LIT, false));
+    }
 
-	public CoalPoweredHeatGeneratorBlock(Properties properties) {
-		super(properties);
-		this.registerDefaultState(
-				getStateDefinition().any().setValue(BlockStateProperties.LIT, false)
-		);
-	}
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(BlockStateProperties.LIT);
+    }
 
-	@Override
-	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-		super.createBlockStateDefinition(builder);
-		builder.add(BlockStateProperties.LIT);
-	}
+    @Override
+    public @Nullable BlockEntity newBlockEntity(
+            BlockPos blockPos,
+            BlockState blockState
+    ) {
+        return new CoalPoweredHeatGeneratorBlockEntity(blockPos, blockState);
+    }
 
-	@Override
-	public @Nullable BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-		return new CoalPoweredHeatGeneratorBlockEntity(blockPos, blockState);
-	}
+    @Override
+    protected void onRemove(
+            BlockState state,
+            Level level,
+            BlockPos blockPosition,
+            BlockState newState,
+            boolean movedByPiston
+    ) {
+        AbstractHeatMachineBlockEntity.dropMachineContents(state, newState, level, blockPosition);
+        super.onRemove(state, level, blockPosition, newState, movedByPiston);
+    }
 
-	@Override
-	protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean p_60519_) {
-		super.onRemove(state, level, pos, newState, p_60519_);
-		Containers.dropContentsOnDestroy(state, newState, level, pos);
-	}
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(
+            Level level,
+            BlockState state,
+            BlockEntityType<T> type
+    ) {
+        return Utils.createTickerHelper(
+                type, COAL_GENERATOR_BLOCK_ENTITY.get(), CoalPoweredHeatGeneratorBlockEntity::tick);
+    }
 
-	@Override
-	public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-		return Utils.createTickerHelper(type, COAL_GENERATOR_BLOCK_ENTITY.get(), CoalPoweredHeatGeneratorBlockEntity::tick);
-	}
+    @Override
+    protected @NotNull ItemInteractionResult useItemOn(
+            ItemStack item,
+            BlockState state,
+            Level level,
+            BlockPos blockPosition,
+            Player player,
+            InteractionHand hand,
+            BlockHitResult hitResult
+    ) {
+        ItemInteractionWrapper wrapper =
+                new ItemInteractionWrapper(
+                        item, state, level, blockPosition, player, hand, hitResult);
 
-	@Override
-	protected @NotNull ItemInteractionResult useItemOn(ItemStack item, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
-		ItemInteractionWrapper wrapper = new ItemInteractionWrapper(item, state, level, pos, player, hand, hitResult);
+        if (level.getBlockEntity(blockPosition)
+                instanceof CoalPoweredHeatGeneratorBlockEntity blockEntity) {
+            ItemInteractionResult result = blockEntity.click(wrapper);
+            if (result == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) {
+                return super.useItemOn(item, state, level, blockPosition, player, hand, hitResult);
+            } else {
+                return result;
+            }
+        }
 
-		if (level.getBlockEntity(pos) instanceof CoalPoweredHeatGeneratorBlockEntity be) {
-			ItemInteractionResult result = be.click(wrapper);
-			if (result == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) {
-				return super.useItemOn(item, state, level, pos, player, hand, hitResult);
-			} else {
-				return result;
-			}
-		}
-
-		return super.useItemOn(item, state, level, pos, player, hand, hitResult);
-	}
+        return super.useItemOn(item, state, level, blockPosition, player, hand, hitResult);
+    }
 }
