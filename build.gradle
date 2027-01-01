@@ -6,7 +6,10 @@ plugins {
 
 group = mod_group_id
 version = mod_version
-base { archivesName = mod_id }
+
+base {
+    archivesName = mod_id
+}
 
 java {
     toolchain {
@@ -22,10 +25,14 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 apply from: 'gradle/dependencies.gradle'
+apply from: 'gradle/formatting.gradle'
 apply from: 'gradle/runs.gradle'
 apply from: 'gradle/heat-textures.gradle'
 apply from: 'gradle/resources.gradle'
 
 idea {
-    module { downloadSources = true; downloadJavadoc = true }
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
 }

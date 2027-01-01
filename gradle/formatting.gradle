@@ -1,0 +1,49 @@
+// Keep formatting tools off the mod's compile and runtime classpaths.
+def formatter = configurations.create('javaFormatter') {
+    canBeConsumed = false
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    javaFormatter 'com.google.googlejavaformat:google-java-format:1.28.0'
+}
+
+def compileFormatter = tasks.register('compileFormatter', JavaCompile) {
+    source = fileTree('gradle/formatter') { include '**/*.java' }
+    classpath = formatter
+    destinationDirectory = layout.buildDirectory.dir('formatter/classes')
+    options.release = 21
+}
+
+def sourceRoots = ['src/main/java', 'src/test/java', 'gradle/formatter']
+def launcher = javaToolchains.launcherFor {
+    languageVersion = JavaLanguageVersion.of(21)
+}
+
+['formatJava', 'checkJavaFormat'].each { taskName ->
+    boolean checkOnly = taskName == 'checkJavaFormat'
+    tasks.register(taskName, JavaExec) {
+        group = checkOnly ? 'verification' : 'formatting'
+        description = checkOnly ? 'Check Java style without editing files.' : 'Apply the project Java style.'
+        javaLauncher = launcher
+        classpath = files(compileFormatter, formatter)
+        mainClass = 'ProjectFormatter'
+        args = [checkOnly ? '--check' : '--write'] + sourceRoots
+        jvmArgs = ['api', 'file', 'parser', 'tree', 'util', 'code'].collect {
+            "--add-exports=jdk.compiler/com.sun.tools.javac.${it}=ALL-UNNAMED".toString()
+        }
+        if (checkOnly) {
+            mustRunAfter 'formatJava'
+        }
+    }
+}
+
+tasks.named('check') {
+    dependsOn 'checkJavaFormat'
+}
+tasks.named('compileJava') {
+    mustRunAfter 'formatJava'
+}
