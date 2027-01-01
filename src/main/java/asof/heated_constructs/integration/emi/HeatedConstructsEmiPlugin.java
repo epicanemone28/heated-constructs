@@ -21,60 +21,58 @@ import static asof.heated_constructs.registry.ModRecipes.*;
 @EmiEntrypoint
 public final class HeatedConstructsEmiPlugin implements EmiPlugin {
 
-    private static final EmiStack SAW_WORKSTATION = EmiStack.of(SCARMETAL_SAW.get());
-    public static EmiRecipeCategory RENDING_CATEGORY  = new EmiRecipeCategory(
-            ResourceLocation.fromNamespaceAndPath(MOD_ID,"rending"),
-            SAW_WORKSTATION,
-            SAW_WORKSTATION
-    );
+	private static final EmiStack SAW_WORKSTATION = EmiStack.of(SCARMETAL_SAW.get());
+	private static final EmiStack FORGE_WORKSTATION = EmiStack.of(BLAST_ALLOY_FORGE.get());
+	private static final EmiStack MIXER_WORKSTATION = EmiStack.of(MIXER.get());
+	public static EmiRecipeCategory RENDING_CATEGORY = new EmiRecipeCategory(
+			ResourceLocation.fromNamespaceAndPath(MOD_ID, "rending"),
+			SAW_WORKSTATION,
+			SAW_WORKSTATION
+	);
+	public static EmiRecipeCategory FORGING_CATEGORY = new EmiRecipeCategory(
+			ResourceLocation.fromNamespaceAndPath(MOD_ID, "forging"),
+			FORGE_WORKSTATION,
+			FORGE_WORKSTATION
+	);
+	public static EmiRecipeCategory MIXING_CATEGORY = new EmiRecipeCategory(
+			ResourceLocation.fromNamespaceAndPath(MOD_ID, "mixing"),
+			MIXER_WORKSTATION,
+			MIXER_WORKSTATION
+	);
 
-    private static final EmiStack FORGE_WORKSTATION = EmiStack.of(BLAST_ALLOY_FORGE.get());
-    public static EmiRecipeCategory FORGING_CATEGORY  = new EmiRecipeCategory(
-            ResourceLocation.fromNamespaceAndPath(MOD_ID,"forging"),
-            FORGE_WORKSTATION,
-            FORGE_WORKSTATION
-    );
+	@Override
+	public void register(EmiRegistry registry) {
 
-    private static final EmiStack MIXER_WORKSTATION = EmiStack.of(MIXER.get());
-    public static EmiRecipeCategory MIXING_CATEGORY  = new EmiRecipeCategory(
-            ResourceLocation.fromNamespaceAndPath(MOD_ID,"mixing"),
-            MIXER_WORKSTATION,
-            MIXER_WORKSTATION
-    );
+		registry.addCategory(RENDING_CATEGORY);
+		registry.addWorkstation(RENDING_CATEGORY, SAW_WORKSTATION);
+		registry.addCategory(FORGING_CATEGORY);
+		registry.addWorkstation(FORGING_CATEGORY, FORGE_WORKSTATION);
+		registry.addCategory(MIXING_CATEGORY);
+		registry.addWorkstation(MIXING_CATEGORY, MIXER_WORKSTATION);
 
-    @Override
-    public void register(EmiRegistry registry) {
+		List<RecipeHolder<RendingRecipe>> rendingRecipes = registry.getRecipeManager().getAllRecipesFor(RENDING_RECIPE_TYPE.get());
+		for (RecipeHolder<RendingRecipe> recipe : rendingRecipes) {
+			registry.addRecipe(new RendingEmiRecipe(recipe.value(), recipe.id()));
+		}
 
-        registry.addCategory(RENDING_CATEGORY);
-        registry.addWorkstation(RENDING_CATEGORY,SAW_WORKSTATION);
-        registry.addCategory(FORGING_CATEGORY);
-        registry.addWorkstation(FORGING_CATEGORY,FORGE_WORKSTATION);
-        registry.addCategory(MIXING_CATEGORY);
-        registry.addWorkstation(MIXING_CATEGORY,MIXER_WORKSTATION);
+		List<RecipeHolder<ForgingRecipe>> forgingRecipes = registry.getRecipeManager().getAllRecipesFor(FORGING_RECIPE_TYPE.get());
+		for (RecipeHolder<ForgingRecipe> recipe : forgingRecipes) {
+			// An empty optional tag has no representative stack for the ratio preview.
+			if (recipe.value().getIngredientsAsList().isEmpty() ||
+					recipe.value().getIngredientsAsList().stream().anyMatch(i -> i.getIngredient().getItems().length == 0)) {
+				continue;
+			}
+			registry.addRecipe(new ForgingEmiRecipe(recipe.value(), recipe.id()));
+		}
 
-        List<RecipeHolder<RendingRecipe>> rendingRecipes = registry.getRecipeManager().getAllRecipesFor(RENDING_RECIPE_TYPE.get());
-        for(RecipeHolder<RendingRecipe> recipe : rendingRecipes){
-            registry.addRecipe(new RendingEmiRecipe(recipe.value(),recipe.id()));
-        }
+		List<RecipeHolder<MixingRecipe>> mixingRecipes = registry.getRecipeManager().getAllRecipesFor(MIXING_RECIPE_TYPE.get());
+		for (RecipeHolder<MixingRecipe> recipe : mixingRecipes) {
+			registry.addRecipe(new MixingEmiRecipe(recipe.value(), recipe.id()));
+		}
+	}
 
-        List<RecipeHolder<ForgingRecipe>> forgingRecipes = registry.getRecipeManager().getAllRecipesFor(FORGING_RECIPE_TYPE.get());
-        for(RecipeHolder<ForgingRecipe> recipe : forgingRecipes){
-            // An empty optional tag has no representative stack for the ratio preview.
-            if (recipe.value().getIngredientsAsList().isEmpty() ||
-                    recipe.value().getIngredientsAsList().stream().anyMatch(i -> i.getIngredient().getItems().length == 0)) {
-                continue;
-            }
-            registry.addRecipe(new ForgingEmiRecipe(recipe.value(),recipe.id()));
-        }
-
-        List<RecipeHolder<MixingRecipe>> mixingRecipes = registry.getRecipeManager().getAllRecipesFor(MIXING_RECIPE_TYPE.get());
-        for(RecipeHolder<MixingRecipe> recipe : mixingRecipes){
-            registry.addRecipe(new MixingEmiRecipe(recipe.value(),recipe.id()));
-        }
-    }
-
-    @Override
-    public void initialize(EmiInitRegistry registry) {
-        EmiPlugin.super.initialize(registry);
-    }
+	@Override
+	public void initialize(EmiInitRegistry registry) {
+		EmiPlugin.super.initialize(registry);
+	}
 }
