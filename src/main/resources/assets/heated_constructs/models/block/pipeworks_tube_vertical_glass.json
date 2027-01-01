@@ -12,6 +12,7 @@
 			"from": [4, 0, 4],
 			"to": [12, 16, 12],
 			"rotation": {"angle": 0, "axis": "y", "origin": [7, 16, 7]},
+			"neoforge_data": {"color": "44ffffff"},
 			"faces": {
 				"north": {"uv": [0, 4, 16, 12], "rotation": 270, "texture": "#side"},
 				"east": {"uv": [0, 4, 16, 12], "rotation": 270, "texture": "#side"},
