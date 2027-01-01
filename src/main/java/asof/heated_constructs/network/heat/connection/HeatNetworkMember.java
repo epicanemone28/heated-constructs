@@ -4,18 +4,17 @@ import asof.heated_constructs.network.heat.HeatNetwork;
 
 import javax.annotation.Nullable;
 
-
 public interface HeatNetworkMember {
 
-	void leftNetwork(@Nullable HeatNetwork network);
+    void leftNetwork(@Nullable HeatNetwork network);
 
-	void joinedNewNetwork(HeatNetwork network);
+    void joinedNewNetwork(HeatNetwork network);
 
-	HeatNetwork getCurrentNetwork();
+    HeatNetwork getCurrentNetwork();
 
-	void onNetworkChanged();
+    void onNetworkChanged();
 
-	int getDrain();
+    int getDrain();
 
-	int getProduction();
+    int getProduction();
 }

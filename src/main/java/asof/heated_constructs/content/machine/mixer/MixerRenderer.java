@@ -1,9 +1,12 @@
 package asof.heated_constructs.content.machine.mixer;
 
+import asof.heated_constructs.HeatedConstructs;
 import asof.heated_constructs.client.util.RenderHelpers;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -23,105 +26,134 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.client.model.data.ModelData;
 
-import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.ArrayList;
 import java.util.Random;
 
-import static asof.heated_constructs.HeatedConstructs.MOD_ID;
+import javax.annotation.ParametersAreNonnullByDefault;
 
 @ParametersAreNonnullByDefault
 public class MixerRenderer implements BlockEntityRenderer<MixerBlockEntity> {
 
+    static ModelResourceLocation turbineModelLocation =
+            ModelResourceLocation.standalone(
+                    ResourceLocation.fromNamespaceAndPath(
+                            HeatedConstructs.MOD_ID, "block/pieces/small_turbine"));
+    private final ItemRenderer itemRenderer;
+    private final BlockEntityRenderDispatcher blockEntityRenderDispatcher;
 
-	static ModelResourceLocation turbineModelLocation = ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(MOD_ID, "block/pieces/small_turbine"));
-	private final ItemRenderer itemRenderer;
-	private final BlockEntityRenderDispatcher blockEntityRenderDispatcher;
+    public MixerRenderer(BlockEntityRendererProvider.Context context) {
+        itemRenderer = context.getItemRenderer();
+        blockEntityRenderDispatcher = context.getBlockEntityRenderDispatcher();
+    }
 
-	public MixerRenderer(BlockEntityRendererProvider.Context context) {
-		itemRenderer = context.getItemRenderer();
-		blockEntityRenderDispatcher = context.getBlockEntityRenderDispatcher();
-	}
+    public static void collectModels(ArrayList<ModelResourceLocation> list) {
+        list.add(turbineModelLocation);
+    }
 
-	public static void collectModels(ArrayList<ModelResourceLocation> list) {
-		list.add(turbineModelLocation);
-	}
+    @Override
+    public void render(
+            MixerBlockEntity entity,
+            float v,
+            PoseStack pose,
+            MultiBufferSource bufferSource,
+            int packedLight,
+            int packedOverlay
+    ) {
+        Minecraft mc = Minecraft.getInstance();
 
-	@Override
-	public void render(MixerBlockEntity entity, float v, PoseStack pose, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
-		Minecraft mc = Minecraft.getInstance();
+        BakedModel turbine = mc.getModelManager().getModel(turbineModelLocation);
 
-		BakedModel turbine = mc.getModelManager().getModel(turbineModelLocation);
+        int packedLightAbove = LevelRenderer.getLightColor(entity.getLevel(), entity.getBlockPos().above());
+        Direction facing = entity.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
 
-		int packedLightAbove = LevelRenderer.getLightColor(entity.getLevel(), entity.getBlockPos().above());
-		Direction facing = entity.getBlockState().getValue(BlockStateProperties.HORIZONTAL_FACING);
+        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.CUTOUT);
 
-		VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.CUTOUT);
+        pose.pushPose();
 
-		pose.pushPose();
+        RenderHelpers.rotateToDir(pose, facing);
 
+        float f = 1.0f;
+        double processingAngle = entity.getLevel().getGameTime() * (entity.recipeProcessor.isProcessing() ? 0.1 : 0);
 
-		RenderHelpers.rotateToDir(pose, facing);
+        pose.translate(0, 0, 0);
 
-		float f = 1.0f;
-		double processingAngle = entity.getLevel().getGameTime() * (entity.recipeProcessor.isProcessing() ? 0.1 : 0);
+        for (int l = 0; l < 2; l += 1) {
 
-		pose.translate(0, 0, 0);
+            double angle = processingAngle + ((double) l / 2 * Math.PI * 2);
+            float oz = (float) Math.sin(angle) * 1.5f / 16f;
+            float oy = (float) Math.cos(angle) * 2.5f / 16f;
 
-		for (int l = 0; l < 2; l += 1) {
+            pose.pushPose();
 
-			double angle = processingAngle + ((double) l / 2 * Math.PI * 2);
-			float oz = (float) Math.sin(angle) * 1.5f / 16f;
-			float oy = (float) Math.cos(angle) * 2.5f / 16f;
+            pose.translate(-8f / 16f, -7f / 16f, -10f / 16f);
+            pose.translate(0, oy, oz);
 
-			pose.pushPose();
+            pose.translate(0.5, 0.5, 0.5); // center the model
 
-			pose.translate(-8f / 16f, -7f / 16f, -10f / 16f);
-			pose.translate(0, oy, oz);
+            mc.getBlockRenderer()
+                    .getModelRenderer()
+                    .renderModel(
+                            pose.last(),
+                            vertexConsumer,
+                            entity.getBlockState(),
+                            turbine,
+                            f,
+                            f,
+                            f,
+                            packedLightAbove,
+                            packedOverlay,
+                            ModelData.EMPTY,
+                            RenderType.CUTOUT);
+            pose.popPose();
+        }
 
-			pose.translate(0.5, 0.5, 0.5); // center the model
+        Random random = new Random();
+        random.setSeed(entity.getBlockPos().asLong());
 
+        pose.translate(0.8, 10f / 16, 0.8);
+        float sc = 0.65f;
 
-			mc.getBlockRenderer().getModelRenderer().renderModel(
-					pose.last(), vertexConsumer, entity.getBlockState(), turbine,
-					f, f, f,
-					packedLightAbove, packedOverlay, ModelData.EMPTY, RenderType.CUTOUT
-			);
-			pose.popPose();
-		}
+        int itemCount = entity.items.size();
 
+        for (int i = 0; i < itemCount; i++) {
+            pose.pushPose();
+            pose.translate(
+                    (double) i / (itemCount - 1) - 0.5,
+                    0,
+                    Math.sin(
+                                            processingAngle * (random.nextDouble() * 0.7 + 1)
+                                                    + random.nextDouble() * Math.PI * 2)
+                                    * 0.1f
+                            - 0.4f);
 
-		Random random = new Random();
-		random.setSeed(entity.getBlockPos().asLong());
+            ItemStack item = entity.items.get(i);
 
-		pose.translate(0.8, 10f / 16, 0.8);
-		float sc = 0.65f;
+            pose.mulPose(Axis.YP.rotation((float) (processingAngle * 1.2)));
 
-		int itemCount = entity.items.size();
+            itemRenderer.renderStatic(
+                    item,
+                    ItemDisplayContext.GROUND,
+                    packedLightAbove,
+                    packedOverlay,
+                    pose,
+                    bufferSource,
+                    null,
+                    -1);
+            pose.popPose();
+        }
 
-		for (int i = 0; i < itemCount; i++) {
-			pose.pushPose();
-			pose.translate((double) i / (itemCount - 1) - 0.5, 0, Math.sin(processingAngle * (random.nextDouble() * 0.7 + 1) + random.nextDouble() * Math.PI * 2) * 0.1f - 0.4f);
+        pose.popPose();
 
-			ItemStack item = entity.items.get(i);
+        VertexConsumer fluidVerts = bufferSource.getBuffer(Sheets.translucentCullBlockSheet());
 
-			pose.mulPose(Axis.YP.rotation((float) (processingAngle * 1.2)));
-
-			itemRenderer.renderStatic(
-					item, ItemDisplayContext.GROUND, packedLightAbove, packedOverlay,
-					pose, bufferSource, null, -1
-			);
-			pose.popPose();
-		}
-
-		pose.popPose();
-
-		VertexConsumer fluidVerts = bufferSource.getBuffer(Sheets.translucentCullBlockSheet());
-
-
-		RenderHelpers.drawFluidCube(fluidVerts, pose, packedOverlay, packedLightAbove,
-				entity, entity.currentFluid, entity.filledAmount / 20f, new AABB(2, 5, 2, 14, 14, 14)
-		);
-
-
-	}
+        RenderHelpers.drawFluidCube(
+                fluidVerts,
+                pose,
+                packedOverlay,
+                packedLightAbove,
+                entity,
+                entity.currentFluid,
+                entity.filledAmount / 20f,
+                new AABB(2, 5, 2, 14, 14, 14));
+    }
 }
