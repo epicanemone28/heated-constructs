@@ -7,6 +7,7 @@
 		"2": "heated_constructs:block/pipework_tube_inner",
 		"particle": "heated_constructs:block/pipework_tube",
 		"side": "heated_constructs:block/pipework_tube",
+		"reverse": "#side",
 		"end": "heated_constructs:block/pipeworks"
 	},
 	"elements": [
@@ -16,11 +17,11 @@
 			"rotation": {"angle": 0, "axis": "y", "origin": [7, 7, 0]},
 			"faces": {
 				"north": {"uv": [4, 4, 12, 12], "texture": "#end", "cullface": "north"},
-				"east": {"uv": [0, 4, 16, 12], "texture": "#side"},
+				"east": {"uv": [0, 4, 16, 12], "texture": "#reverse"},
 				"south": {"uv": [4, 4, 12, 12], "texture": "#end", "cullface": "south"},
 				"west": {"uv": [0, 4, 16, 12], "texture": "#side"},
 				"up": {"uv": [0, 4, 16, 12], "rotation": 90, "texture": "#side"},
-				"down": {"uv": [0, 4, 16, 12], "rotation": 90, "texture": "#side"}
+				"down": {"uv": [0, 4, 16, 12], "rotation": 90, "texture": "#reverse"}
 			}
 		},
 		{

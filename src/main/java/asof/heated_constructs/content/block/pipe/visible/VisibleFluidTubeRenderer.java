@@ -2,50 +2,25 @@ package asof.heated_constructs.content.block.pipe.visible;
 
 import asof.heated_constructs.client.util.RenderHelpers;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.model.ModelResourceLocation;
-import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-import org.joml.Matrix4f;
+import net.minecraft.world.level.material.Fluids;
 
-import javax.annotation.ParametersAreNonnullByDefault;
-import java.util.ArrayList;
-import java.util.Random;
-
-@ParametersAreNonnullByDefault
+/** Draws the fluid inside the glass shell using the block atlas and the tube axis. */
 public class VisibleFluidTubeRenderer implements BlockEntityRenderer<VisibleFluidTubeBlockEntity> {
+	public VisibleFluidTubeRenderer(BlockEntityRendererProvider.Context context) {}
 
-    private final BlockEntityRenderDispatcher blockEntityRenderDispatcher;
-
-    public VisibleFluidTubeRenderer(BlockEntityRendererProvider.Context context) {
-        blockEntityRenderDispatcher = context.getBlockEntityRenderDispatcher();
-    }
-
-    @Override
-    public void render(VisibleFluidTubeBlockEntity be, float v, PoseStack pose, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
-        Direction.Axis axis = be.getBlockState().getValue(BlockStateProperties.AXIS);
-
-        pose.pushPose();
-
-        Random random = new Random();
-        random.setSeed(be.getBlockPos().asLong());
-
-        RenderHelpers.rotateToAxis(pose,axis);
-
-        VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.TRANSLUCENT);
-
-        RenderHelpers.rotateToCameraFromAxis(pose,blockEntityRenderDispatcher.camera,axis,be.getBlockPos().getCenter());
-        RenderHelpers.drawFluidTube(vertexConsumer,pose,packedOverlay,packedLight,be,be.fluid,be.flowDir,0.25f);
-
-        pose.popPose();
-    }
+	@Override
+	public void render(VisibleFluidTubeBlockEntity be, float partialTick, PoseStack pose, MultiBufferSource buffers,
+	                   int light, int overlay) {
+		if (be.fluid == Fluids.EMPTY || be.getLevel() == null) return;
+		pose.pushPose();
+		RenderHelpers.rotateToAxis(pose, be.getBlockState().getValue(BlockStateProperties.AXIS));
+		RenderHelpers.drawFluidTube(buffers.getBuffer(RenderType.solid()), pose, overlay, light,
+				be, be.fluid, be.flowDir, 0.235f);
+		pose.popPose();
+	}
 }
