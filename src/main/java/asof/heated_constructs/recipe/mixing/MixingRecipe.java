@@ -33,214 +33,214 @@ import static asof.heated_constructs.registry.ModRecipes.MIXING_RECIPE_TYPE;
 @MethodsReturnNonnullByDefault
 public class MixingRecipe implements Recipe<DampRecipeInput> {
 
-    // either can be empty. always 1:1 processing
-    private final Fluid inputFluid;
-    private final Fluid outputFluid;
+	// either can be empty. always 1:1 processing
+	private final Fluid inputFluid;
+	private final Fluid outputFluid;
 
-    /*
-    the minimum is a hard minimum for the recipe to start, but
-    the maximum is just the point where the fluid output rate won't increase anymore
-    neither has anything to do with the item output rate
-     */
-    private final double minFlow;
-    private final double maxFlow;
+	/*
+	the minimum is a hard minimum for the recipe to start, but
+	the maximum is just the point where the fluid output rate won't increase anymore
+	neither has anything to do with the item output rate
+	 */
+	private final double minFlow;
+	private final double maxFlow;
+	private final List<SizedIngredient> ingredients;
+	private final List<ChancedOutput> results;
+	private int duration;
 
-    private int duration;
+	public MixingRecipe(Fluid inputFluid, Fluid outputFluid, double minInput, double maxInput, int duration, List<SizedIngredient> ingredients, List<ChancedOutput> results) {
+		this.inputFluid = inputFluid;
+		this.outputFluid = outputFluid;
+		this.minFlow = minInput;
+		this.maxFlow = maxInput;
+		this.duration = duration;
+		this.ingredients = ingredients;
+		this.results = results;
+	}
 
-    private final List<SizedIngredient> ingredients;
-    private final List<ChancedOutput> results;
+	@Override
+	public boolean matches(DampRecipeInput input, Level level) {
+		return input.inputFluid == this.inputFluid && allocate(input, false);
+	}
 
-    public MixingRecipe(Fluid inputFluid, Fluid outputFluid, double minInput, double maxInput, int duration, List<SizedIngredient> ingredients, List<ChancedOutput> results) {
-        this.inputFluid = inputFluid;
-        this.outputFluid = outputFluid;
-        this.minFlow = minInput;
-        this.maxFlow = maxInput;
-        this.duration = duration;
-        this.ingredients = ingredients;
-        this.results = results;
-    }
+	public boolean consume(DampRecipeInput input) {
+		return input.inputFluid == this.inputFluid && allocate(input, true);
+	}
 
-    @Override
-    public boolean matches(DampRecipeInput input, Level level) {
-        return input.inputFluid == this.inputFluid && allocate(input, false);
-    }
+	// Reserve each ingredient before considering the next one. Overlapping tags
+	// must not claim the same items twice or partially consume a failed batch.
+	private boolean allocate(DampRecipeInput input, boolean consume) {
+		int[] reserved = new int[input.size()];
+		for (SizedIngredient ingredient : ingredients) {
+			int slot = 0;
+			while (slot < input.size()) {
+				ItemStack stack = input.getItem(slot);
+				if (stack.getCount() - reserved[slot] >= ingredient.count() && ingredient.test(stack)) {
+					break;
+				}
+				slot++;
+			}
+			if (slot == input.size()) {
+				return false;
+			}
+			reserved[slot] += ingredient.count();
+		}
+		if (consume) {
+			for (int slot = 0; slot < reserved.length; slot++) {
+				if (reserved[slot] > 0) {
+					input.getItem(slot).shrink(reserved[slot]);
+				}
+			}
+		}
+		return true;
+	}
 
-    public boolean consume(DampRecipeInput input) {
-        return input.inputFluid == this.inputFluid && allocate(input, true);
-    }
+	@Override
+	public ItemStack assemble(DampRecipeInput input, HolderLookup.Provider registries) {
+		return null;
+	}
 
-    // Reserve each ingredient before considering the next one. Overlapping tags
-    // must not claim the same items twice or partially consume a failed batch.
-    private boolean allocate(DampRecipeInput input, boolean consume) {
-        int[] reserved = new int[input.size()];
-        for (SizedIngredient ingredient : ingredients) {
-            int slot = 0;
-            while (slot < input.size()) {
-                ItemStack stack = input.getItem(slot);
-                if (stack.getCount() - reserved[slot] >= ingredient.count() && ingredient.test(stack)) {
-                    break;
-                }
-                slot++;
-            }
-            if (slot == input.size()) {
-                return false;
-            }
-            reserved[slot] += ingredient.count();
-        }
-        if (consume) {
-            for (int slot = 0; slot < reserved.length; slot++) {
-                if (reserved[slot] > 0) {
-                    input.getItem(slot).shrink(reserved[slot]);
-                }
-            }
-        }
-        return true;
-    }
+	public NonNullList<ItemStack> getRandomOutputs() {
+		NonNullList<ItemStack> results = NonNullList.create();
 
-    @Override
-    public ItemStack assemble(DampRecipeInput input, HolderLookup.Provider registries) {
-        return null;
-    }
+		for (ChancedOutput output : this.results) {
+			if (Math.random() <= output.getChance()) {
+				results.add(output.getStack());
+			}
+		}
 
-    public NonNullList<ItemStack> getRandomOutputs(){
-        NonNullList<ItemStack> results = NonNullList.create();
+		return results;
+	}
 
-        for(ChancedOutput output : this.results){
-            if(Math.random() <= output.getChance()) {
-                results.add(output.getStack());
-            }
-        }
+	@Override
+	public boolean canCraftInDimensions(int i, int i1) {
+		return true;
+	}
 
-        return results;
-    }
-
-    @Override
-    public boolean canCraftInDimensions(int i, int i1) {
-        return true;
-    }
-    @Override
-    public ItemStack getResultItem(HolderLookup.Provider provider) {
-        return this.results.isEmpty() ? ItemStack.EMPTY : this.results.getFirst().getStack();
-    }
-
-
-    @Override
-    public RecipeSerializer<?> getSerializer() {
-        return MIXING_RECIPE_SERIALIZER.get();
-    }
-    @Override
-    public RecipeType<?> getType() {
-        return MIXING_RECIPE_TYPE.get();
-    }
+	@Override
+	public ItemStack getResultItem(HolderLookup.Provider provider) {
+		return this.results.isEmpty() ? ItemStack.EMPTY : this.results.getFirst().getStack();
+	}
 
 
-    // getters primarily for serializer use
+	@Override
+	public RecipeSerializer<?> getSerializer() {
+		return MIXING_RECIPE_SERIALIZER.get();
+	}
+
+	@Override
+	public RecipeType<?> getType() {
+		return MIXING_RECIPE_TYPE.get();
+	}
 
 
-    public double getMaxFlow() {
-        return maxFlow;
-    }
+	// getters primarily for serializer use
 
-    public double getMinFlow() {
-        return minFlow;
-    }
 
-    public int getDuration() {
-        return duration;
-    }
+	public double getMaxFlow() {
+		return maxFlow;
+	}
 
-    public Fluid getInputFluid() {
-        return inputFluid;
-    }
+	public double getMinFlow() {
+		return minFlow;
+	}
 
-    public Fluid getOutputFluid() {
-        return outputFluid;
-    }
+	public int getDuration() {
+		return duration;
+	}
 
-    @Override
-    public NonNullList<Ingredient> getIngredients() {
-        return NonNullList.create();
-    }
+	public Fluid getInputFluid() {
+		return inputFluid;
+	}
 
-    public List<SizedIngredient> getSizedIngredients() {
-        return ingredients;
-    }
+	public Fluid getOutputFluid() {
+		return outputFluid;
+	}
 
-    public List<ChancedOutput> getResults() {
-        return results;
-    }
+	@Override
+	public NonNullList<Ingredient> getIngredients() {
+		return NonNullList.create();
+	}
 
-    public static class Serializer implements RecipeSerializer<MixingRecipe> {
-        public final MapCodec<MixingRecipe> CODEC = RecordCodecBuilder.mapCodec(instance->instance.group(
-            BuiltInRegistries.FLUID.byNameCodec().optionalFieldOf("input_fluid", Fluids.EMPTY).forGetter(MixingRecipe::getInputFluid),
-            BuiltInRegistries.FLUID.byNameCodec().optionalFieldOf("output_fluid", Fluids.EMPTY).forGetter(MixingRecipe::getOutputFluid),
-            Codec.DOUBLE.fieldOf("minimum_flow").forGetter(MixingRecipe::getMinFlow),
-            Codec.DOUBLE.fieldOf("maximum_flow").forGetter(MixingRecipe::getMaxFlow),
-            Codec.INT.optionalFieldOf("duration",200).forGetter(MixingRecipe::getDuration),
-            SizedIngredient.FLAT_CODEC.listOf().fieldOf("ingredients").forGetter(MixingRecipe::getSizedIngredients),
-            ChancedOutput.CODEC.listOf().fieldOf("results").forGetter(MixingRecipe::getResults)
-        ).apply(instance, MixingRecipe::new));
+	public List<SizedIngredient> getSizedIngredients() {
+		return ingredients;
+	}
 
-        public final StreamCodec<RegistryFriendlyByteBuf, MixingRecipe> STREAM_CODEC = StreamCodec.of(Serializer::toNetwork, Serializer::fromNetwork);
+	public List<ChancedOutput> getResults() {
+		return results;
+	}
 
-        @Override
-        public MapCodec<MixingRecipe> codec() {
-            return CODEC;
-        }
+	public static class Serializer implements RecipeSerializer<MixingRecipe> {
+		public final MapCodec<MixingRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				BuiltInRegistries.FLUID.byNameCodec().optionalFieldOf("input_fluid", Fluids.EMPTY).forGetter(MixingRecipe::getInputFluid),
+				BuiltInRegistries.FLUID.byNameCodec().optionalFieldOf("output_fluid", Fluids.EMPTY).forGetter(MixingRecipe::getOutputFluid),
+				Codec.DOUBLE.fieldOf("minimum_flow").forGetter(MixingRecipe::getMinFlow),
+				Codec.DOUBLE.fieldOf("maximum_flow").forGetter(MixingRecipe::getMaxFlow),
+				Codec.INT.optionalFieldOf("duration", 200).forGetter(MixingRecipe::getDuration),
+				SizedIngredient.FLAT_CODEC.listOf().fieldOf("ingredients").forGetter(MixingRecipe::getSizedIngredients),
+				ChancedOutput.CODEC.listOf().fieldOf("results").forGetter(MixingRecipe::getResults)
+		).apply(instance, MixingRecipe::new));
 
-        @Override
-        public StreamCodec<RegistryFriendlyByteBuf, MixingRecipe> streamCodec() {
-            return STREAM_CODEC;
-        }
+		public final StreamCodec<RegistryFriendlyByteBuf, MixingRecipe> STREAM_CODEC = StreamCodec.of(Serializer::toNetwork, Serializer::fromNetwork);
 
-        private static MixingRecipe fromNetwork(RegistryFriendlyByteBuf buffer) {
+		private static MixingRecipe fromNetwork(RegistryFriendlyByteBuf buffer) {
 
-            Fluid inFluid = ByteBufCodecs.registry(Registries.FLUID).decode(buffer);
-            Fluid outFluid = ByteBufCodecs.registry(Registries.FLUID).decode(buffer);
+			Fluid inFluid = ByteBufCodecs.registry(Registries.FLUID).decode(buffer);
+			Fluid outFluid = ByteBufCodecs.registry(Registries.FLUID).decode(buffer);
 
-            double minFlow = buffer.readDouble();
-            double maxFlow = buffer.readDouble();
+			double minFlow = buffer.readDouble();
+			double maxFlow = buffer.readDouble();
 
-            int duration = buffer.readInt();
+			int duration = buffer.readInt();
 
-            int ingredientCount = buffer.readVarInt();
-            List<SizedIngredient> ingredients = new ArrayList<>();
-            for (int i = 0; i < ingredientCount; i++) {
-                ingredients.add(SizedIngredient.STREAM_CODEC.decode(buffer));
-            }
+			int ingredientCount = buffer.readVarInt();
+			List<SizedIngredient> ingredients = new ArrayList<>();
+			for (int i = 0; i < ingredientCount; i++) {
+				ingredients.add(SizedIngredient.STREAM_CODEC.decode(buffer));
+			}
 
-            int resultCount = buffer.readVarInt();
-            List<ChancedOutput> results = new ArrayList<>();
-            for (int i = 0; i < resultCount; i++) {
-                results.add(ChancedOutput.STREAM_CODEC.decode(buffer));
-            }
+			int resultCount = buffer.readVarInt();
+			List<ChancedOutput> results = new ArrayList<>();
+			for (int i = 0; i < resultCount; i++) {
+				results.add(ChancedOutput.STREAM_CODEC.decode(buffer));
+			}
 
-            return new MixingRecipe(inFluid,outFluid,minFlow,maxFlow,duration,ingredients,results);
-        }
+			return new MixingRecipe(inFluid, outFluid, minFlow, maxFlow, duration, ingredients, results);
+		}
 
-        private static void toNetwork(RegistryFriendlyByteBuf buffer, MixingRecipe recipe) {
+		private static void toNetwork(RegistryFriendlyByteBuf buffer, MixingRecipe recipe) {
 
-            ByteBufCodecs.registry(Registries.FLUID).encode(buffer,recipe.getInputFluid());
-            ByteBufCodecs.registry(Registries.FLUID).encode(buffer,recipe.getOutputFluid());
+			ByteBufCodecs.registry(Registries.FLUID).encode(buffer, recipe.getInputFluid());
+			ByteBufCodecs.registry(Registries.FLUID).encode(buffer, recipe.getOutputFluid());
 
-            buffer.writeDouble(recipe.minFlow);
-            buffer.writeDouble(recipe.maxFlow);
+			buffer.writeDouble(recipe.minFlow);
+			buffer.writeDouble(recipe.maxFlow);
 
-            buffer.writeInt(recipe.duration);
+			buffer.writeInt(recipe.duration);
 
-            List<SizedIngredient> ingredients = recipe.getSizedIngredients();
+			List<SizedIngredient> ingredients = recipe.getSizedIngredients();
 
-            buffer.writeVarInt(ingredients.size());
-            for(SizedIngredient ingredient : ingredients){
-                SizedIngredient.STREAM_CODEC.encode(buffer,ingredient);
-            }
+			buffer.writeVarInt(ingredients.size());
+			for (SizedIngredient ingredient : ingredients) {
+				SizedIngredient.STREAM_CODEC.encode(buffer, ingredient);
+			}
 
-            List<ChancedOutput> results = recipe.getResults();
+			List<ChancedOutput> results = recipe.getResults();
 
-            buffer.writeVarInt(results.size());
-            for(ChancedOutput result : results){
-                ChancedOutput.STREAM_CODEC.encode(buffer,result);
-            }
-        }
-    }
+			buffer.writeVarInt(results.size());
+			for (ChancedOutput result : results) {
+				ChancedOutput.STREAM_CODEC.encode(buffer, result);
+			}
+		}
+
+		@Override
+		public MapCodec<MixingRecipe> codec() {
+			return CODEC;
+		}
+
+		@Override
+		public StreamCodec<RegistryFriendlyByteBuf, MixingRecipe> streamCodec() {
+			return STREAM_CODEC;
+		}
+	}
 }

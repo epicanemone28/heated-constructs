@@ -15,34 +15,33 @@ import java.util.function.Supplier;
 import static asof.heated_constructs.HeatedConstructs.MOD_ID;
 
 public class ModRecipes {
-    public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, MOD_ID);
-    public static final DeferredRegister<RecipeType<?>> RECIPE_TYPES = DeferredRegister.create(Registries.RECIPE_TYPE, MOD_ID);
+	public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, MOD_ID);
+	public static final DeferredRegister<RecipeType<?>> RECIPE_TYPES = DeferredRegister.create(Registries.RECIPE_TYPE, MOD_ID);
 
-    public static final Supplier<RecipeSerializer<?>> RENDING_RECIPE_SERIALIZER =
-            RECIPE_SERIALIZERS.register("rending", RendingRecipe.Serializer::new);
-    public static final Supplier<RecipeSerializer<?>> FORGING_RECIPE_SERIALIZER =
-            RECIPE_SERIALIZERS.register("forging", ForgingRecipe.Serializer::new);
-    public static final Supplier<RecipeSerializer<?>> MIXING_RECIPE_SERIALIZER =
-            RECIPE_SERIALIZERS.register("mixing", MixingRecipe.Serializer::new);
+	public static final Supplier<RecipeSerializer<?>> RENDING_RECIPE_SERIALIZER =
+			RECIPE_SERIALIZERS.register("rending", RendingRecipe.Serializer::new);
+	public static final Supplier<RecipeSerializer<?>> FORGING_RECIPE_SERIALIZER =
+			RECIPE_SERIALIZERS.register("forging", ForgingRecipe.Serializer::new);
+	public static final Supplier<RecipeSerializer<?>> MIXING_RECIPE_SERIALIZER =
+			RECIPE_SERIALIZERS.register("mixing", MixingRecipe.Serializer::new);
 
-    public static final Supplier<RecipeType<RendingRecipe>> RENDING_RECIPE_TYPE =
-            RECIPE_TYPES.register("rending", () -> registerRecipeType("rending"));
-    public static final Supplier<RecipeType<ForgingRecipe>> FORGING_RECIPE_TYPE =
-            RECIPE_TYPES.register("forging", () -> registerRecipeType("forging"));
-    public static final Supplier<RecipeType<MixingRecipe>> MIXING_RECIPE_TYPE =
-            RECIPE_TYPES.register("mixing", () -> registerRecipeType("mixing"));
+	public static final Supplier<RecipeType<RendingRecipe>> RENDING_RECIPE_TYPE =
+			RECIPE_TYPES.register("rending", () -> registerRecipeType("rending"));
+	public static final Supplier<RecipeType<ForgingRecipe>> FORGING_RECIPE_TYPE =
+			RECIPE_TYPES.register("forging", () -> registerRecipeType("forging"));
+	public static final Supplier<RecipeType<MixingRecipe>> MIXING_RECIPE_TYPE =
+			RECIPE_TYPES.register("mixing", () -> registerRecipeType("mixing"));
 
-    public static <T extends Recipe<?>> RecipeType<T> registerRecipeType(final String identifier) {
-        return new RecipeType<>()
-        {
-            public String toString() {
-                return MOD_ID + ":" + identifier;
-            }
-        };
-    }
+	public static <T extends Recipe<?>> RecipeType<T> registerRecipeType(final String identifier) {
+		return new RecipeType<>() {
+			public String toString() {
+				return MOD_ID + ":" + identifier;
+			}
+		};
+	}
 
-    public static void register(IEventBus eventBus){
-        RECIPE_SERIALIZERS.register(eventBus);
-        RECIPE_TYPES.register(eventBus);
-    }
+	public static void register(IEventBus eventBus) {
+		RECIPE_SERIALIZERS.register(eventBus);
+		RECIPE_TYPES.register(eventBus);
+	}
 }
