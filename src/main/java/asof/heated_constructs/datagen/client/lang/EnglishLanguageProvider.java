@@ -145,8 +145,13 @@ public final class EnglishLanguageProvider extends LanguageProvider {
         // Pipeworks
         addBlock(
                 "pipeworks",
-                "Pipe Junction",
+                "Pipeworks",
                 "Connects fluid tubes, adjacent junctions and compatible machine ports.");
+
+        addBlock(
+                "pipe_junction",
+                "Pipeworks Junction",
+                "Similar functionality to typical pipeworks, but with a slightly smaller form factor.");
 
         addBlock(
                 "pipeworks_tube",

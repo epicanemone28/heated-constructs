@@ -5,6 +5,7 @@ import asof.heated_constructs.content.block.ConveyorBeltBlock;
 import asof.heated_constructs.content.block.conductive.SimpleConductiveBlock;
 import asof.heated_constructs.content.block.conductive.SimpleConductiveTubeBlock;
 import asof.heated_constructs.content.block.pipe.PipeJunctionBlock;
+import asof.heated_constructs.content.block.pipe.PipeworksBlock;
 import asof.heated_constructs.content.block.pipe.visible.VisibleFluidTubeBlock;
 import asof.heated_constructs.content.machine.depot.ShuntDepotBlock;
 import asof.heated_constructs.content.machine.forge.BlastAlloyForgeBlock;
@@ -58,7 +59,9 @@ public final class ModBlocks {
 
     // Pipeworks
 
-    public static final DeferredBlock<PipeJunctionBlock> PIPE_JUNCTION = register("pipeworks", PipeJunctionBlock::new);
+    public static final DeferredBlock<PipeworksBlock> PIPEWORKS = register("pipeworks", PipeworksBlock::new);
+
+    public static final DeferredBlock<PipeJunctionBlock> PIPE_JUNCTION = register("pipe_junction", PipeJunctionBlock::new);
 
     public static final DeferredBlock<VisibleFluidTubeBlock> PIPEWORKS_TUBE_BLOCK =
             register("pipeworks_tube", VisibleFluidTubeBlock::new);

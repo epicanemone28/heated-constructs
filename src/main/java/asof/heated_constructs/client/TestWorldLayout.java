@@ -63,7 +63,7 @@ final class TestWorldLayout {
         label(-9, 2, "Branch", "Two outlets");
         block(-12, 1, CHEAT_QUENCHER.get());
         line(-11, -10, 1);
-        block(-9, 1, PIPE_JUNCTION.get());
+        block(-9, 1, PIPEWORKS.get());
         line(-8, -7, 1);
         column(-9, -2, 0);
 
@@ -72,15 +72,15 @@ final class TestWorldLayout {
         block(3, 1, CHEAT_QUENCHER.get());
         line(-2, -1, 1);
         line(1, 2, 1);
-        block(0, 1, PIPE_JUNCTION.get());
+        block(0, 1, PIPEWORKS.get());
         column(0, -2, 0);
 
         label(9, 2, "Loop", "Parallel paths");
         block(5, 1, CHEAT_QUENCHER.get());
         line(6, 6, 1);
         for (int x : new int[] {7, 11}) {
-            block(x, 1, PIPE_JUNCTION.get());
-            block(x, -3, PIPE_JUNCTION.get());
+            block(x, 1, PIPEWORKS.get());
+            block(x, -3, PIPEWORKS.get());
             column(x, -2, 0);
         }
         line(8, 10, 1);

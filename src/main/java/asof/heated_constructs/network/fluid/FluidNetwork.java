@@ -2,8 +2,8 @@ package asof.heated_constructs.network.fluid;
 
 import asof.heated_constructs.HeatedConstructs;
 import asof.heated_constructs.config.HeatedConstructsConfig;
-import asof.heated_constructs.content.block.pipe.PipeJunctionBlock;
 import asof.heated_constructs.content.block.pipe.visible.VisibleFluidTubeBlock;
+import asof.heated_constructs.network.fluid.connection.FluidNetworkBlob;
 import asof.heated_constructs.network.fluid.connection.FluidNetworkTarget;
 import asof.heated_constructs.network.fluid.graph.PipeNode;
 import asof.heated_constructs.network.fluid.graph.PipeSpan;
@@ -107,24 +107,26 @@ public class FluidNetwork {
             return;
         }
         Block block = level.getBlockState(pos).getBlock();
-        if (block instanceof FluidNetworkTarget target) {
-            for (Direction direction : DIRECTIONS) {
-                if (!target.acceptsConnection(level.getBlockState(pos), direction)) {
-                    continue;
+        switch (block) {
+            case FluidNetworkTarget target -> {
+                for (Direction direction : DIRECTIONS) {
+                    if (!target.acceptsConnection(level.getBlockState(pos), direction)) {
+                        continue;
+                    }
+                    var face = new LevelBlockFace(level, pos, direction);
+                    new FluidNetwork().initFromProducer(face);
                 }
-                var face = new LevelBlockFace(level, pos, direction);
-                new FluidNetwork().initFromProducer(face);
             }
-        } else if (block instanceof PipeJunctionBlock) {
-            new FluidNetwork().initFromBlob(level, pos);
-        } else if (block instanceof VisibleFluidTubeBlock) {
-            new FluidNetwork().initFromPipe(level, pos);
+            case FluidNetworkBlob fluidNetworkBlob -> new FluidNetwork().initFromBlob(level, pos);
+            case VisibleFluidTubeBlock visibleFluidTubeBlock -> new FluidNetwork().initFromPipe(level, pos);
+            default -> {
+            }
         }
     }
 
     private static boolean relevant(BlockState state) {
         return state.getBlock() instanceof VisibleFluidTubeBlock
-                || state.getBlock() instanceof PipeJunctionBlock
+                || state.getBlock() instanceof FluidNetworkBlob
                 || state.getBlock() instanceof FluidNetworkTarget;
     }
 
@@ -306,7 +308,7 @@ public class FluidNetwork {
                     continue;
                 }
 
-                if (level.getBlockState(relPos).getBlock() instanceof PipeJunctionBlock) {
+                if (level.getBlockState(relPos).getBlock() instanceof FluidNetworkBlob) {
                     if (HeatedConstructsConfig.excessiveDebugLogging) {
                         logger.info("added {}", relPos);
                     }
@@ -535,7 +537,7 @@ public class FluidNetwork {
         if (!loaded(face)) {
             return new PipeNodeDeadEnd(face.getPos(), face.getLevel());
         }
-        if (face.getBlockState().getBlock() instanceof PipeJunctionBlock) {
+        if (face.getBlockState().getBlock() instanceof FluidNetworkBlob) {
             return blobNode(face.getLevel(), face.getPos(), face);
         }
 

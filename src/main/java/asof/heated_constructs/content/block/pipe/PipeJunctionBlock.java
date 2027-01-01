@@ -18,9 +18,11 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import javax.annotation.ParametersAreNonnullByDefault;
 import java.util.Map;
 
 /** Six-way connector whose adjacent junctions form a single node in the fluid graph. */
+@ParametersAreNonnullByDefault
 public class PipeJunctionBlock extends Block implements FluidNetworkBlob {
     public static final BooleanProperty NORTH = BlockStateProperties.NORTH;
     public static final BooleanProperty SOUTH = BlockStateProperties.SOUTH;
@@ -38,9 +40,19 @@ public class PipeJunctionBlock extends Block implements FluidNetworkBlob {
                     Direction.UP, UP,
                     Direction.DOWN, DOWN);
 
+    private static VoxelShape boxForFace(Direction direction) {
+        return switch (direction) {
+            case DOWN -> box(2, 0, 2, 14, 2, 14);
+            case UP -> box(2, 14, 2, 14, 16, 14);
+            case WEST -> box(0, 2, 2, 2, 14, 14);
+            case EAST -> box(14, 2, 2, 16, 14, 14);
+            case SOUTH -> box(2, 2, 14, 14, 14, 16);
+            case NORTH -> box(2, 2, 0, 14, 14, 2);
+        };
+    }
     // The junction texture leaves a 2x2 notch at each corner.
     private static final VoxelShape BODY =
-            Shapes.or(box(2, 0, 0, 14, 16, 16), box(0, 2, 0, 16, 14, 16), box(0, 0, 2, 16, 16, 14));
+            Shapes.or(box(2, 2, 2, 14, 14, 14));
 
     public PipeJunctionBlock(Properties properties) {
         super(properties);
@@ -57,6 +69,7 @@ public class PipeJunctionBlock extends Block implements FluidNetworkBlob {
     ) {
         Block block = neighbor.getBlock();
         return block instanceof PipeJunctionBlock
+                || block instanceof PipeworksBlock
                 || VisibleFluidTubeBlock.isAligned(neighbor, direction.getAxis())
                 || (block instanceof FluidNetworkTarget target
                         && target.acceptsConnection(neighbor, direction.getOpposite()));
@@ -69,7 +82,14 @@ public class PipeJunctionBlock extends Block implements FluidNetworkBlob {
             BlockPos pos,
             CollisionContext context
     ) {
-        return BODY;
+        VoxelShape base = BODY;
+        for (Direction value : Direction.values()) {
+            if(state.getValue(CONNECTIONS.get(value))){
+                base = Shapes.or(base,boxForFace(value));
+            }
+        }
+
+        return base;
     }
 
     @Override

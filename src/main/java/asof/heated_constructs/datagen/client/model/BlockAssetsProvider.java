@@ -100,7 +100,6 @@ public final class BlockAssetsProvider extends JsonProvider {
                         "scarmetal_structs")) {
             state(name, object("", model(name)));
         }
-        junction();
         tubes();
         state(
                 "scarmetal_heat_cable",
@@ -217,60 +216,6 @@ public final class BlockAssetsProvider extends JsonProvider {
                         HEATED + "scarmetal_block",
                         "top",
                         HEATED + "saw_depot_top"));
-    }
-
-    private void junction() {
-        state("pipeworks", object("", model("pipeworks")));
-        var elements = new com.google.gson.JsonArray();
-        var faces = new JsonObject();
-        for (String face : List.of("north", "east", "south", "west", "up", "down")) {
-            faces.add(face, object("texture", "#particle", "cullface", face));
-        }
-        elements.add(object("from", List.of(0, 0, 0), "to", List.of(16, 16, 16), "faces", faces));
-
-        // Close the three recessed surfaces behind each transparent texture corner.
-        JsonObject inset = object("texture", "#trim", "uv", List.of(2, 2, 4, 4));
-        for (int x : List.of(0, 14)) {
-            for (int y : List.of(0, 14)) {
-                for (int z : List.of(0, 14)) {
-                    elements.add(
-                            object(
-                                    "from",
-                                    List.of(x == 0 ? 2 : 12, y, z),
-                                    "to",
-                                    List.of(x == 0 ? 4 : 14, y + 2, z + 2),
-                                    "faces",
-                                    object(x == 0 ? "west" : "east", inset)));
-                    elements.add(
-                            object(
-                                    "from",
-                                    List.of(x, y == 0 ? 2 : 12, z),
-                                    "to",
-                                    List.of(x + 2, y == 0 ? 4 : 14, z + 2),
-                                    "faces",
-                                    object(y == 0 ? "down" : "up", inset)));
-                    elements.add(
-                            object(
-                                    "from",
-                                    List.of(x, y, z == 0 ? 2 : 12),
-                                    "to",
-                                    List.of(x + 2, y + 2, z == 0 ? 4 : 14),
-                                    "faces",
-                                    object(z == 0 ? "north" : "south", inset)));
-                }
-            }
-        }
-        add(
-                "models/block/pipeworks",
-                object(
-                        "parent",
-                        "minecraft:block/block",
-                        "render_type",
-                        "minecraft:cutout",
-                        "textures",
-                        object("particle", BLOCK + "junction", "trim", BLOCK + "pipeworks_merged"),
-                        "elements",
-                        elements));
     }
 
     private void tubes() {

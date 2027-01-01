@@ -1,0 +1,31 @@
+{
+  "multipart": [
+    {
+      "apply": {"model": "heated_constructs:block/pipe_junction"}
+    },
+    {
+      "apply": {"model": "heated_constructs:block/junction_connection", "uvlock": true},
+      "when": {"north": "true"}
+    },
+    {
+      "apply": {"model": "heated_constructs:block/junction_connection", "y": 90, "uvlock": true},
+      "when": {"east": "true"}
+    },
+    {
+      "apply": {"model": "heated_constructs:block/junction_connection", "y": 180, "uvlock": true},
+      "when": {"south": "true"}
+    },
+    {
+      "apply": {"model": "heated_constructs:block/junction_connection", "y": 270, "uvlock": true},
+      "when": {"west": "true"}
+    },
+    {
+      "apply": {"model": "heated_constructs:block/junction_connection", "x": 270, "uvlock": true},
+      "when": {"up": "true"}
+    },
+    {
+      "apply": {"model": "heated_constructs:block/junction_connection", "x": 90, "uvlock": true},
+      "when": {"down": "true"}
+    }
+  ]
+}

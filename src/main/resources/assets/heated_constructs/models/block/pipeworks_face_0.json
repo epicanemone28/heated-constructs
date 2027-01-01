@@ -1,0 +1,8 @@
+{
+	"format_version": "1.9.0",
+	"credit": "Made with Blockbench",
+  "parent": "heated_constructs:block/templates/north_face",
+	"textures": {
+		"face": "heated_constructs:block/pipeworks"
+	}
+}

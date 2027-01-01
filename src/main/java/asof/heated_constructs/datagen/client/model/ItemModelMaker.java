@@ -61,6 +61,7 @@ public class ItemModelMaker extends ItemModelProvider {
                 continue;
             }
 
+            
             String parent = BLOCK_MODEL_OVERRIDES.getOrDefault(name, name);
 
             withExistingParent(name, modLoc("block/" + parent));
