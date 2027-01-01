@@ -13,13 +13,13 @@ import static asof.heated_constructs.registry.ModBlocks.HEAT_LEVEL;
 public class SimpleConductiveBlock extends Block implements HeatConductingBlock {
 
 
-    public SimpleConductiveBlock(Properties properties) {
-        super(properties);
-    }
+	public SimpleConductiveBlock(Properties properties) {
+		super(properties);
+	}
 
-    @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        super.createBlockStateDefinition(builder);
-        builder.add(HEAT_LEVEL);
-    }
+	@Override
+	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+		super.createBlockStateDefinition(builder);
+		builder.add(HEAT_LEVEL);
+	}
 }

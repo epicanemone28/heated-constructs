@@ -10,43 +10,43 @@ import net.minecraft.world.level.material.Fluids;
 
 public class PipeNodeOutputDrain extends PipeNodeOutput {
 
-    Fluid lastFluid = Fluids.EMPTY;
-    int bufferedFluid = 0;
+	Fluid lastFluid = Fluids.EMPTY;
+	int bufferedFluid = 0;
 
-    public PipeNodeOutputDrain(BlockPos actorPosition, Level level) {
-        super(actorPosition, level);
-    }
+	public PipeNodeOutputDrain(BlockPos actorPosition, Level level) {
+		super(actorPosition, level);
+	}
 
-    @Override
-    void recieveFluid(Fluid fluid, int fluidAmt) {
-        if(fluid != lastFluid){
-            bufferedFluid = 0;
-            lastFluid = fluid;
-        }
+	@Override
+	void recieveFluid(Fluid fluid, int fluidAmt) {
+		if (fluid != lastFluid) {
+			bufferedFluid = 0;
+			lastFluid = fluid;
+		}
 
-        bufferedFluid += fluidAmt;
-        if(bufferedFluid >= 1000){
-            bufferedFluid -= 1000;
-            level.setBlock(actorPosition,fluid.defaultFluidState().createLegacyBlock(), Block.UPDATE_ALL);
-        }
+		bufferedFluid += fluidAmt;
+		if (bufferedFluid >= 1000) {
+			bufferedFluid -= 1000;
+			level.setBlock(actorPosition, fluid.defaultFluidState().createLegacyBlock(), Block.UPDATE_ALL);
+		}
 
-    }
+	}
 
-    @Override
-    public void fluidChanged(Fluid fluid) {
-        if(fluid != lastFluid) {
-            bufferedFluid = 0;
-        }
-        lastFluid = fluid;
-    }
+	@Override
+	public void fluidChanged(Fluid fluid) {
+		if (fluid != lastFluid) {
+			bufferedFluid = 0;
+		}
+		lastFluid = fluid;
+	}
 
-    @Override
-    public void flowRateChanged(double flowRate) {
+	@Override
+	public void flowRateChanged(double flowRate) {
 
-    }
+	}
 
-    @Override
-    protected boolean isDisabled() {
-        return !level.getBlockState(actorPosition).isAir();
-    }
+	@Override
+	protected boolean isDisabled() {
+		return !level.getBlockState(actorPosition).isAir();
+	}
 }

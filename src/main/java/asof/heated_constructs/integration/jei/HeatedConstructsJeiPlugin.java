@@ -19,43 +19,43 @@ import static asof.heated_constructs.HeatedConstructs.MOD_ID;
 
 @JeiPlugin
 public final class HeatedConstructsJeiPlugin implements IModPlugin {
-    private static final RecipeType<RecipeHolder<ForgingRecipe>> FORGING =
-            RecipeType.createRecipeHolderType(ResourceLocation.fromNamespaceAndPath(MOD_ID, "forging"));
-    private static final RecipeType<RecipeHolder<MixingRecipe>> MIXING =
-            RecipeType.createRecipeHolderType(ResourceLocation.fromNamespaceAndPath(MOD_ID, "mixing"));
-    private static final RecipeType<RecipeHolder<RendingRecipe>> RENDING =
-            RecipeType.createRecipeHolderType(ResourceLocation.fromNamespaceAndPath(MOD_ID, "rending"));
+	private static final RecipeType<RecipeHolder<ForgingRecipe>> FORGING =
+			RecipeType.createRecipeHolderType(ResourceLocation.fromNamespaceAndPath(MOD_ID, "forging"));
+	private static final RecipeType<RecipeHolder<MixingRecipe>> MIXING =
+			RecipeType.createRecipeHolderType(ResourceLocation.fromNamespaceAndPath(MOD_ID, "mixing"));
+	private static final RecipeType<RecipeHolder<RendingRecipe>> RENDING =
+			RecipeType.createRecipeHolderType(ResourceLocation.fromNamespaceAndPath(MOD_ID, "rending"));
 
-    @Override
-    public ResourceLocation getPluginUid() {
-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, "jei");
-    }
+	@Override
+	public ResourceLocation getPluginUid() {
+		return ResourceLocation.fromNamespaceAndPath(MOD_ID, "jei");
+	}
 
-    @Override
-    public void registerCategories(IRecipeCategoryRegistration registration) {
-        var gui = registration.getJeiHelpers().getGuiHelper();
-        registration.addRecipeCategories(
-                new MachineCategory<>(FORGING, ModBlocks.BLAST_ALLOY_FORGE.get(), gui),
-                new MachineCategory<>(MIXING, ModBlocks.MIXER.get(), gui),
-                new MachineCategory<>(RENDING, ModBlocks.SCARMETAL_SAW.get(), gui));
-    }
+	@Override
+	public void registerCategories(IRecipeCategoryRegistration registration) {
+		var gui = registration.getJeiHelpers().getGuiHelper();
+		registration.addRecipeCategories(
+				new MachineCategory<>(FORGING, ModBlocks.BLAST_ALLOY_FORGE.get(), gui),
+				new MachineCategory<>(MIXING, ModBlocks.MIXER.get(), gui),
+				new MachineCategory<>(RENDING, ModBlocks.SCARMETAL_SAW.get(), gui));
+	}
 
-    @Override
-    public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
-        registration.addRecipeCatalysts(FORGING, ModBlocks.BLAST_ALLOY_FORGE.get());
-        registration.addRecipeCatalysts(MIXING, ModBlocks.MIXER.get());
-        registration.addRecipeCatalysts(RENDING, ModBlocks.SCARMETAL_SAW.get());
-    }
+	@Override
+	public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
+		registration.addRecipeCatalysts(FORGING, ModBlocks.BLAST_ALLOY_FORGE.get());
+		registration.addRecipeCatalysts(MIXING, ModBlocks.MIXER.get());
+		registration.addRecipeCatalysts(RENDING, ModBlocks.SCARMETAL_SAW.get());
+	}
 
-    @Override
-    public void registerRecipes(IRecipeRegistration registration) {
-        var level = Minecraft.getInstance().level;
-        if (level == null) {
-            return;
-        }
-        var manager = level.getRecipeManager();
-        registration.addRecipes(FORGING, manager.getAllRecipesFor(ModRecipes.FORGING_RECIPE_TYPE.get()));
-        registration.addRecipes(MIXING, manager.getAllRecipesFor(ModRecipes.MIXING_RECIPE_TYPE.get()));
-        registration.addRecipes(RENDING, manager.getAllRecipesFor(ModRecipes.RENDING_RECIPE_TYPE.get()));
-    }
+	@Override
+	public void registerRecipes(IRecipeRegistration registration) {
+		var level = Minecraft.getInstance().level;
+		if (level == null) {
+			return;
+		}
+		var manager = level.getRecipeManager();
+		registration.addRecipes(FORGING, manager.getAllRecipesFor(ModRecipes.FORGING_RECIPE_TYPE.get()));
+		registration.addRecipes(MIXING, manager.getAllRecipesFor(ModRecipes.MIXING_RECIPE_TYPE.get()));
+		registration.addRecipes(RENDING, manager.getAllRecipesFor(ModRecipes.RENDING_RECIPE_TYPE.get()));
+	}
 }

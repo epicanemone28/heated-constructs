@@ -36,65 +36,65 @@ import static asof.heated_constructs.registry.ModBlocks.HEAT_LEVEL;
 @ParametersAreNonnullByDefault
 public class ScarmetalSawBlock extends Block implements HeatConductingBlock, EntityBlock {
 
-    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+	public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 
-    public ScarmetalSawBlock(Properties properties) {
-        super(properties);
-    }
+	public ScarmetalSawBlock(Properties properties) {
+		super(properties);
+	}
 
-    @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        super.createBlockStateDefinition(builder);
-        builder.add(HEAT_LEVEL);
-        builder.add(FACING);
-    }
+	@Override
+	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+		super.createBlockStateDefinition(builder);
+		builder.add(HEAT_LEVEL);
+		builder.add(FACING);
+	}
 
-    @Override
-    public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
-        BlockState state = this.defaultBlockState();
-        state = state.setValue(FACING,context.getHorizontalDirection());
-        return state;
-    }
+	@Override
+	public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
+		BlockState state = this.defaultBlockState();
+		state = state.setValue(FACING, context.getHorizontalDirection());
+		return state;
+	}
 
-    @Override
-    protected @NotNull VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return box(0,0,0,16,13,16);
-    }
+	@Override
+	protected @NotNull VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+		return box(0, 0, 0, 16, 13, 16);
+	}
 
-    @Override
-    public boolean faceConductive(BlockState state, Direction direction) {
-        return direction != Direction.UP;
-    }
+	@Override
+	public boolean faceConductive(BlockState state, Direction direction) {
+		return direction != Direction.UP;
+	}
 
-    @Override
-    public @Nullable BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
-        return new ScarmetalSawBlockEntity(blockPos,blockState);
-    }
+	@Override
+	public @Nullable BlockEntity newBlockEntity(BlockPos blockPos, BlockState blockState) {
+		return new ScarmetalSawBlockEntity(blockPos, blockState);
+	}
 
-    @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean p_60519_) {
-        super.onRemove(state, level, pos, newState, p_60519_);
-        Containers.dropContentsOnDestroy(state,newState,level,pos);
-    }
+	@Override
+	protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean p_60519_) {
+		super.onRemove(state, level, pos, newState, p_60519_);
+		Containers.dropContentsOnDestroy(state, newState, level, pos);
+	}
 
-    @Override
-    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return Utils.createTickerHelper(type, SCARMETAL_SAW_BLOCK_ENTITY.get(), ScarmetalSawBlockEntity::tick);
-    }
+	@Override
+	public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+		return Utils.createTickerHelper(type, SCARMETAL_SAW_BLOCK_ENTITY.get(), ScarmetalSawBlockEntity::tick);
+	}
 
-    @Override
-    protected @NotNull ItemInteractionResult useItemOn(ItemStack item, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
-        ItemInteractionWrapper wrapper = new ItemInteractionWrapper(item, state, level, pos, player, hand, hitResult);
+	@Override
+	protected @NotNull ItemInteractionResult useItemOn(ItemStack item, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult) {
+		ItemInteractionWrapper wrapper = new ItemInteractionWrapper(item, state, level, pos, player, hand, hitResult);
 
-        if(level.getBlockEntity(pos) instanceof ScarmetalSawBlockEntity be) {
-            ItemInteractionResult result = be.click(wrapper);
-            if(result == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION){
-                return super.useItemOn(item,state,level,pos,player,hand,hitResult);
-            }else{
-                return result;
-            }
-        }
+		if (level.getBlockEntity(pos) instanceof ScarmetalSawBlockEntity be) {
+			ItemInteractionResult result = be.click(wrapper);
+			if (result == ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) {
+				return super.useItemOn(item, state, level, pos, player, hand, hitResult);
+			} else {
+				return result;
+			}
+		}
 
-        return super.useItemOn(item,state,level,pos,player,hand,hitResult);
-    }
+		return super.useItemOn(item, state, level, pos, player, hand, hitResult);
+	}
 }

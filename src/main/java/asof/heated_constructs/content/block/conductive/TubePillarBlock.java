@@ -32,23 +32,23 @@ public class TubePillarBlock extends RotatedPillarBlock /* implements SimpleWate
     private static final VoxelShape Z_SHAPE = Block.box(4, 4, 0, 12, 12, 16);
     */
 
-    public TubePillarBlock(Properties properties) {
-        super(properties);
-        registerDefaultState(stateDefinition.any().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
+	public TubePillarBlock(Properties properties) {
+		super(properties);
+		registerDefaultState(stateDefinition.any().setValue(BlockStateProperties.AXIS, Direction.Axis.X));
 
         /*
         registerDefaultState(defaultBlockState()
                 .setValue(WATERLOGGED, false));
         */
-    }
+	}
 
-    @Override
-    protected @NotNull VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return switch(state.getValue(AXIS)){
-            case X -> Block.box(0,4,4,16,12,12);
-            case Y -> Block.box(4,0,4,12,16,12);
-            case Z -> Block.box(4,4,0,12,12,16);
-        };
+	@Override
+	protected @NotNull VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+		return switch (state.getValue(AXIS)) {
+			case X -> Block.box(0, 4, 4, 16, 12, 12);
+			case Y -> Block.box(4, 0, 4, 12, 16, 12);
+			case Z -> Block.box(4, 4, 0, 12, 12, 16);
+		};
 
         /*
         // Replace the original switch with this cached implementation.
@@ -58,14 +58,14 @@ public class TubePillarBlock extends RotatedPillarBlock /* implements SimpleWate
             case Z -> Z_SHAPE;
         };
         */
-    }
+	}
 
-    @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        super.createBlockStateDefinition(builder);
+	@Override
+	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+		super.createBlockStateDefinition(builder);
 
-        // builder.add(WATERLOGGED);
-    }
+		// builder.add(WATERLOGGED);
+	}
 
     /*
     @Override

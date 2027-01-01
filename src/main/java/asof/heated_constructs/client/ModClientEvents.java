@@ -17,21 +17,21 @@ import static asof.heated_constructs.HeatedConstructs.MOD_ID;
 @EventBusSubscriber(modid = MOD_ID, value = Dist.CLIENT)
 public class ModClientEvents {
 
-    @SubscribeEvent
-    public static void registerModels(ModelEvent.RegisterAdditional event){
-        ArrayList<ModelResourceLocation> modelResourceLocations = new ArrayList<>();
+	@SubscribeEvent
+	public static void registerModels(ModelEvent.RegisterAdditional event) {
+		ArrayList<ModelResourceLocation> modelResourceLocations = new ArrayList<>();
 
-        ScarmetalSawRenderer.collectModels(modelResourceLocations);
-        MixerRenderer.collectModels(modelResourceLocations);
-        ShuntDepotRenderer.collectModels(modelResourceLocations);
+		ScarmetalSawRenderer.collectModels(modelResourceLocations);
+		MixerRenderer.collectModels(modelResourceLocations);
+		ShuntDepotRenderer.collectModels(modelResourceLocations);
 
-        for(ModelResourceLocation location : modelResourceLocations){
-            event.register(location);
-        }
-    }
+		for (ModelResourceLocation location : modelResourceLocations) {
+			event.register(location);
+		}
+	}
 
-    @SubscribeEvent // on the mod event bus only on the physical client
-    public static void registerGeometryLoaders(ModelEvent.RegisterGeometryLoaders event) {
-        event.register(HeatReactingGeometryLoader.ID, HeatReactingGeometryLoader.INSTANCE);
-    }
+	@SubscribeEvent // on the mod event bus only on the physical client
+	public static void registerGeometryLoaders(ModelEvent.RegisterGeometryLoaders event) {
+		event.register(HeatReactingGeometryLoader.ID, HeatReactingGeometryLoader.INSTANCE);
+	}
 }
